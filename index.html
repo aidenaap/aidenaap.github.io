@@ -1,480 +1,88 @@
-
-Index · HTML
-Copy
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="author" content="Aiden Perez" />
-    <meta name="description" content="Portfolio website for Aiden Perez, Software Developer specializing in systems development and web applications." />
-    <meta name="keywords" content="Developer, software, JavaScript, Python, QuickBase, systems developer" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.14.0/css/all.min.css" />
+    <meta name="description" content="Aiden Perez, software developer and solutions architect in Huntington Beach, CA. Portfolio, resume and contact." />
+    <meta name="theme-color" content="#284A5C" />
     <title>Aiden Perez | Software Developer</title>
-
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.14.0/css/all.min.css" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/rink.css" />
+    <script>
+        document.documentElement.classList.add('js');
+        // A page transition is arriving: cover the page with fresh ice from the very first frame,
+        // until js/sweep.js drives the resurfacer across and reveals it.
+        try {
+            var n = JSON.parse(sessionStorage.getItem('rink-sweep') || 'null');
+            var m = localStorage.getItem('wall-motion');
+            var reduce = m ? m === 'reduced' : matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (n && Date.now() - n.t < 6000 && !reduce) document.documentElement.classList.add('arriving');
+        } catch (e) {}
+    </script>
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="nav-left">
-                <div class="logo-container">
-                    <!-- Logo image placeholder - replace src with your logo -->
-                    <!-- <img src="images/AP_Logo_trans.png" alt="AP Logo" class="logo-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
-                    <span class="logo-text">AP</span>
-                </div>
-                <ul class="nav-menu">
-                    <li><a href="#about">About Me</a></li>
-                    <li><a href="#portfolio">Portfolio</a></li>
-                    <li><a href="#" class="modal-trigger" data-modal="services">Services</a></li>
-                    <li><a href="#" class="modal-trigger" data-modal="blog">Blog</a></li>
-                </ul>
-            </div>
-            <div class="nav-right">
-                <a href="/cdn-cgi/l/email-protection#1f7e767b7a716f7a6d7a655f7a737a697e6d7a6c70736a6b7670716c316b7a7c77" class="nav-icon" title="Email"><i class="fas fa-envelope"></i></a>
-                <a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer" class="nav-icon" title="GitHub"><i class="fab fa-github"></i></a>
-                <a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer" class="nav-icon" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
-            </div>
+    <header class="topbar">
+        <a class="brand" href="./" aria-current="page" aria-label="Aiden Perez, home">
+            <span class="brand-mark" aria-hidden="true">AP</span>
+            <span class="brand-text">
+                <span class="brand-name">Aiden Perez</span>
+                <span class="brand-role">Software Developer &amp; Solutions Architect</span>
+            </span>
+        </a>
 
-            <!-- Hamburger Button (mobile only) -->
-            <button class="hamburger-btn" aria-label="Open menu" aria-expanded="false">
-                <span class="hamburger-line"></span>
-                <span class="hamburger-line"></span>
-                <span class="hamburger-line"></span>
+        <div class="topbar-controls">
+            <nav class="site-nav" aria-label="Pages">
+                <a href="portfolio/" data-sweep>Portfolio</a>
+                <a href="resume/" data-sweep>Resume</a>
+                <a href="music/" data-sweep>Music</a>
+            </nav>
+            <button type="button" class="pill-btn" id="motion-toggle" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                <span class="motion-label">Reduce motion</span>
             </button>
+            <button type="button" class="pill-btn icon-btn" id="sound-toggle" aria-pressed="false" aria-label="Goal horn off" title="Goal horn">
+                <svg class="ico-on" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                <svg class="ico-off" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+            </button>
+            <nav class="social" aria-label="Social links">
+                <a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+                <a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+                <a href="https://www.instagram.com/aiden_perez11/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+                <a href="mailto:aidenperez@elevaresolutions.tech" aria-label="Email"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+            </nav>
         </div>
-    </nav>
+    </header>
 
-    <!-- Mobile Slide-Out Menu -->
-    <div class="mobile-menu-overlay"></div>
-    <aside class="mobile-menu" aria-hidden="true">
-        <button class="mobile-menu-close" aria-label="Close menu">&times;</button>
-        <nav class="mobile-menu-nav">
-            <a href="#about" class="mobile-nav-link">About Me</a>
-            <hr class="mobile-nav-divider" />
-            <a href="#portfolio" class="mobile-nav-link">Portfolio</a>
-            <hr class="mobile-nav-divider" />
-            <a href="#" class="mobile-nav-link modal-trigger" data-modal="services">Services</a>
-            <hr class="mobile-nav-divider" />
-            <a href="#" class="mobile-nav-link modal-trigger" data-modal="blog">Blog</a>
-            <hr class="mobile-nav-divider" />
-            <div class="mobile-social-row">
-                <a href="/cdn-cgi/l/email-protection#07666e636269776275627d47626b627166756274686b72736e686974297362646f" class="mobile-social-icon" title="Email"><i class="fas fa-envelope"></i></a>
-                <a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer" class="mobile-social-icon" title="GitHub"><i class="fab fa-github"></i></a>
-                <a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer" class="mobile-social-icon" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
-            </div>
+    <main class="landing">
+        <canvas class="rink-canvas" aria-hidden="true"></canvas>
+
+        <div class="intro">
+            <h1>Aiden Perez</h1>
+            <p>Software developer &amp; solutions architect · Huntington Beach, CA</p>
+        </div>
+
+        <!-- Faceoff circles: each whole circle is the link. Without WebGL they show as a plain list. -->
+        <nav class="spots" aria-label="Main">
+            <ul>
+                <li><a class="spot" data-spot="portfolio" href="portfolio/" data-sweep><span class="spot-label">Portfolio</span></a></li>
+                <li><a class="spot" data-spot="resume" href="resume/" data-sweep><span class="spot-label">Resume</span></a></li>
+                <li><a class="spot" data-spot="music" href="music/" data-sweep><span class="spot-label">Music</span></a></li>
+                <li><a class="spot" data-spot="contact" href="mailto:aidenperez@elevaresolutions.tech"><span class="spot-label">Contact</span></a></li>
+            </ul>
         </nav>
-    </aside>
 
-    <!-- Hero Section with GIF -->
-    <section class="hero-section">
-        <div class="hero-gif-container">
-            <!-- <img src="images/hero_animation.gif" alt="Hero Animation" class="hero-gif"> -->
-            <video muted autoplay loop playsinline class="hero-gif">
-                <source src="images/tree_gif3.mp4" type="video/mp4">
-            </video>
-            <div class="hero-overlay">
-                <h1 class="hero-title">Aiden Perez</h1>
-                <p class="hero-subtitle">Software Developer & Solutions Architect</p>
-            </div>
-        </div>
-    </section>
+        <!-- Keyboard play: focus it, then arrows skate and Space shoots -->
+        <div class="rink-play" tabindex="0" role="application" aria-label="Rink mini-game" aria-describedby="rink-play-help"></div>
+        <p id="rink-play-help" class="sr-only">Arrow keys move your stick. Space shoots the puck. Settle the puck in a faceoff circle to open that page, or score in a net. Press Tab to move on.</p>
 
-    <!-- About Me Section -->
-    <section id="about" class="about-section">
-        <div class="section-container">
-            <h2 class="section-title animate-on-scroll">About Me</h2>
-            <div class="about-grid">
-                <div class="about-text animate-on-scroll">
-                    <p>Hello! I'm a motivated software developer with a passion for creating efficient, scalable solutions to complex problems. With over nine years of programming experience and a B.S. in Computer Science from San Diego State University, I've built a strong foundation in data structures, algorithms, and modern development practices.</p>
+        <div class="goal-flash" aria-hidden="true"></div>
+        <p class="rink-chip" aria-live="polite"></p>
+    </main>
 
-                    <div class="photo-placeholder">
-                        <!-- Photo placeholder - replace with your image -->
-                        <img src="images/photo-personal.jpg" alt="Aiden Perez" class="about-photo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22%3E%3Crect fill=%22%23393E46%22 width=%22400%22 height=%22400%22/%3E%3Ctext fill=%22%23DFD0B8%22 font-family=%22Arial%22 font-size=%2218%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3EYour Photo Here%3C/text%3E%3C/svg%3E';">
-                    </div>
-
-                    <p>Previously, I worked as a Developer at Apex Imaging Services, where I built and maintained QuickBase applications for Fortune 500 clients. During my time there, I automated countless processes, improved backend speed by 12x, and helped analyze databases with over 120,000 records.</p>
-
-                    <p>Today, I'm the owner of Elevare Web Solutions, where I leverage my experience to help small businesses streamline their operations and build custom web solutions tailored to their unique needs.</p>
-                </div>
-
-                <div class="about-skills animate-on-scroll">
-                    <div class="skill-category">
-                        <button class="skill-accordion-toggle" aria-expanded="true">
-                            <h3>Programming</h3>
-                            <i class="fas fa-chevron-down skill-chevron"></i>
-                        </button>
-                        <ul class="skill-accordion-body open">
-                            <li>Python, JavaScript, C++</li>
-                            <li>PHP, HTML, CSS, SQL</li>
-                            <li>REST & GraphQL APIs</li>
-                            <li>Palantir Ontology</li>
-                        </ul>
-                    </div>
-                    <div class="skill-category">
-                        <button class="skill-accordion-toggle" aria-expanded="true">
-                            <h3>Frameworks & Tools</h3>
-                            <i class="fas fa-chevron-down skill-chevron"></i>
-                        </button>
-                        <ul class="skill-accordion-body open">
-                            <li>Node.js, Next.js</li>
-                            <li>Git, Vercel, Heroku</li>
-                            <li>Google Cloud Console</li>
-                            <li>Microsoft Suite Admin</li>
-                        </ul>
-                    </div>
-                    <div class="skill-category">
-                        <button class="skill-accordion-toggle" aria-expanded="true">
-                            <h3>Databases</h3>
-                            <i class="fas fa-chevron-down skill-chevron"></i>
-                        </button>
-                        <ul class="skill-accordion-body open">
-                            <li>MongoDB</li>
-                            <li>MySQL</li>
-                            <li>PostgreSQL</li>
-                            <li>QuickBase</li>
-                        </ul>
-                    </div>
-                    <div class="skill-category">
-                        <button class="skill-accordion-toggle" aria-expanded="true">
-                            <h3>Certifications</h3>
-                            <i class="fas fa-chevron-down skill-chevron"></i>
-                        </button>
-                        <ul class="skill-accordion-body open">
-                            <li>Palantir Foundry/AIP Cert</li>
-                            <li>Celigo Builder Core</li>
-                            <li>As seen in the <a href="https://www.wsj.com/finance/stocks/microstrategy-growth-investor-community-7c6efd7c?pos=1&page=1">WSJ</a></li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Experience Section -->
-            <div class="experience-section">
-                <h3 class="subsection-title animate-on-scroll">Professional Experience</h3>
-
-                <!-- Horizontal timeline nav (mobile only) -->
-                <div class="htimeline-nav">
-                    <div class="htimeline-track">
-                        <div class="htimeline-line"></div>
-                        <div class="htimeline-progress"></div>
-                        <button class="htimeline-dot active" data-exp="0" aria-label="Elevare Web Solutions">
-                            <span class="htimeline-pip"></span>
-                            <span class="htimeline-label">Elevare</span>
-                            <span class="htimeline-date">2025 - Present</span>
-                        </button>
-                        <button class="htimeline-dot" data-exp="1" aria-label="Apex Imaging Services">
-                            <span class="htimeline-pip"></span>
-                            <span class="htimeline-label">Apex</span>
-                            <span class="htimeline-date">2023 - 2025</span>
-                        </button>
-                        <button class="htimeline-dot" data-exp="2" aria-label="La Jolla Kayak">
-                            <span class="htimeline-pip"></span>
-                            <span class="htimeline-label">La Jolla</span>
-                            <span class="htimeline-date">2020 - 2023</span>
-                        </button>
-                    </div>
-                    <p class="htimeline-swipe-hint"><i class="fas fa-hand-point-up"></i> Swipe to explore</p>
-                </div>
-
-                <div class="timeline">
-                    <div class="timeline-item animate-on-scroll">
-                        <div class="timeline-marker"></div>
-                        <div class="timeline-content">
-                            <div class="timeline-header">
-                                <div>
-                                    <h4>Owner & Principal Developer</h4>
-                                    <p class="company">Elevare Web Solutions</p>
-                                </div>
-                                <span class="date">2025 - Present</span>
-                            </div>
-                            <ul>
-                                <li>Founded and operate a web development agency specializing in custom solutions for small to medium-sized businesses</li>
-                                <li>Manage full project lifecycle from client consultation and requirements gathering to deployment and ongoing maintenance</li>
-                                <li>Design and develop responsive websites, web applications, and automation tools tailored to client workflows</li>
-                                <li>Integrate third-party APIs, payment systems, and CRM platforms to enhance business operations</li>
-                                <li>Provide technical consulting on digital strategy, SEO optimization, and performance improvements</li>
-                            </ul>
-                            <div class="work-photos-grid">
-                                <img src="images/Elevare_logo.png" alt="Elevare Solutions Logo" class="work-photo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Crect fill=%22%23393E46%22 width=%22600%22 height=%22400%22/%3E%3Ctext fill=%22%23DFD0B8%22 font-family=%22Arial%22 font-size=%2216%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3EWork Photo 1%3C/text%3E%3C/svg%3E';">
-                                <img src="images/elevare_action.png" alt="Elevare Work" class="work-photo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Crect fill=%22%23393E46%22 width=%22600%22 height=%22400%22/%3E%3Ctext fill=%22%23DFD0B8%22 font-family=%22Arial%22 font-size=%2216%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3EWork Photo 2%3C/text%3E%3C/svg%3E';">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="timeline-item animate-on-scroll">
-                        <div class="timeline-marker"></div>
-                        <div class="timeline-content">
-                            <div class="timeline-header">
-                                <div>
-                                    <h4>Systems Developer</h4>
-                                    <p class="company">Apex Imaging Services</p>
-                                </div>
-                                <span class="date">2024 - 2025</span>
-                            </div>
-                            <ul>
-                                <li>Built, refined, and maintained over 40 QuickBase Applications for Fortune 500 clients and internal cross-departmental use</li>
-                                <li>Increased app automation speeds through pipeline updates, going from seconds to ~100ms (~17x faster)</li>
-                                <li>Automated processes with custom scripts: email automation, Excel generation, structured file/folder creation, and AI-powered survey processing</li>
-                                <li>Led efforts in cleaning and analyzing the 120,000-record database for forecasting</li>
-                            </ul>
-
-                            <div class="timeline-header" style="margin-top: 2rem;">
-                                <div>
-                                    <h4>IT Developer</h4>
-                                </div>
-                                <span class="date">2023 - 2024</span>
-                            </div>
-                            <ul>
-                                <li>Provided technical support and troubleshooting for company software systems (Windows 10/11)</li>
-                                <li>Created documentation and training materials for end-users on new application features</li>
-                                <li>Collaborated with cross-functional teams to gather requirements and implement solutions</li>
-                                <li>Set up and mantained all team member stations</li>
-                            </ul>
-
-                            <div class="work-photos-grid">
-                                <img src="images/apex_action.png" alt="Apex Work" class="work-photo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Crect fill=%22%23393E46%22 width=%22600%22 height=%22400%22/%3E%3Ctext fill=%22%23DFD0B8%22 font-family=%22Arial%22 font-size=%2216%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3EWork Photo 2%3C/text%3E%3C/svg%3E';">
-                                <img src="images/Apex_logo.png" alt="Apex Imaging Logo" class="work-photo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Crect fill=%22%23393E46%22 width=%22600%22 height=%22400%22/%3E%3Ctext fill=%22%23DFD0B8%22 font-family=%22Arial%22 font-size=%2216%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3EWork Photo 1%3C/text%3E%3C/svg%3E';">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="timeline-item animate-on-scroll">
-                        <div class="timeline-marker"></div>
-                        <div class="timeline-content">
-                            <div class="timeline-header">
-                                <div>
-                                    <h4>Ocean Kayak Tour Guide</h4>
-                                    <p class="company">La Jolla Kayak</p>
-                                </div>
-                                <span class="date">2020 - 2023</span>
-                            </div>
-                            <ul>
-                                <li>Guided 20-40 guests per tour across 2.5-mile routes while ensuring safety and engagement</li>
-                                <li>Adapted itineraries to weather conditions, guest capabilities, and fellow team members</li>
-                                <li>Gained experience in presenting information creatively and effectively to diverse audiences</li>
-                            </ul>
-                            <div class="work-photos-grid">
-                                <img src="images/LJ_Kayak.png" alt="La Jolla Kayak Work 1" class="work-photo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Crect fill=%22%23393E46%22 width=%22600%22 height=%22400%22/%3E%3Ctext fill=%22%23DFD0B8%22 font-family=%22Arial%22 font-size=%2216%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3EWork Photo 1%3C/text%3E%3C/svg%3E';">
-                                <img src="images/ljk_action.png" alt="La Jolla Kayak Work 2" class="work-photo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Crect fill=%22%23393E46%22 width=%22600%22 height=%22400%22/%3E%3Ctext fill=%22%23DFD0B8%22 font-family=%22Arial%22 font-size=%2216%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3EWork Photo 2%3C/text%3E%3C/svg%3E';">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Portfolio Section with Carousel -->
-    <section id="portfolio" class="portfolio-section">
-        <div class="section-container">
-            <h2 class="section-title animate-on-scroll">Portfolio</h2>
-
-            <div class="carousel-container animate-on-scroll">
-                <div class="carousel-track">
-
-                    <!-- Poverty Pirate -->
-                    <div class="carousel-slide active">
-                        <div class="project-showcase">
-                            <div class="project-image-large">
-                                <img src="images/poverty_lifter.png" alt="Poverty Pirate" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22600%22%3E%3Crect fill=%22%23393E46%22 width=%22800%22 height=%22600%22/%3E%3Ctext fill=%22%23DFD0B8%22 font-family=%22Arial%22 font-size=%2224%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3EProject Image Here%3C/text%3E%3C/svg%3E';">
-                            </div>
-                            <div class="project-details">
-                                <h3>Poverty Pirate</h3>
-                                <p class="project-date">February 2026</p>
-                                <p class="project-description">Web application for users to privately enter information and receive a list of potential government assistance programs they may qualify for.</p>
-                                <div class="project-tags">
-                                    <span class="tag">Javascript</span>
-                                    <span class="tag">MongoDB</span>
-                                    <span class="tag">Stripe</span>
-                                </div>
-                                <a href="https://github.com/Incrementor-Project-Group/AI-Based-Autonomous-Agricultural-Irrigation-System" class="project-link" target="_blank">View Project →</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Stonkhub -->
-                    <div class="carousel-slide">
-                        <div class="project-showcase">
-                            <div class="project-image-large">
-                                <img src="images/stonkHub.png" alt="StonkHub" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22600%22%3E%3Crect fill=%22%23393E46%22 width=%22800%22 height=%22600%22/%3E%3Ctext fill=%22%23DFD0B8%22 font-family=%22Arial%22 font-size=%2224%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3EProject Image Here%3C/text%3E%3C/svg%3E';">
-                            </div>
-                            <div class="project-details">
-                                <h3>StonkHub</h3>
-                                <p class="project-date">October 2025</p>
-                                <p class="project-description">Web application allowing users to view a personalized stock watchlist with real-time prices. Integrated APIs to pull news articles, disclosed Congress stock trades, lobbying activity, and awarded contracts.</p>
-                                <div class="project-tags">
-                                    <span class="tag">JavaScript</span>
-                                    <span class="tag">APIs</span>
-                                    <span class="tag">OpenAI</span>
-                                </div>
-                                <a href="https://github.com/aidenaap/stonkHub" class="project-link" target="_blank">View Project →</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ImageGPT Automation -->
-                    <div class="carousel-slide">
-                        <div class="project-showcase">
-                            <div class="project-image-large">
-                                <img src="images/imageGPT.png" alt="ImageGPT Automation" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22600%22%3E%3Crect fill=%22%23393E46%22 width=%22800%22 height=%22600%22/%3E%3Ctext fill=%22%23DFD0B8%22 font-family=%22Arial%22 font-size=%2224%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3EProject Image Here%3C/text%3E%3C/svg%3E';">
-                            </div>
-                            <div class="project-details">
-                                <h3>ImageGPT Automation</h3>
-                                <p class="project-date">August 2025</p>
-                                <p class="project-description">Automates DALL·E image generation using custom inputs. Leverages ChatGPT to dynamically refine or generate creative prompts, supporting batch generation and programmatic workflows for repeatable results.</p>
-                                <div class="project-tags">
-                                    <span class="tag">Node.js</span>
-                                    <span class="tag">OpenAI API</span>
-                                    <span class="tag">Automation</span>
-                                </div>
-                                <a href="https://github.com/aidenaap/imageGPT" class="project-link" target="_blank">View Project →</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- iPad Dashboard -->
-                    <div class="carousel-slide">
-                        <div class="project-showcase">
-                            <div class="project-image-large">
-                                <img src="images/morning_dashboard_screenshot.png" alt="iPad Dashboard" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22600%22%3E%3Crect fill=%22%23393E46%22 width=%22800%22 height=%22600%22/%3E%3Ctext fill=%22%23DFD0B8%22 font-family=%22Arial%22 font-size=%2224%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3EProject Image Here%3C/text%3E%3C/svg%3E';">
-                            </div>
-                            <div class="project-details">
-                                <h3>iPad Dashboard</h3>
-                                <p class="project-date">May 2025</p>
-                                <p class="project-description">Vanilla JavaScript dashboard optimized for tablet display. Utilized multiple API data sources including live weather, traffic, ticket prices, YouTube feeds, and news articles all custom to user preferences.</p>
-                                <div class="project-tags">
-                                    <span class="tag">JavaScript</span>
-                                    <span class="tag">APIs</span>
-                                    <span class="tag">Responsive</span>
-                                </div>
-                                <a href="https://github.com/aidenaap/Morning-Dashboard" class="project-link" target="_blank">View Project →</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Plant Incrementor -->
-                    <div class="carousel-slide">
-                        <div class="project-showcase">
-                            <div class="project-video-large">
-                                <iframe src="https://www.youtube.com/embed/WxvX3ORjaEY"
-                                        title="RPi Plant Incrementor Demo"
-                                        frameborder="0"
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                        allowfullscreen>
-                                </iframe>
-                            </div>
-                            <div class="project-details">
-                                <h3>RPi Plant Incrementor</h3>
-                                <p class="project-date">August 2022</p>
-                                <p class="project-description">Raspberry Pi project with moisture sensors and Django backend to display plant watering status. Gained experience with hardware integration and sending JSON packets to servers.</p>
-                                <div class="project-tags">
-                                    <span class="tag">Python</span>
-                                    <span class="tag">Django</span>
-                                    <span class="tag">IoT</span>
-                                </div>
-                                <a href="https://github.com/Incrementor-Project-Group/AI-Based-Autonomous-Agricultural-Irrigation-System" class="project-link" target="_blank">View Project →</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Carousel Navigation -->
-                <div class="carousel-nav">
-                    <button class="carousel-dot active" data-slide="0"></button>
-                    <button class="carousel-dot" data-slide="1"></button>
-                    <button class="carousel-dot" data-slide="2"></button>
-                    <button class="carousel-dot" data-slide="3"></button>
-                    <button class="carousel-dot" data-slide="4"></button>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Services Modal -->
-    <div id="services-modal" class="modal">
-        <div class="modal-content">
-            <button class="modal-close">&times;</button>
-            <h2>Services</h2>
-            <div class="services-grid">
-                <div class="service-card">
-                    <i class="fas fa-code"></i>
-                    <h3>Web Development</h3>
-                    <p>Custom websites and web applications built with modern technologies, optimized for performance and user experience.</p>
-                </div>
-                <div class="service-card">
-                    <i class="fas fa-cogs"></i>
-                    <h3>Process Automation</h3>
-                    <p>Streamline your business operations with custom automation scripts and workflow integrations.</p>
-                </div>
-                <div class="service-card">
-                    <i class="fas fa-database"></i>
-                    <h3>Database Solutions</h3>
-                    <p>Design, implementation, and optimization of database systems for efficient data management.</p>
-                </div>
-                <div class="service-card">
-                    <i class="fas fa-plug"></i>
-                    <h3>API Integration</h3>
-                    <p>Connect your systems with third-party services and create custom APIs for your applications.</p>
-                </div>
-                <div class="service-card">
-                    <i class="fas fa-chart-line"></i>
-                    <h3>Performance Optimization</h3>
-                    <p>Speed up your applications and improve system efficiency through careful analysis and optimization.</p>
-                </div>
-                <div class="service-card">
-                    <i class="fas fa-comments"></i>
-                    <h3>Technical Consulting</h3>
-                    <p>Expert guidance on technology decisions, architecture planning, and digital strategy.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Blog Modal -->
-    <div id="blog-modal" class="modal">
-        <div class="modal-content">
-            <button class="modal-close">&times;</button>
-            <h2>Blog</h2>
-            <div class="blog-preview">
-                <div class="blog-card">
-                    <span class="blog-date">Coming Soon</span>
-                    <h3>Articles and Insights</h3>
-                    <p>Stay tuned for articles on web development, automation, and software engineering best practices.</p>
-                </div>
-                <div class="blog-card">
-                    <span class="blog-date">Placeholder</span>
-                    <h3>Technical Tutorials</h3>
-                    <p>In-depth guides and tutorials on modern development technologies and techniques.</p>
-                </div>
-                <div class="blog-card">
-                    <span class="blog-date">Placeholder</span>
-                    <h3>Case Studies</h3>
-                    <p>Real-world examples and lessons learned from client projects and personal experiments.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Footer -->
-    <footer>
-        <div class="footer-content">
-            <h3>Let's Connect</h3>
-            <div class="footer-links">
-                <a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i></a>
-                <a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer"><i class="fab fa-linkedin"></i></a>
-                <a href="mailto:aidenperez@elevaresolutions.tech"><i class="fas fa-envelope"></i></a>
-                <a href="tel:562-746-5555"><i class="fas fa-phone"></i></a>
-            </div>
-            <div class="footer-info">
-                <p>© 2025 Aiden Perez. All rights reserved.</p>
-                <p>Huntington Beach, CA</p>
-            </div>
-        </div>
-    </footer>
-
-    <script src="script.js"></script>
+    <script type="module" src="js/nav.js"></script>
+    <script type="module" src="js/rink.js"></script>
 </body>
 </html>

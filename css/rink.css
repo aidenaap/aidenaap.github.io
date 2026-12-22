@@ -1,0 +1,208 @@
+/* Label colours: gold at rest, deep Asagi teal (pale text, 4.8:1) on hover/focus/puck. */
+:root { --spot-hover: #2F6F7A; }
+
+/* Center-ice landing page. Needs tokens.css and base.css first.
+   Without WebGL (or JS) the page is a centred name + list of links.
+   html.rink-ready switches to the rink, with links pinned to the faceoff circles. */
+
+.landing {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    gap: 2rem;
+    padding: calc(var(--topbar-h) + 1rem) 1.5rem 2rem;
+    text-align: center;
+    background:
+        radial-gradient(90% 70% at 50% 50%, rgba(151, 210, 206, 0.16), transparent 70%),
+        linear-gradient(180deg, var(--asagi-60) 0%, #2F6170 45%, var(--bg-dark) 100%);
+    overflow: hidden;
+}
+
+.rink-canvas { display: none; }
+
+.intro h1 { font-size: clamp(2.4rem, 7vw, 4.5rem); line-height: 1.05; letter-spacing: -0.01em; }
+.intro p { color: var(--accent-tan); margin-top: 0.5rem; }
+
+.spots ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+
+.spot {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 1.15rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(var(--deep-a), 0.25);
+    white-space: nowrap;
+}
+.spot small { font-weight: 600; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.65; }
+html:not(.rink-ready) a.spot:hover { background: var(--spot-hover); color: var(--asagi-0); } /* plain-list fallback only */
+.spot.is-soon { background: #F2D27A; color: rgba(19, 41, 58, 0.8); }
+
+.rink-chip { display: none; }
+
+/* ---------- rink mode ---------- */
+html.rink-ready,
+html.rink-ready body { height: 100%; overflow: hidden; }
+
+.rink-ready .landing { display: block; padding: 0; }
+
+.rink-ready .rink-canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: none; /* the stick marker replaces it on the ice */
+}
+@media (pointer: coarse) { .rink-ready .rink-canvas { cursor: auto; } }
+
+.rink-ready .intro {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.rink-ready .spots ul { display: block; }
+.rink-ready .spots li {
+    position: absolute;
+    left: 0;
+    top: 0;
+    /* transform: translate(cx, cy) is set by rink.js */
+}
+
+/* The whole faceoff circle is the button. rink.js sizes it to the circle on screen and draws an
+   SVG path tracing the painted circle; that path (and the label) take the clicks, so the clickable
+   area matches the circle exactly and labels are never cut off. */
+.rink-ready .spot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;          /* the SVG ring shows focus instead */
+    pointer-events: none;   /* clicks come from the traced circle and the label below */
+    cursor: none;           /* the stick is the cursor */
+    touch-action: none;     /* a drag that starts on a circle keeps skating */
+}
+@media (pointer: coarse) { .rink-ready .spot { cursor: pointer; } }
+.rink-ready .spot-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.rink-ready .spot-ring .ring { pointer-events: all; }  /* the painted circle's exact shape is the hit area */
+.rink-ready .spot-ring path { fill: transparent; stroke: transparent; transition: fill 0.2s, stroke 0.2s; }
+/* strokes are centred on the edge and half clipped away, so widths are double what shows */
+.rink-ready .spot-ring .ring { stroke-width: 7; }
+.rink-ready .spot-ring .ring-focus { stroke-width: 14; }
+.rink-ready a.spot:hover .ring,
+.rink-ready a.spot:focus-visible .ring,
+.rink-ready .spot.has-puck .ring { fill: rgba(var(--accent-a), 0.14); stroke: rgba(var(--accent-a), 0.9); }
+.rink-ready a.spot:focus-visible .ring-focus { stroke: var(--ink); } /* dark band inside the gold for contrast */
+.rink-ready .spot-label {
+    /* centred on the faceoff dot, which perspective shifts slightly off the box centre */
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: calc(-50% + var(--dot-x, 0px)) calc(-50% + var(--dot-y, 0px));
+    white-space: nowrap;
+    padding: 0.4rem 0.95rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 0.9rem;
+    box-shadow: 0 3px 12px rgba(var(--deep-a), 0.22);
+    transition: background 0.2s, transform 0.25s var(--ease-out);
+    pointer-events: auto;
+}
+@media (max-width: 480px) { .rink-ready .spot-label { font-size: 0.8rem; padding: 0.35rem 0.8rem; } }
+.rink-ready a.spot:hover .spot-label,
+.rink-ready a.spot:focus-visible .spot-label,
+.rink-ready .spot.has-puck .spot-label {
+    background: var(--spot-hover);
+    color: var(--asagi-0);
+    transform: scale(1.06);
+}
+.rink-ready .spot.is-soon .spot-label { background: #F2D27A; color: rgba(19, 41, 58, 0.8); }
+.rink-ready .spot.is-soon.has-puck .ring { fill: rgba(var(--pale-a), 0.12); stroke: rgba(var(--pale-a), 0.8); }
+.rink-ready .spot.is-soon.has-puck .spot-label { background: #F2D27A; color: rgba(19, 41, 58, 0.8); transform: none; }
+.rink-ready.reduced .spot-ring path,
+.rink-ready.reduced .spot-label { transition: none; }
+.rink-ready.reduced .spot-label { transform: none !important; }
+
+/* keyboard play area: invisible until focused, then outlines the screen */
+.rink-play { position: fixed; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.rink-ready .rink-play:focus {
+    clip: auto;
+    inset: calc(var(--topbar-h) - 6px) 10px 10px;
+    width: auto;
+    height: auto;
+    border-radius: 18px;
+    outline: none;
+    box-shadow: inset 0 0 0 3px var(--accent);
+    pointer-events: none;
+}
+
+/* goal: a warm flash from the edges */
+.goal-flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; }
+.goal .goal-flash {
+    background: radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(var(--accent-a), 0.55) 100%);
+    animation: goal-flash 0.32s ease-in-out 5 alternate;
+}
+.reduced.goal .goal-flash { animation: none; opacity: 0.6; }
+@keyframes goal-flash { from { opacity: 0; } to { opacity: 1; } }
+
+.icon-btn { padding: 0.45rem 0.6rem; }
+#sound-toggle .ico-on { display: none; }
+#sound-toggle[aria-pressed="true"] .ico-on { display: block; }
+#sound-toggle[aria-pressed="true"] .ico-off { display: none; }
+
+.rink-ready .rink-chip {
+    display: block;
+    position: fixed;
+    left: 50%;
+    bottom: clamp(1rem, 3vh, 1.75rem);
+    transform: translateX(-50%);
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    background: rgba(var(--deep-a), 0.82);
+    border: 1px solid rgba(var(--pale-a), 0.16);
+    backdrop-filter: blur(8px);
+    font-size: 0.85rem;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    text-align: center;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+}
+.rink-ready.puck-touched .rink-chip:not(.is-message) { opacity: 0; }
+.rink-ready .rink-chip.is-message { background: var(--accent); color: var(--ink); font-weight: 700; border-color: transparent; }
+
+/* WebGL failed after the class was added */
+.no-rink .rink-canvas { display: none !important; }
+
+a.pill-btn { text-decoration: none; }
+
+/* nothing moves on the plain-links version, so no motion toggle */
+html:not(.js) #motion-toggle,
+.no-rink #motion-toggle,
+html:not(.js) #sound-toggle,
+.no-rink #sound-toggle { display: none; }
+
+/* Reduced motion: a still rink. Normal cursor, no keyboard mini-game, circles are plain links. */
+.rink-ready.reduced .rink-canvas,
+.rink-ready.reduced .spot { cursor: auto; }
+.rink-ready.reduced a.spot { cursor: pointer; }
+.rink-ready.reduced .rink-play,
+.rink-ready.reduced #sound-toggle { display: none; }

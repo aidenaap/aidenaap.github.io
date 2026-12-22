@@ -1,0 +1,488 @@
+// Portfolio wall: shared state, input, accessibility layer, panel, motion levels.
+// The renderer only reads `state`; everything here writes it.
+
+import { createAtlas } from './tiles.js';
+
+// ---------- wall layout (ids of <article>s) ----------
+// Each row of the wall runs through this whole list, and every row down starts ROW_STEP further
+// along. With 15 projects and a step of 4, a project repeats in its own row or column only after
+// 15 tiles, and its nearest copy is about 4 tiles away. If the number of projects changes, pick
+// a step that shares no factor with it.
+const ROW_STEP = 4;
+const WALL_ORDER = [
+    'stonkhub', 'ken-ryu', 'dj-toolkit', 'elevare-tools', 'movie-reel-ai',
+    'hal-hargrave', 'tenteam', 'lead-generator', 'poverty-pirate', 'plant-incrementor',
+    'imagegpt', 'train-tycoon', 'remotion-ad-generator', 'ipad-dashboard', 'prepswift',
+];
+
+const root = document.documentElement;
+const $ = (s) => document.querySelector(s);
+const els = {
+    canvas: $('.wall-canvas'),
+    buttons: $('#wall-buttons'),
+    chip: $('.wall-chip'),
+    chipFocus: $('.chip-focus'),
+    list: $('#list'),
+    panel: $('#panel'),
+    panelMedia: $('.panel-media'),
+    panelBody: $('.panel-body'),
+    motionBtn: $('#motion-toggle'),
+    motionLabel: $('.motion-label'),
+};
+
+const tiles = WALL_ORDER.map((id, index) => {
+    const el = document.getElementById(id);
+    if (!el) throw new Error(`Missing <article id="${id}">`);
+    return {
+        id, el, index,
+        label: el.querySelector('h3').textContent.replace(/\s+/g, ' ').trim(),
+    };
+});
+const byId = new Map(tiles.map((t) => [t.id, t]));
+
+// ---------- shared state ----------
+const state = {
+    offset: { x: 0, y: 0 },
+    velocity: { x: 0, y: 0 }, // px per ms
+    target: null,
+    k: 0.42, kTarget: 0.42,
+    tilt: { x: 0, y: 0 }, tiltTarget: { x: 0, y: 0 },
+    dim: 1, dimTarget: 1,
+    focusCell: null, focusVisible: false, focusedIndex: 0,
+    hoverCell: null, hover: 0, // hover eases 0 → 1 when a new tile is under the mouse
+    reduced: false,
+    dragging: false,
+    view: 'wall',
+};
+
+let wall = null;
+let K_BASE = 0.42, K_MAX = 0.72, TILT_MAX = 0.025;
+let dirty = true;
+const invalidate = () => { dirty = true; };
+
+// ---------- motion preference ----------
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+const saved = {
+    get() { try { return localStorage.getItem('wall-motion'); } catch { return null; } },
+    set(v) { try { v ? localStorage.setItem('wall-motion', v) : localStorage.removeItem('wall-motion'); } catch { /* private mode */ } },
+};
+
+function applyMotion() {
+    const pref = saved.get();
+    state.reduced = pref ? pref === 'reduced' : mq.matches;
+    root.classList.toggle('reduced', state.reduced);
+    els.motionBtn.setAttribute('aria-pressed', String(state.reduced));
+    els.motionLabel.textContent = state.reduced ? 'Motion reduced' : 'Reduce motion';
+    if (state.reduced) {
+        state.velocity.x = state.velocity.y = 0;
+        state.tiltTarget.x = state.tiltTarget.y = 0;
+    }
+    invalidate();
+}
+mq.addEventListener('change', applyMotion);
+els.motionBtn.addEventListener('click', () => {
+    const next = !state.reduced;
+    // only remember a choice that differs from the OS setting
+    saved.set(next === mq.matches ? null : next ? 'reduced' : 'full');
+    applyMotion();
+});
+
+// ---------- view (wall / list) ----------
+function setView(view, { focus = false } = {}) {
+    if (view === 'wall' && !wall) view = 'list';
+    state.view = view;
+    root.dataset.view = view;
+    document.querySelectorAll('[data-view]').forEach((b) => {
+        if (b.matches('button')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+    });
+    if (view === 'list' && focus) els.list.focus();
+    if (view === 'wall') { onResize(); invalidate(); }
+}
+document.querySelectorAll('button[data-view]').forEach((b) =>
+    b.addEventListener('click', () => setView(b.dataset.view, { focus: b.dataset.view === 'list' })));
+$('[data-action="show-list"]').addEventListener('click', (e) => {
+    e.preventDefault();
+    setView('list', { focus: true });
+});
+
+// ---------- accessibility layer: one real button per unique tile ----------
+const buttons = [];
+let pendingCell = null; // set by arrow keys so focus moves to the *adjacent* copy
+
+function buildButtons() {
+    // DOM (reading) order for screen readers; arrow keys move spatially.
+    const logical = [...tiles].sort((a, b) =>
+        a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+    state.focusedIndex = logical[0].index;
+
+    for (const t of logical) {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = t.label;
+        const kicker = t.el.dataset.kicker;
+        if (kicker) b.setAttribute('aria-label', `${t.label}, ${kicker}`);
+        b.tabIndex = t.index === state.focusedIndex ? 0 : -1;
+        b.addEventListener('focus', () => onButtonFocus(t, b));
+        b.addEventListener('blur', onButtonBlur);
+        b.addEventListener('click', () => openTile(t.index, { cell: state.focusCell }));
+        b.addEventListener('keydown', onButtonKey);
+        buttons[t.index] = b;
+        li.append(b);
+        els.buttons.append(li);
+    }
+}
+
+function rove(index) {
+    buttons[state.focusedIndex].tabIndex = -1;
+    state.focusedIndex = index;
+    buttons[index].tabIndex = 0;
+}
+
+function onButtonFocus(t, b) {
+    state.focusVisible = b.matches(':focus-visible');
+    const cell = pendingCell || wall.nearestCell(t.index, state.offset);
+    pendingCell = null;
+    state.focusCell = cell;
+    rove(t.index);
+    if (state.focusVisible) {
+        panTo(cell);
+        els.chipFocus.textContent = `${t.label} · Enter to open`;
+        els.chip.classList.add('has-focus');
+    }
+    invalidate();
+}
+
+function onButtonBlur() {
+    state.focusVisible = false;
+    els.chip.classList.remove('has-focus');
+    invalidate();
+}
+
+function onButtonKey(e) {
+    const step = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
+    if (!step || !state.focusCell) return;
+    e.preventDefault();
+    const next = { cx: state.focusCell.cx + step[0], cy: state.focusCell.cy + step[1] };
+    pendingCell = next;
+    buttons[wall.indexAt(next.cx, next.cy)].focus();
+    // same tile repeated next door? focus() won't fire again, so update directly
+    if (pendingCell) onButtonFocus(tiles[wall.indexAt(next.cx, next.cy)], document.activeElement);
+}
+
+// ---------- camera ----------
+function panTo(cell) {
+    const c = wall.cellCenter(cell.cx, cell.cy);
+    state.target = { x: -c.x, y: -c.y };
+    state.velocity.x = state.velocity.y = 0;
+    if (state.reduced) { state.offset = { ...state.target }; state.target = null; }
+    invalidate();
+}
+
+// ---------- pointer + wheel ----------
+let drag = null;
+
+function canvasPoint(e) {
+    return { x: e.clientX, y: e.clientY }; // canvas covers the viewport
+}
+
+function onPointerDown(e) {
+    if (e.button !== 0) return;
+    els.canvas.setPointerCapture(e.pointerId);
+    drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
+    state.dragging = true;
+    state.target = null;
+    state.velocity.x = state.velocity.y = 0;
+    hideHint();
+}
+
+function onPointerMove(e) {
+    if (drag && e.pointerId === drag.id) {
+        const now = performance.now();
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        const dt = Math.max(now - drag.t, 1);
+        state.offset.x += dx;
+        state.offset.y += dy;
+        // smoothed release velocity
+        state.velocity.x = state.velocity.x * 0.6 + (dx / dt) * 0.4;
+        state.velocity.y = state.velocity.y * 0.6 + (dy / dt) * 0.4;
+        drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
+        if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) {
+            drag.moved = true;
+            els.canvas.classList.add('is-dragging');
+            state.hoverCell = null;
+        }
+        invalidate();
+        return;
+    }
+    if (e.pointerType === 'mouse') {
+        const p = canvasPoint(e);
+        const hit = wall.pick(p.x, p.y, state);
+        const same = hit && state.hoverCell && hit.cx === state.hoverCell.cx && hit.cy === state.hoverCell.cy;
+        if (!same) { state.hoverCell = hit; state.hover = 0; invalidate(); }
+        els.canvas.classList.toggle('is-over-tile', !!hit);
+        if (!state.reduced) {
+            const L = wall.layout;
+            state.tiltTarget.x = ((p.x - L.w / 2) / (L.w / 2)) * L.w * TILT_MAX;
+            state.tiltTarget.y = ((p.y - L.h / 2) / (L.h / 2)) * L.w * TILT_MAX * 0.6;
+            invalidate();
+        }
+    }
+}
+
+function onPointerUp(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const wasClick = !drag.moved;
+    const idle = performance.now() - drag.t > 80; // finger stopped before lifting
+    drag = null;
+    state.dragging = false;
+    els.canvas.classList.remove('is-dragging');
+    if (idle || state.reduced) state.velocity.x = state.velocity.y = 0;
+    if (wasClick) {
+        state.velocity.x = state.velocity.y = 0;
+        const p = canvasPoint(e);
+        const hit = wall.pick(p.x, p.y, state);
+        if (hit) openTile(hit.index, { cell: hit });
+    }
+    invalidate();
+}
+
+function onPointerCancel() {
+    drag = null;
+    state.dragging = false;
+    state.velocity.x = state.velocity.y = 0;
+    els.canvas.classList.remove('is-dragging');
+}
+
+function onPointerLeave() {
+    state.hoverCell = null;
+    state.tiltTarget.x = state.tiltTarget.y = 0;
+    els.canvas.classList.remove('is-over-tile');
+    invalidate();
+}
+
+function onWheel(e) {
+    if (e.ctrlKey) return; // pinch-zoom gesture: leave it to the browser
+    e.preventDefault();
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+    let dx = e.deltaX * unit, dy = e.deltaY * unit;
+    if (e.shiftKey && !dx) { dx = dy; dy = 0; }
+    state.offset.x -= dx;
+    state.offset.y -= dy;
+    state.target = null;
+    state.velocity.x = state.velocity.y = 0;
+    hideHint();
+    invalidate();
+}
+
+function hideHint() {
+    els.chip.classList.add('hint-done');
+}
+
+// ---------- panel ----------
+let pushedHash = false;
+let closingFromHistory = false;
+let openIndex = null;
+
+function openTile(index, { cell = null, fromHistory = false } = {}) {
+    const t = tiles[index];
+    const c = cell || wall?.nearestCell(t.index, state.offset);
+    if (wall && c) {
+        state.focusCell = c;
+        rove(index);
+    }
+    openIndex = index;
+    fillPanel(t.el);
+    state.dimTarget = 0.35;
+
+    // zoom out of the tile's spot on screen (full motion), or just fade (reduced)
+    let origin = null;
+    if (wall && c && state.view === 'wall') {
+        const ctr = wall.cellCenter(c.cx, c.cy);
+        origin = wall.project(ctr.x, ctr.y, state);
+        if (!state.reduced) panTo(c);
+    }
+    els.panel.classList.remove('animate-in');
+    if (!els.panel.open) els.panel.showModal();
+    const r = els.panel.getBoundingClientRect();
+    els.panel.style.transformOrigin = origin
+        ? `${origin.x - r.left}px ${origin.y - r.top}px`
+        : '50% 50%';
+    void els.panel.offsetWidth; // restart the animation
+    els.panel.classList.add('animate-in');
+    els.panel.querySelector('.panel-close').focus();
+
+    if (!fromHistory && location.hash !== `#${t.id}`) {
+        history.pushState({ tile: t.id }, '', `#${t.id}`);
+        pushedHash = true;
+    }
+    document.title = `${t.label} | Aiden Perez`;
+    invalidate();
+}
+
+function fillPanel(el) {
+    els.panel.scrollTop = 0;
+    els.panelMedia.replaceChildren();
+    if (el.dataset.video) {
+        const f = document.createElement('iframe');
+        f.src = `https://www.youtube-nocookie.com/embed/${el.dataset.video}`;
+        f.title = `${el.querySelector('h3').textContent} demo video`;
+        f.allow = 'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        f.allowFullscreen = true;
+        f.loading = 'lazy';
+        els.panelMedia.append(f);
+    } else if (el.dataset.image && !el.querySelector('.gallery')) {
+        const img = document.createElement('img');
+        img.src = el.dataset.image;
+        img.alt = '';
+        els.panelMedia.append(img);
+    }
+    els.panelMedia.hidden = !els.panelMedia.firstChild;
+
+    const clone = el.cloneNode(true);
+    clone.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+    const h3 = clone.querySelector('h3');
+    const h2 = document.createElement('h2');
+    h2.id = 'panel-title';
+    h2.innerHTML = h3.innerHTML;
+    h3.replaceWith(h2);
+    els.panelBody.replaceChildren(...clone.childNodes);
+}
+
+els.panel.querySelector('.panel-close').addEventListener('click', () => els.panel.close());
+els.panel.addEventListener('click', (e) => { if (e.target === els.panel) els.panel.close(); }); // backdrop
+els.panel.addEventListener('close', () => {
+    const index = openIndex;
+    openIndex = null;
+    state.dimTarget = 1;
+    els.panelMedia.replaceChildren(); // stops video
+    document.title = 'Portfolio | Aiden Perez';
+    if (index != null && state.view === 'wall' && wall) buttons[index].focus({ preventScroll: true });
+    if (closingFromHistory) closingFromHistory = false;
+    else if (pushedHash) history.back();
+    else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    pushedHash = false;
+    invalidate();
+});
+
+addEventListener('popstate', () => {
+    const t = byId.get(location.hash.slice(1));
+    if (t) {
+        pushedHash = false;
+        openTile(t.index, { fromHistory: true });
+    } else if (els.panel.open) {
+        closingFromHistory = true;
+        pushedHash = false;
+        els.panel.close();
+    }
+});
+
+// ---------- frame loop (draws only when something changed) ----------
+let last = performance.now();
+const ease = (dt, ms) => 1 - Math.exp(-dt / ms);
+
+function frame(now) {
+    const dt = Math.min(now - last, 50);
+    last = now;
+    let active = false;
+
+    if (state.view === 'wall' && wall) {
+        const v = state.velocity;
+        const speed = Math.hypot(v.x, v.y);
+
+        if (!state.dragging && !state.reduced && speed > 0.005) {
+            state.offset.x += v.x * dt;
+            state.offset.y += v.y * dt;
+            const decay = Math.exp(-dt / 325);
+            v.x *= decay; v.y *= decay;
+            active = true;
+        } else if (!state.dragging) {
+            v.x = v.y = 0;
+        }
+
+        if (state.target) {
+            const a = state.reduced ? 1 : ease(dt, 110);
+            state.offset.x += (state.target.x - state.offset.x) * a;
+            state.offset.y += (state.target.y - state.offset.y) * a;
+            if (Math.hypot(state.target.x - state.offset.x, state.target.y - state.offset.y) < 0.3) {
+                state.offset = { ...state.target };
+                state.target = null;
+            }
+            active = true;
+        }
+
+        state.kTarget = state.reduced ? K_BASE : Math.min(K_BASE + speed * 0.18, K_MAX);
+        active = approach('k', 'kTarget', state.reduced ? 1 : ease(dt, 180), 1e-4) || active;
+        active = approach2(state.tilt, state.tiltTarget, state.reduced ? 1 : ease(dt, 220)) || active;
+        if (state.hoverCell && state.hover < 1) {
+            state.hover = state.reduced ? 1 : Math.min(1, state.hover + dt / 180);
+            active = true;
+        }
+        active = approach('dim', 'dimTarget', ease(dt, 60), 1e-3) || active;
+
+        if (active || dirty) {
+            wall.draw(state);
+            dirty = false;
+        }
+    }
+    requestAnimationFrame(frame);
+}
+
+function approach(key, targetKey, a, eps) {
+    const d = state[targetKey] - state[key];
+    if (Math.abs(d) < eps) { state[key] = state[targetKey]; return false; }
+    state[key] += d * a;
+    return true;
+}
+function approach2(v, t, a) {
+    const dx = t.x - v.x, dy = t.y - v.y;
+    if (Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05) { v.x = t.x; v.y = t.y; return false; }
+    v.x += dx * a; v.y += dy * a;
+    return true;
+}
+
+function onResize() {
+    if (!wall) return;
+    wall.resize(state);
+    invalidate();
+}
+
+// ---------- boot ----------
+async function boot() {
+    applyMotion();
+    try {
+        const { Wall, K_BASE: kb, K_MAX: km, TILT_MAX: tm } = await import('./renderer.js');
+        K_BASE = kb; K_MAX = km; TILT_MAX = tm;
+        state.k = state.kTarget = K_BASE;
+        const atlas = createAtlas(tiles.map((t) => t.el));
+        wall = new Wall(els.canvas, { atlas, count: tiles.length, step: ROW_STEP });
+        wall.onTextureChange = invalidate;
+        wall.resize(state);
+        buildButtons();
+        // start centred on the first project in the list
+        const c = wall.cellCenter(0, 0);
+        state.offset = { x: -c.x, y: -c.y };
+    } catch (err) {
+        console.warn('Wall unavailable, showing list view:', err);
+        wall = null;
+        root.classList.add('no-wall');
+    }
+
+    if (wall) {
+        els.canvas.addEventListener('pointerdown', onPointerDown);
+        els.canvas.addEventListener('pointermove', onPointerMove);
+        els.canvas.addEventListener('pointerup', onPointerUp);
+        els.canvas.addEventListener('pointercancel', onPointerCancel);
+        els.canvas.addEventListener('pointerleave', onPointerLeave);
+        els.canvas.addEventListener('wheel', onWheel, { passive: false });
+        addEventListener('resize', onResize);
+    }
+
+    const hash = location.hash.slice(1);
+    setView(hash === 'list' ? 'list' : 'wall');
+    const t = byId.get(hash);
+    if (t) openTile(t.index, { fromHistory: true });
+    requestAnimationFrame(frame);
+}
+
+boot();

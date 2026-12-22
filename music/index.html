@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="Aiden Perez" />
+    <meta name="description" content="Music by Aiden Perez: DJ sets and mixes on SoundCloud." />
+    <meta name="theme-color" content="#284A5C" />
+    <title>Music | Aiden Perez</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.14.0/css/all.min.css" />
+    <link rel="stylesheet" href="../css/tokens.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/music.css" />
+    <script>
+        document.documentElement.classList.add('js');
+        // A page transition is arriving: cover the page with fresh ice from the very first frame,
+        // until js/sweep.js drives the resurfacer across and reveals it.
+        try {
+            var n = JSON.parse(sessionStorage.getItem('rink-sweep') || 'null');
+            var m = localStorage.getItem('wall-motion');
+            var reduce = m ? m === 'reduced' : matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (n && Date.now() - n.t < 6000 && !reduce) document.documentElement.classList.add('arriving');
+        } catch (e) {}
+    </script>
+</head>
+<body class="music-page">
+    <a class="skip-link" href="#track-1">Skip to the first track</a>
+
+    <header class="topbar">
+        <a class="brand" href="../" data-sweep aria-label="Aiden Perez, home">
+            <span class="brand-mark" aria-hidden="true">AP</span>
+            <span class="brand-text">
+                <span class="brand-name">Aiden Perez</span>
+                <span class="brand-role">Software Developer &amp; Solutions Architect</span>
+            </span>
+        </a>
+
+        <div class="topbar-controls">
+            <nav class="site-nav" aria-label="Pages">
+                <a href="../portfolio/" data-sweep>Portfolio</a>
+                <a href="../resume/" data-sweep>Resume</a>
+                <a href="./" aria-current="page">Music</a>
+            </nav>
+            <button type="button" class="pill-btn" id="motion-toggle" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                <span class="motion-label">Reduce motion</span>
+            </button>
+            <nav class="social" aria-label="Social links">
+                <a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+                <a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+                <a href="https://www.instagram.com/aiden_perez11/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+                <a href="mailto:aidenperez@elevaresolutions.tech" aria-label="Email"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="music">
+        <!-- One big record coming out of its sleeve. Every track is printed on the record, a quarter
+             turn after the one before, so scrolling turns the record to the next track. -->
+        <div class="stage">
+            <div class="vinyl">
+                <div class="vinyl-disc" aria-hidden="true">
+                    <div class="vinyl-label">
+                        <svg viewBox="0 0 200 200"><defs><path id="ring" d="M100 100 m0 82 a82 82 0 1 1 0.01 0"/></defs>
+                            <text><textPath href="#ring" textLength="505" lengthAdjust="spacing">AIDEN PEREZ • SETS &amp; MIXES • AIDEN PEREZ • SETS &amp; MIXES • </textPath></text></svg>
+                    </div>
+                </div>
+                <div class="vinyl-sheen" aria-hidden="true"></div>
+
+                <!-- To add a track: copy a <section class="track">, give it the next id and number, and
+                     put the SoundCloud link in data-sc (leave it empty to show "link to come").
+                     data-label is the colour of the record's label for that track.
+                     TODO: replace the four placeholders with real titles and links. -->
+                <div class="faces">
+                    <section class="track" id="track-1" tabindex="-1" data-sc="" data-label="#F8B500" aria-labelledby="t1">
+                        <p class="track-num">01</p>
+                        <div class="track-info">
+                            <h2 id="t1" class="todo">Track title to come</h2>
+                            <p class="track-meta">SoundCloud</p>
+                            <div class="player"></div>
+                            <a class="btn btn-primary sc-open" href="#" target="_blank" rel="noopener noreferrer"><i class="fab fa-soundcloud" aria-hidden="true"></i> Open on SoundCloud</a>
+                        </div>
+                    </section>
+
+                    <section class="track" id="track-2" tabindex="-1" data-sc="" data-label="#97D2CE" aria-labelledby="t2">
+                        <p class="track-num">02</p>
+                        <div class="track-info">
+                            <h2 id="t2" class="todo">Track title to come</h2>
+                            <p class="track-meta">SoundCloud</p>
+                            <div class="player"></div>
+                            <a class="btn btn-primary sc-open" href="#" target="_blank" rel="noopener noreferrer"><i class="fab fa-soundcloud" aria-hidden="true"></i> Open on SoundCloud</a>
+                        </div>
+                    </section>
+
+                    <section class="track" id="track-3" tabindex="-1" data-sc="" data-label="#E3EEE4" aria-labelledby="t3">
+                        <p class="track-num">03</p>
+                        <div class="track-info">
+                            <h2 id="t3" class="todo">Track title to come</h2>
+                            <p class="track-meta">SoundCloud</p>
+                            <div class="player"></div>
+                            <a class="btn btn-primary sc-open" href="#" target="_blank" rel="noopener noreferrer"><i class="fab fa-soundcloud" aria-hidden="true"></i> Open on SoundCloud</a>
+                        </div>
+                    </section>
+
+                    <section class="track" id="track-4" tabindex="-1" data-sc="" data-label="#4F959E" aria-labelledby="t4">
+                        <p class="track-num">04</p>
+                        <div class="track-info">
+                            <h2 id="t4" class="todo">Track title to come</h2>
+                            <p class="track-meta">SoundCloud</p>
+                            <div class="player"></div>
+                            <a class="btn btn-primary sc-open" href="#" target="_blank" rel="noopener noreferrer"><i class="fab fa-soundcloud" aria-hidden="true"></i> Open on SoundCloud</a>
+                        </div>
+                    </section>
+                </div>
+                <div class="vinyl-hole" aria-hidden="true"></div>
+            </div>
+
+            <div class="sleeve">
+                <div class="sleeve-art">
+                    <span class="sleeve-mark" aria-hidden="true">AP</span>
+                    <h1 class="sleeve-title">Music</h1>
+                    <span class="sleeve-sub">Sets &amp; Mixes</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Jump straight to a track -->
+        <nav class="track-dots" aria-label="Tracks"><ol></ol></nav>
+    </main>
+
+    <script type="module" src="../js/nav.js"></script>
+    <script type="module" src="../js/sweep.js"></script>
+    <script type="module" src="../js/music.js"></script>
+</body>
+</html>

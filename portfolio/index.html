@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="Aiden Perez" />
+    <meta name="description" content="Portfolio of Aiden Perez, software developer and solutions architect: web apps, automation, QuickBase systems and APIs." />
+    <meta name="theme-color" content="#284A5C" />
+    <title>Portfolio | Aiden Perez</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.14.0/css/all.min.css" />
+    <link rel="stylesheet" href="../css/tokens.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/wall.css" />
+    <!-- Pick the view before first paint: wall if JS runs, list otherwise -->
+    <script>
+        document.documentElement.classList.add('js');
+        // A page transition is arriving: cover the page with fresh ice from the very first frame,
+        // until js/sweep.js drives the resurfacer across and reveals it.
+        try {
+            var n = JSON.parse(sessionStorage.getItem('rink-sweep') || 'null');
+            var m = localStorage.getItem('wall-motion');
+            var reduce = m ? m === 'reduced' : matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (n && Date.now() - n.t < 6000 && !reduce) document.documentElement.classList.add('arriving');
+        } catch (e) {}
+        // If the wall script never starts (blocked, old browser), fall back to the list
+        setTimeout(function () {
+            var r = document.documentElement;
+            if (!r.dataset.view) { r.dataset.view = 'list'; r.classList.add('no-wall'); }
+        }, 4000);
+    </script>
+</head>
+<body>
+    <a class="skip-link" href="#list" data-action="show-list">Skip to list view</a>
+
+    <header class="topbar">
+        <a class="brand" href="../" data-sweep aria-label="Aiden Perez, home">
+            <span class="brand-mark" aria-hidden="true">AP</span>
+            <span class="brand-text">
+                <span class="brand-name">Aiden Perez</span>
+                <span class="brand-role">Software Developer &amp; Solutions Architect</span>
+            </span>
+        </a>
+
+        <div class="topbar-controls">
+            <nav class="site-nav" aria-label="Pages">
+                <a href="./" aria-current="page">Portfolio</a>
+                <a href="../resume/" data-sweep>Resume</a>
+                <a href="../music/" data-sweep>Music</a>
+            </nav>
+            <div class="segmented" role="group" aria-label="View">
+                <button type="button" class="seg-btn" data-view="wall" aria-pressed="true">Wall</button>
+                <button type="button" class="seg-btn" data-view="list" aria-pressed="false">List</button>
+            </div>
+            <button type="button" class="pill-btn" id="motion-toggle" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                <span class="motion-label">Reduce motion</span>
+            </button>
+            <nav class="social" aria-label="Contact links">
+                <a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+                <a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+                <a href="https://www.instagram.com/aiden_perez11/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+                <a href="mailto:aidenperez@elevaresolutions.tech" aria-label="Email"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- ============ WALL (enhancement) ============ -->
+        <section id="wall" class="wall" aria-label="Project wall">
+            <h1 class="sr-only">Aiden Perez, projects</h1>
+            <canvas class="wall-canvas" aria-hidden="true"></canvas>
+            <p class="sr-only" id="wall-help">Use the arrow keys to move between projects and Enter to open one.</p>
+            <ul class="sr-only wall-buttons" id="wall-buttons" aria-label="Projects" aria-describedby="wall-help"></ul>
+            <div class="wall-chip" aria-hidden="true">
+                <span class="chip-hint">Drag to explore · Click a project</span>
+                <span class="chip-focus"></span>
+            </div>
+        </section>
+
+        <!-- ============ LIST (content + fallback) ============ -->
+        <div id="list" class="list" tabindex="-1">
+            <div class="list-inner">
+                <h1 class="list-title">Aiden Perez</h1>
+                <p class="list-lede">Projects. Experience, skills and contact details are on the <a href="../resume/" data-sweep>resume</a>.</p>
+
+                <section class="list-group" aria-labelledby="h-projects">
+                    <h2 id="h-projects">Projects</h2>
+
+                    <article class="entry" id="poverty-pirate" data-kind="project" data-image="../images/poverty_lifter.png"
+                             data-kicker="Project · Feb 2026">
+                        <p class="entry-kicker">Project · February 2026</p>
+                        <h3>Poverty Pirate</h3>
+                        <p>Web application for users to privately enter information and receive a list of potential government assistance programs they may qualify for.</p>
+                        <ul class="tags"><li>JavaScript</li><li>MongoDB</li><li>Stripe</li></ul>
+                        <!-- TODO: this link points to the RPi repo on the old site; replace with the real one -->
+                        <p class="entry-links"><a href="https://github.com/Incrementor-Project-Group/AI-Based-Autonomous-Agricultural-Irrigation-System" target="_blank" rel="noopener noreferrer">View project <span aria-hidden="true">→</span></a></p>
+                    </article>
+
+                    <article class="entry" id="stonkhub" data-kind="project" data-image="../images/stonkHub.png"
+                             data-kicker="Project · Oct 2025">
+                        <p class="entry-kicker">Project · October 2025</p>
+                        <h3>StonkHub</h3>
+                        <p>Web application allowing users to view a personalized stock watchlist with real-time prices. Integrated APIs to pull news articles, disclosed Congress stock trades, lobbying activity, and awarded contracts.</p>
+                        <ul class="tags"><li>JavaScript</li><li>APIs</li><li>OpenAI</li></ul>
+                        <p class="entry-links"><a href="https://github.com/aidenaap/stonkHub" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">→</span></a></p>
+                    </article>
+
+                    <article class="entry" id="imagegpt" data-kind="project" data-image="../images/imageGPT.png"
+                             data-kicker="Project · Aug 2025">
+                        <p class="entry-kicker">Project · August 2025</p>
+                        <h3>ImageGPT Automation</h3>
+                        <p>Automates DALL·E image generation using custom inputs. Leverages ChatGPT to dynamically refine or generate creative prompts, supporting batch generation and programmatic workflows for repeatable results.</p>
+                        <ul class="tags"><li>Node.js</li><li>OpenAI API</li><li>Automation</li></ul>
+                        <p class="entry-links"><a href="https://github.com/aidenaap/imageGPT" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">→</span></a></p>
+                    </article>
+
+                    <article class="entry" id="ipad-dashboard" data-kind="project" data-image="../images/morning_dashboard_screenshot.png"
+                             data-kicker="Project · May 2025">
+                        <p class="entry-kicker">Project · May 2025</p>
+                        <h3>iPad Dashboard</h3>
+                        <p>Vanilla JavaScript dashboard optimized for tablet display. Utilized multiple API data sources including live weather, traffic, ticket prices, YouTube feeds, and news articles all custom to user preferences.</p>
+                        <ul class="tags"><li>JavaScript</li><li>APIs</li><li>Responsive</li></ul>
+                        <p class="entry-links"><a href="https://github.com/aidenaap/Morning-Dashboard" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">→</span></a></p>
+                    </article>
+
+                    <article class="entry" id="plant-incrementor" data-kind="project" data-video="WxvX3ORjaEY"
+                             data-title="RPi Plant Incrementor" data-kicker="Project · Aug 2022" data-face="deep">
+                        <p class="entry-kicker">Project · August 2022</p>
+                        <h3>RPi Plant Incrementor</h3>
+                        <p>Raspberry Pi project with moisture sensors and Django backend to display plant watering status. Gained experience with hardware integration and sending JSON packets to servers.</p>
+                        <ul class="tags"><li>Python</li><li>Django</li><li>IoT</li></ul>
+                        <p class="entry-links">
+                            <a href="https://www.youtube.com/watch?v=WxvX3ORjaEY" target="_blank" rel="noopener noreferrer">Watch the demo <span aria-hidden="true">→</span></a>
+                            <a href="https://github.com/Incrementor-Project-Group/AI-Based-Autonomous-Agricultural-Irrigation-System" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">→</span></a>
+                        </p>
+                    </article>
+                    <!-- TODO: date, description, tags, link, screenshot (data-image) -->
+                    <article class="entry" id="lead-generator" data-kind="project" data-image="../images/projects/lead-generator/tile.jpg"
+                             data-kicker="Internal sales tool">
+                        <p class="entry-kicker">Internal sales tool</p>
+                        <h3>Elevare Lead Generator</h3>
+                        <p>Elevare Lead Generator is an internal sales tool I built for my web service agency, Elevare Web Solutions. It handles the whole outreach workflow: finding prospective clients, tracking each lead through the pipeline, and supporting follow-up so more leads become paying customers. It replaces scattered spreadsheets and notes with one place to manage prospecting.</p>
+                        <p>The app is built with Node.js and uses a local JSON file for storage, so it needs no external database. The backend handles lead search, record storage, and status tracking. I chose JSON persistence to keep the MVP lightweight, portable, and quick to iterate on.</p>
+                        <ul class="tags"><li>Node.js</li><li>JSON storage</li></ul>
+                        <div class="gallery">
+                            <figure class="shot">
+                                <a href="../images/projects/lead-generator/find-leads.jpg" target="_blank" rel="noopener" aria-label="Open the Find leads screenshot full size"><img src="../images/projects/lead-generator/find-leads.jpg" width="1600" height="796" alt="Lead search form, email templates and a list of leads with the business details blurred" loading="lazy" /></a>
+                                <figcaption><strong>Find leads</strong> Search by business type, city and state. Results land in one list with contact details and whether each business already has a website.</figcaption>
+                            </figure>
+                            <figure class="shot">
+                                <a href="../images/projects/lead-generator/track-leads.jpg" target="_blank" rel="noopener" aria-label="Open the Track every lead screenshot full size"><img src="../images/projects/lead-generator/track-leads.jpg" width="1600" height="796" alt="Filtered table of leads with status menus, business details blurred" loading="lazy" /></a>
+                                <figcaption><strong>Track every lead</strong> Filter by status or by who has no website, move each lead along as you work it, and export the list to CSV.</figcaption>
+                            </figure>
+                            <figure class="shot">
+                                <a href="../images/projects/lead-generator/email-templates.jpg" target="_blank" rel="noopener" aria-label="Open the Follow up faster screenshot full size"><img src="../images/projects/lead-generator/email-templates.jpg" width="1600" height="796" alt="Email template editor with a subject line, message body and available variables" loading="lazy" /></a>
+                                <figcaption><strong>Follow up faster</strong> Email templates are split by whether a business has a website. Variables such as business name, niche and city make each message specific to the lead.</figcaption>
+                            </figure>
+                        </div>
+                    </article>
+
+                    <!-- TODO: date, description, tags, link, screenshot (data-image) -->
+                    <article class="entry" id="elevare-tools" data-kind="project" data-image="../images/projects/elevare-tools.jpg"
+                             data-kicker="Project">
+                        <p class="entry-kicker">Project</p>
+                        <h3>Elevare Tools</h3>
+                        <p>Dashboard that brings Elevare's AI content writer and B2B CRM into one place, with a lead pipeline, running jobs, team seats and usage credits.</p>
+                    </article>
+
+                    <!-- TODO: date, description, tags, link, screenshot (data-image) -->
+                    <article class="entry" id="movie-reel-ai" data-kind="project" data-kicker="Project">
+                        <p class="entry-kicker">Project</p>
+                        <h3>Movie Reel AI</h3>
+                        <p class="todo">[Add a one–two sentence description]</p>
+                    </article>
+
+                    <!-- TODO: date, description, tags, link, screenshot (data-image) -->
+                    <article class="entry" id="remotion-ad-generator" data-kind="project" data-image="../images/projects/remotion/tile.jpg"
+                             data-kicker="Video toolkit">
+                        <p class="entry-kicker">Video toolkit</p>
+                        <h3>Remotion Ad Generator</h3>
+                        <p>Remotion Ad Generator is a toolkit for producing short videos with code instead of a timeline editor. Reusable templates turn structured data into vertical animations, including market recaps, money-flow diagrams and animated world maps. Several of them let you make a new video just by editing a JSON file.</p>
+                        <p>Built with TypeScript, React and Remotion, the project uses Zod schemas to validate video inputs, with custom SVG charts, D3 map projections and keyframed camera movements. I'm currently extending it to turn live websites into showcase videos: a capture pipeline films the page in a headless browser, and the Claude API drafts a storyboard. Drafts are checked against the captured content before human review, and a filtering proxy blocks unsafe network requests during capture.</p>
+                        <ul class="tags"><li>TypeScript</li><li>React</li><li>Remotion</li><li>Zod</li><li>D3</li><li>Claude API</li></ul>
+                        <p class="gallery-lead">Three templates, each filled from a simple JSON file</p>
+                        <!-- .clips: vertical videos side by side. Each opens its full Remotion Studio screenshot. -->
+                        <div class="gallery clips">
+                            <figure class="shot">
+                                <a href="../images/projects/remotion/market-recap-studio.jpg" target="_blank" rel="noopener" aria-label="Open the Market recap template in Remotion Studio, full size"><img src="../images/projects/remotion/market-recap.jpg" width="680" height="1210" alt="Vertical video frame: a price chart with trade markers and the headline Short 733.57 into the 13 EMA rejection" loading="lazy" /></a>
+                                <figcaption><strong>Market recap</strong> Replays a trading session with price, moving averages, key levels, and each entry and exit called out as it happens.</figcaption>
+                            </figure>
+                            <figure class="shot">
+                                <a href="../images/projects/remotion/flow-diagram-studio.jpg" target="_blank" rel="noopener" aria-label="Open the Flow diagram template in Remotion Studio, full size"><img src="../images/projects/remotion/flow-diagram.jpg" width="680" height="1210" alt="Vertical video frame: a flow diagram titled China buys 1 in 4 exported barrels" loading="lazy" /></a>
+                                <figcaption><strong>Flow diagram</strong> Splits a total into its parts as the stream runs down the screen. This one follows Saudi crude oil to its buyers.</figcaption>
+                            </figure>
+                            <figure class="shot">
+                                <a href="../images/projects/remotion/world-map-studio.jpg" target="_blank" rel="noopener" aria-label="Open the World map template in Remotion Studio, full size"><img src="../images/projects/remotion/world-map.jpg" width="680" height="1210" alt="Vertical video frame: a shaded world map titled Where money is worth less than a Clash of Clans gem" loading="lazy" /></a>
+                                <figcaption><strong>World map</strong> Colors countries by value. This one compares currencies with the price of a single game gem.</figcaption>
+                            </figure>
+                        </div>
+                    </article>
+
+                    <!-- TODO: date, description, tags, link, screenshot (data-image) -->
+                    <article class="entry" id="dj-toolkit" data-kind="project" data-image="../images/projects/dj-toolkit/cue-editor.jpg"
+                             data-kicker="Desktop app">
+                        <p class="entry-kicker">Desktop app</p>
+                        <h3>DJ Toolkit</h3>
+                        <p>DJTK is a Windows desktop app that helps DJs turn playlist files into an organized local music library. It identifies tracks, finds matching recordings, analyzes BPM and key, lets you edit cue points, and exports to DJ software.</p>
+                        <p>Built with Electron, TypeScript, Tailwind and SQLite, with a Python (librosa) analyzer for BPM, key and beat-grid detection. It matches tracks via MusicBrainz and yt-dlp search, and exports to rekordbox, Serato and Traktor.</p>
+                        <ul class="tags"><li>Electron</li><li>TypeScript</li><li>Python</li><li>SQLite</li><li>Tailwind CSS</li></ul>
+                        <!-- Screenshots with captions: shown one per row in the pop-up. Copy a <figure> to add more. -->
+                        <div class="gallery">
+                            <figure class="shot">
+                                <a href="../images/projects/dj-toolkit/projects.jpg" target="_blank" rel="noopener" aria-label="Open the One project per playlist screenshot full size"><img src="../images/projects/dj-toolkit/projects.jpg" width="1600" height="840" alt="Projects page with a create form and a list of recent projects" loading="lazy" /></a>
+                                <figcaption><strong>One project per playlist</strong> Name a project and import a CSV or JSON playlist export. Projects and their matching history stay on your PC.</figcaption>
+                            </figure>
+                            <figure class="shot">
+                                <a href="../images/projects/dj-toolkit/clean-titles.jpg" target="_blank" rel="noopener" aria-label="Open the Clean titles screenshot full size"><img src="../images/projects/dj-toolkit/clean-titles.jpg" width="1600" height="840" alt="Track list showing BPM, key, match confidence and score for each song" loading="lazy" /></a>
+                                <figcaption><strong>Clean titles</strong> Each track’s title, artist and ISRC is checked on MusicBrainz to find the right version. Every match gets a score, and your own choices are kept when you run it again.</figcaption>
+                            </figure>
+                            <figure class="shot">
+                                <a href="../images/projects/dj-toolkit/cue-editor.jpg" target="_blank" rel="noopener" aria-label="Open the Cue editor screenshot full size"><img src="../images/projects/dj-toolkit/cue-editor.jpg" width="1600" height="840" alt="Waveform with colored cue points above an editable list of cues" loading="lazy" /></a>
+                                <figcaption><strong>Cue editor</strong> Cues mark the intro, main section, breakdowns, drops and outro on the waveform. Drag one and it snaps to the nearest beat, or give it a new name and color.</figcaption>
+                            </figure>
+                            <figure class="shot">
+                                <a href="../images/projects/dj-toolkit/set-creator.jpg" target="_blank" rel="noopener" aria-label="Open the DJ set creator screenshot full size"><img src="../images/projects/dj-toolkit/set-creator.jpg" width="1600" height="840" alt="Set options for length, energy, harmonic mixing and BPM flexibility" loading="lazy" /></a>
+                                <figcaption><strong>DJ set creator</strong> Builds a set from your analyzed tracks with smooth tempo and key changes. You pick the length, how the energy moves, and how strict the key and BPM matching should be.</figcaption>
+                            </figure>
+                        </div>
+                    </article>
+
+                    <!-- TODO: date, description, tags, link, screenshot (data-image) -->
+                    <article class="entry" id="train-tycoon" data-kind="project" data-image="../images/projects/train-tycoon/tile.jpg"
+                             data-kicker="Browser game">
+                        <p class="entry-kicker">Browser game</p>
+                        <h3>Train Tycoon</h3>
+                        <p>A browser-based railway strategy game where you build a global network, run trains and upgrade stations to move passengers between 76 cities across six continents. As demand grows, you must expand without letting stations become overwhelmed.</p>
+                        <p>Built with React, TypeScript and Vite, with the map rendered on HTML5 Canvas. A headless simulation engine runs on a fixed timestep, separate from the UI. Passengers are generated by a gravity model and routed with Dijkstra's algorithm, including transfers, while track costs account for distance, water and mountains.</p>
+                        <ul class="tags"><li>React</li><li>TypeScript</li><li>HTML5 Canvas</li><li>Vite</li></ul>
+                        <div class="gallery">
+                            <figure class="shot">
+                                <a href="../images/projects/train-tycoon/opening-day.jpg" target="_blank" rel="noopener" aria-label="Open the Opening day screenshot full size"><img src="../images/projects/train-tycoon/opening-day.jpg" width="1600" height="790" alt="World map with European cities open and five continents locked" loading="lazy" /></a>
+                                <figcaption><strong>Opening day</strong> Start in Europe with $75,000 and no track. Every other continent is locked until you can afford the $250,000 to open it.</figcaption>
+                            </figure>
+                            <figure class="shot">
+                                <a href="../images/projects/train-tycoon/station-upgrades.jpg" target="_blank" rel="noopener" aria-label="Open the Station upgrades screenshot full size"><img src="../images/projects/train-tycoon/station-upgrades.jpg" width="1600" height="790" alt="Rail network across Europe with the Moscow station panel open on a cafe upgrade" loading="lazy" /></a>
+                                <figcaption><strong>Station upgrades</strong> Each station can be built up in steps. A cafe, for example, adds passenger capacity, faster boarding and more ticket revenue.</figcaption>
+                            </figure>
+                            <figure class="shot">
+                                <a href="../images/projects/train-tycoon/overloaded.jpg" target="_blank" rel="noopener" aria-label="Open the Keeping up with demand screenshot full size"><img src="../images/projects/train-tycoon/overloaded.jpg" width="1600" height="790" alt="Busy rail network with a warning that one station is overloaded" loading="lazy" /></a>
+                                <figcaption><strong>Keeping up with demand</strong> When too many passengers are waiting, the station is marked overloaded and a timer starts. Add trains, upgrade lines or build a new route to clear the crowd.</figcaption>
+                            </figure>
+                        </div>
+                    </article>
+
+                    <!-- TODO: date, description, tags, link, screenshot (data-image) -->
+                    <article class="entry" id="prepswift" data-kind="project" data-kicker="Project">
+                        <p class="entry-kicker">Project</p>
+                        <h3>PrepSwift Flashcard Generator</h3>
+                        <p class="todo">[Add a one–two sentence description]</p>
+                    </article>
+
+                    <!-- TODO: date, description, tags, link, screenshot (data-image) -->
+                    <article class="entry" id="hal-hargrave" data-kind="project" data-image="../images/projects/hal-hargrave.jpg"
+                             data-kicker="Portfolio site">
+                        <p class="entry-kicker">Portfolio site</p>
+                        <h3>Hal Hargrave Speaking</h3>
+                        <p>Website for Hal Hargrave Jr., a keynote speaker, founder and advocate. Visitors can explore his speaking topics and content, and book him for teams, schools, athletic programs and faith communities.</p>
+                    </article>
+
+                    <!-- TODO: date, description, tags, link, screenshot (data-image) -->
+                    <!-- TODO: live site or repo link, screenshot (data-image) -->
+                    <article class="entry" id="ken-ryu" data-kind="project" data-image="../images/projects/kenryu.jpg" data-kicker="E-commerce website" data-title="KENRYU">
+                        <p class="entry-kicker">E-commerce website</p>
+                        <h3>KENRYU</h3>
+                        <p>E-commerce site for a Western clothing brand shaped by Japanese culture. Features a draggable before/after landscape hero, a dual-column scrolling lookbook, and a shop with combinable filters kept in the address bar so results can be shared.</p>
+                        <ul class="tags"><li>Next.js</li><li>TypeScript</li><li>Tailwind CSS</li></ul>
+                    </article>
+
+                    <!-- TODO: date, description, tags, link, screenshot (data-image) -->
+                    <article class="entry" id="tenteam" data-kind="project" data-image="../images/projects/tenteam.jpg"
+                             data-kicker="Fantasy league">
+                        <p class="entry-kicker">Fantasy league</p>
+                        <h3>10-Team Fantasy League</h3>
+                        <p>Year-round fantasy league where owners hold real clubs, golfers, NASCAR drivers and tennis players. Every win, finish and title adds League Points, and the highest total on December 31 wins.</p>
+                        <p class="entry-links"><a href="https://tenteam.net" target="_blank" rel="noopener noreferrer">Visit site <span aria-hidden="true">→</span></a></p>
+                    </article>
+                </section>
+
+                <footer class="list-footer"><p>© 2026 Aiden Perez</p></footer>
+            </div>
+        </div>
+    </main>
+
+    <!-- Detail panel (filled from the article that was opened) -->
+    <dialog id="panel" class="panel" aria-labelledby="panel-title">
+        <div class="panel-inner">
+            <button type="button" class="panel-close" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>
+            <div class="panel-media"></div>
+            <div class="panel-body"></div>
+        </div>
+    </dialog>
+
+    <script type="module" src="../js/nav.js"></script>
+    <script type="module" src="../js/sweep.js"></script>
+    <script type="module" src="../js/main.js"></script>
+</body>
+</html>

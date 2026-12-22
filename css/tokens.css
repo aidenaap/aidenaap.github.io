@@ -1,0 +1,23 @@
+/* Shared design tokens: Asagi (浅葱), pale blue-green. Used by every page. */
+:root {
+    /* Asagi (浅葱), pale blue-green: 0% → 29% → 60% → 100% */
+    --asagi-0: #E3EEE4;
+    --asagi-29: #97D2CE;
+    --asagi-60: #4F959E;
+    --asagi-100: #284A5C;
+    --asagi: linear-gradient(180deg, var(--asagi-0) 0%, var(--asagi-29) 29%, var(--asagi-60) 60%, var(--asagi-100) 100%);
+
+    --bg-dark: #1B3644;      /* page / deepest surface */
+    --bg-medium: var(--asagi-100);
+    --bg-panel: #203F4F;
+    --accent-tan: var(--asagi-29);   /* accent text, kickers */
+    --accent-cream: var(--asagi-0);  /* main text */
+    --ink: #13293A;                  /* text on light surfaces */
+    --pale-a: 227, 238, 228;         /* rgb of --asagi-0 for alpha use */
+    --deep-a: 27, 54, 68;            /* rgb of --bg-dark */
+    /* Accent: Yamabuki (山吹), golden yellow. Use sparingly: actions, highlights, goal light. */
+    --accent: #F8B500;
+    --accent-hover: #FFC93A;
+    --accent-a: 248, 181, 0;
+    --font-main: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+}

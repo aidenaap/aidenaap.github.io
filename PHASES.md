@@ -1,0 +1,195 @@
+# Site Build Phases
+
+## Site structure
+
+```
+/            → Center-ice landing (Three.js)       index.html, css/rink.css, js/rink*.js
+/portfolio/  → Infinite Asagi portfolio wall (OGL) portfolio/index.html, css/wall.css, js/main.js …
+/resume/     → Resume page                          resume/index.html, css/resume.css, js/resume.js
+/music/      → Music page (sleeve + spinning record, one track per scroll)
+```
+Shared by every page: `css/tokens.css` (Asagi palette), `css/base.css` (reset, top bar, buttons, page transition), `js/sweep.js` (page transition), `js/nav.js` (small-screen menu).
+The reduced-motion choice is stored once (`wall-motion` in localStorage) and applies to every page.
+Libraries are vendored in `vendor/`: OGL (~48 KB) and a Three.js r188 subset (~137 KB gzipped).
+
+---
+
+## Landing: center ice
+
+### Pass 1: basic format ✅
+- [x] Overhead rink, camera tilted 20° so the far boards show; turns vertical on phones
+- [x] Ice art: lines, creases, nets, faceoff circles + hash marks, "AP" centre logo
+- [x] Dasher boards wrapping the rink with tech-stack ads (whole repeats, no seam)
+- [x] Cursor = stick: carves skate marks that fade over ~10s
+- [x] Puck physics: ice friction, bounces off straight boards and rounded corners
+- [x] Faceoff circles are the nav: real links pinned over each circle; settling the puck in one opens it
+- [x] Music circle (was DJ) says "coming soon"; Resume points at the portfolio list view for now
+- [x] Reduced motion: a still rink. No puck, stick, resurfacer or mini-game; normal cursor; circles are plain links
+- [x] No WebGL / no JS: name + plain list of links
+- [x] Redraws only while something moves
+
+### Pass 2: detail ✅
+- [x] Yamabuki gold accent (`--accent: #F8B500`) across the site: hovers, chips, goal light, stick tape, toggles, one gold stat tile
+- [x] Cursor is a right-shot hockey stick (gold tape); the blade is the hit area
+- [x] Solid puck, no shadow
+- [x] Each faceoff circle is one link traced from the painted circle (the SVG ring is the exact click area and hover/focus ring); label sits on the faceoff dot and is never clipped
+- [x] 3D nets (posts, crossbar, netting); goals only count from the front; gold lamp + edge flash; puck returns to centre
+- [x] Goal horn: off by default, speaker toggle in the top bar (remembered)
+- [x] Taller boards with gold lettering mixed into the ads (no gold backgrounds); clear glass all the way round (seams, reflections, no text)
+- [x] Resurfacer after 20s idle: two laps (the first along the boards, passing behind the nets), wipes marks, leaves a wet lane, pushes the puck (off in reduced motion). Detailed model: wheels, headlights, snow tank, driver under a canopy, beacon, conditioner + squeegee
+- [x] Goal lines moved to 15.5 ft from the end boards (faceoff circles 20 ft out from them) so the resurfacer has a clean lane behind each net
+- [x] Keyboard play: Tab to the rink, arrows skate, Space shoots
+- [x] Two-edge skate marks; snow spray on hard stops; no puck trail
+- [x] Gold "AP" with a blue ring fills the whole centre circle and stays upright on phones; faint crowd beyond the boards
+
+### Page transitions ✅
+- [x] Leaving: the screen fades to fresh ice (~0.3s)
+- [x] Arriving: the page starts under that ice (CSS, from the first frame) and the resurfacer drives slowly across once, left → right (~2.2s), revealing it (`js/sweep.js`, sessionStorage hand-off)
+- [x] On every `data-sweep` link (faceoff circles, top-bar Portfolio, the portfolio's AP logo) and when the puck settles in a circle
+- [x] Reduced motion and Contact (email) skip it; the Back button restores the page cleanly
+
+### Resume page ✅
+- [x] `/resume/`, opened by the Resume circle; same top bar as the other pages (turns solid on scroll)
+- [x] Full width; the left column lines up under the top bar's AP logo and is pinned (never moves): section buttons at the top (current one highlighted), GitHub + LinkedIn and a large Email Me at the bottom
+- [x] Phones: the buttons become a sticky, swipeable tab row under the top bar
+- [x] About: intro beside a photo deck (hockey, kayak, headshot in `images/about/`): every 3.6s the back photo slides out from behind and comes to the front; pause button, pauses on hover/focus, still with reduced motion. Then By the Numbers + Education (B.S. Computer Science, SDSU, 2023)
+- [x] Featured Projects, Skills and Certifications: three equal columns edge to edge; By the Numbers: four
+- [x] Contact: details + "Work With Elevare Web Solutions" with the six services as bullets
+- [x] Featured Projects: StonkHub, KENRYU, RPi Plant Incrementor
+- [x] Styled after the KENRYU UX/UI spec (3px radii, hairlines, Title Case, sparing accent, soft motion) in our colours and font
+- [ ] The three featured projects also live in `portfolio/index.html`: edit both when details change
+- [ ] KENRYU: live link + screenshot; Trivia Goat / Cloak & Petal / Jersey Mike's details
+
+### Music page ✅
+- [x] `/music/`, opened by the Music circle (sweep transition); same top bar as the other pages
+- [x] Opens straight on track 1 (no landing panel): the big sleeve fades in and an oversized record slides out of it (after the sweep, if arriving from the rink)
+- [x] Each track is printed on the right half of the record: number on the label, then title, info, SoundCloud player and Open on SoundCloud button
+- [x] Tracks sit a quarter turn apart (`TURN` in `js/music.js`): one wheel/trackpad gesture, arrow key or dot turns the record 90° to the next
+- [x] The label takes each track's colour; grooves and label spin at 33⅓ rpm while a track plays (the text and player stay put); leaving a track pauses it
+- [x] Players load only for the current and next track; the address keeps the track (`/music/#track-3`)
+- [x] Reduced motion: no slide-out or turning, tracks swap in place
+- [x] Phones: sleeve on top, the record comes out below it, track on its lower half
+- [ ] Real tracks: 4 placeholders now. Per track set `data-sc` (SoundCloud URL), the `<h2>` title, `.track-meta` and `data-label`; copy a `<section class="track">` to add more
+
+### Shared top bar ✅
+- [x] Portfolio, Resume and Music links on every page as plain text: a gold underline sits under the current one and grows left → right on hover; no Contact link, the mail icon covers it
+- [x] Social icons on every page, in this order: GitHub, LinkedIn, Instagram (`aiden_perez11`), Email
+- [x] 960px and narrower: links + socials move into a menu that slides in from the right (`js/nav.js`, built from the top bar's own links)
+- [x] Instagram also in the resume's contact list and left column
+
+### Pass 3: ideas
+- [ ] Resume PDF in the repo; add a Download button on the resume page
+- [ ] Images inside the faceoff circles (e.g. portfolio collage, headshot)
+- [ ] Shot power meter / slapshot (hold to charge)
+- [x] Music page (see above)
+
+---
+
+# Portfolio wall
+
+Goal: replace the scrolling one-page site with an infinite, curved WebGL "portfolio wall".
+You drag or scroll across tiles, click one, and it opens a detail panel. The site keeps a
+calmer reduced-motion version, full keyboard access, and a plain HTML list view as fallback.
+
+**Stack:** static HTML/CSS/JS on GitHub Pages, no build step. WebGL via a vendored copy
+of [OGL](https://github.com/oframe/ogl) (`vendor/ogl.min.js`, Unlicense, ~48 KB).
+
+---
+
+## Architecture (one source of truth)
+
+```
+index.html  ── <article> per tile (all content lives here, readable without JS)
+   │
+   ├─ js/main.js      state, input (drag/wheel/inertia), a11y buttons, dialog, history, modes
+   ├─ js/renderer.js  OGL instanced wall, curve shader, CPU picking (exact inverse of the curve)
+   └─ js/tiles.js     draws each article's tile face into one texture atlas (2D canvas)
+```
+
+- The **articles are the content.** The wall, the hidden buttons, the dialog and the list view all read from them.
+- **Shared state** (`offset`, `target`, `focusCell`, `hoverCell`, `reduced`) is written only by handlers in `main.js`. The renderer only reads it.
+- `openTile()` and `focusTile()` are the only ways in, so mouse, touch and keyboard can't drift out of sync.
+
+## Motion levels
+
+| Level | When | Behaviour |
+|---|---|---|
+| Full | Default | Inertia, curve deepens with drag speed, cursor parallax, hover lift, pan-to-tile, panel zooms from tile |
+| Reduced | OS `prefers-reduced-motion`, or the site's Motion toggle | Fixed curve, 1:1 drag with no momentum, no parallax, snap to tile, panel fades only |
+| List | No WebGL2, JS off, or "List" view picked | Plain semantic HTML cards |
+
+The Motion toggle is saved in `localStorage`. It overrides the OS setting until changed.
+
+---
+
+## Phase 1: Wall core ✅ *(draft v1)*
+- [x] Content moved into semantic `<article>` elements, grouped by section (doubles as list view and SEO)
+- [x] OGL instanced grid: one draw call; only tiles near the viewport are drawn, and tiles wrap forever
+- [x] Curved "dome" projection in the vertex shader (subdivided quads so edges bend)
+- [x] Flush grid: tiles touch (no gaps or stagger), 16:10, hairline between them; the curve is unchanged
+- [x] Each row runs through all 15 projects and starts 4 further along than the row above (`ROW_STEP` in `js/main.js`), so a project never repeats in its own row or column within 15 tiles
+- [x] Hover: gold edge and a slight picture zoom inside the tile
+- [x] Texture atlas built from articles (project screenshots, or initials until there is one)
+- [x] Drag (pointer events, works on touch), wheel/trackpad pan, inertia
+- [x] CPU picking using the closed-form inverse of the curve
+- [x] Redraw only when something changes (idle wall = 0 GPU work)
+
+## Phase 2: Accessibility layer ✅ *(draft v1)*
+- [x] Canvas is `aria-hidden`; one real `<button>` per unique tile, in a visually hidden list
+- [x] Roving tabindex: the wall is one Tab stop, arrow keys move between tiles in grid order
+- [x] Focus pans to the **nearest copy** of the tile; shader draws a cream ring just inside its edge
+- [x] Ring only on `:focus-visible` (mouse clicks don't show it)
+- [x] Visible label chip naming the focused tile
+- [x] Skip link to the list view
+- [x] Native `<dialog>`: focus stays inside, Esc closes, focus returns to the tile
+- [x] Deep links (`#stonkhub`) and back button closes the panel
+
+## Phase 3: Motion levels ✅ *(draft v1)*
+- [x] `prefers-reduced-motion` honoured, including live changes
+- [x] Site Motion toggle saved per visitor
+- [x] WebGL2 failure → list view, wall toggle hidden
+
+## Phase 3.5: Content additions 🟡 *(tiles added, details needed)*
+The wall is projects only: 15 tiles. About, education, stats, skills, certifications, services, contact and jobs live on `/resume/`.
+Screenshots always show their full width on the tile and in the pop-up; the title sits on a solid strip below (`drawScreenshot` in `js/tiles.js`).
+A project with several screenshots gets a `.gallery` in its article: the pop-up shows one per row with a caption beside it (see DJ Toolkit). `.gallery.clips` puts vertical videos side by side (see Remotion Ad Generator).
+Placeholder copy shows in orange italics (`.todo`) until replaced.
+
+| Tile | Still needed |
+|---|---|
+| Movie Reel AI, PrepSwift Flashcard Generator | Date, 1–2 sentence description, 2–3 tags, GitHub or live link, screenshot |
+| RPi Plant Incrementor | Still image for its tile (has a YouTube demo) |
+| Elevare Tools, Hal Hargrave Speaking, KENRYU, 10-Team Fantasy League | Screenshots added (`images/projects/`). Descriptions drafted from the screenshots: check them. Tags, and links for all but tenteam.net |
+
+## Phase 4: Content & visuals
+- [ ] Mixed tile sizes (1×1, 2×1, 1×2) for a masonry feel; picking and nav to match
+- [ ] Self-hosted web font; draw the atlas after `document.fonts.ready`
+- [ ] Add Elevare client projects as their own tiles (screenshots + short case notes)
+- [ ] Resume PDF tile and header link
+- [ ] Smaller images: ~700px WebP versions for the atlas, full size only in the panel
+- [ ] Favicon, Open Graph image, page `<title>` per open tile
+
+## Phase 5: Reveal polish
+- [ ] True tile → panel morph (animate from the tile's projected screen rect)
+- [ ] Panel layouts per kind (project: gallery + links; experience: timeline; stat: context)
+- [ ] Previous / next tile buttons inside the panel
+
+## Phase 6: Mobile & performance
+- [ ] Tune tile size, drag speed and inertia on phones
+- [ ] Handle WebGL context loss and restore
+- [ ] Cap atlas size on low-memory devices; check frame time on a mid-range Android phone
+- [ ] Lighthouse pass (performance, accessibility, SEO)
+
+## Phase 7: QA & launch
+- [ ] Screen reader pass: VoiceOver (macOS + iOS), NVDA (Windows)
+- [ ] Keyboard-only pass; reduced-motion pass; Safari, Firefox, Chrome, Edge
+- [ ] Merge `wall-redesign` → `main`; confirm GitHub Pages deploy
+- [ ] Remove unused `styles.css` / `script.js` from the old site
+
+---
+
+## Fixes carried over from the old site
+- Stray text ("Index · HTML / Copy") at the very top of the old `index.html`
+- Email links pointed at Cloudflare `/cdn-cgi/l/email-protection` URLs, which don't work on GitHub Pages
+- Poverty Pirate's "View Project" link points to the RPi Plant Incrementor repo (**needs the right URL**)
+- About text says "12x" backend speed-up; Apex bullet says "~17x" (**pick one**)

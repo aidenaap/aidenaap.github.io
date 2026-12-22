@@ -1,0 +1,255 @@
+/* Music page. Needs tokens.css and base.css first.
+   A record sleeve with one huge record coming out of it. The tracks are printed on the record a
+   quarter turn apart; js/music.js turns the record as you scroll.
+   Everything is placed from the record's centre (--cx, --cy) and its size (--d). */
+
+:root {
+    --r: 3px;
+    --line: rgba(var(--pale-a), 0.12);
+    --muted: rgba(var(--pale-a), 0.74);
+    --hover-blue: #2F6F7A;
+
+    --stage-h: calc(100svh - var(--topbar-h));
+    --d: min(132svh, 92vw);                          /* record diameter: taller than the screen */
+    --lr: calc(var(--d) * 0.15);                     /* label radius */
+    --cx: calc(100vw - 84px - var(--d) / 2);         /* record centre, from the stage's left */
+    --cy: calc(var(--stage-h) / 2);                  /* …and from its top */
+    --info-w: calc(var(--d) * 0.45 - var(--lr) - 26px); /* text + player width, label → rim */
+    --player-h: 166px;
+}
+
+/* one scroll step per track (js/music.js adds the steps behind the fixed stage) */
+html.music-snap { scroll-snap-type: y mandatory; }
+.step { height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; }
+.step:last-child { height: 100lvh; } /* phones: still reachable when the browser bar hides */
+
+.music-page { background: var(--bg-dark); }
+.music-page :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--r); }
+.music-page .topbar { background: rgba(var(--deep-a), 0.96); box-shadow: 0 1px 0 var(--line); }
+a.pill-btn { text-decoration: none; }
+
+/* ---------- stage ---------- */
+.js .stage {
+    position: fixed;
+    inset: var(--topbar-h) 0 auto 0;
+    height: var(--stage-h);
+    overflow: hidden;
+    overflow: clip;
+    background: radial-gradient(70% 90% at 70% 50%, rgba(79, 149, 158, 0.28), transparent 75%), var(--bg-dark);
+}
+
+/* ---------- sleeve: the Asagi gradient, gold AP, a faint ring worn into the card ---------- */
+.js .sleeve {
+    --s: calc(var(--d) * 1.03);
+    position: absolute;
+    width: var(--s);
+    height: var(--s);
+    left: calc(var(--cx) - var(--lr) - 18px - var(--s)); /* its opening sits just left of the label */
+    top: calc(var(--cy) - var(--s) / 2);
+    border-radius: var(--r);
+    background:
+        radial-gradient(circle at 50% 50%, transparent 43.5%, rgba(19, 41, 58, 0.08) 44%, rgba(19, 41, 58, 0.08) 45%, transparent 45.5%),
+        linear-gradient(90deg, transparent 97.5%, rgba(19, 41, 58, 0.22)),
+        linear-gradient(160deg, var(--asagi-0) 12%, var(--asagi-29) 38%, var(--asagi-60) 66%, var(--asagi-100) 92%);
+    box-shadow: 0 0 60px rgba(8, 20, 28, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.js .sleeve-art { /* only the part of the sleeve that is on screen */
+    position: absolute;
+    right: 0;
+    top: calc((var(--s) - var(--stage-h)) / 2);
+    width: min(var(--s), calc(var(--cx) - var(--lr) - 18px));
+    height: var(--stage-h);
+    padding: clamp(24px, 4vw, 64px);
+    display: flex;
+    flex-direction: column;
+}
+.sleeve-mark {
+    font-weight: 900;
+    font-size: clamp(5rem, 13vw, 14rem);
+    line-height: 0.85;
+    color: var(--accent);
+    -webkit-text-stroke: 0.03em var(--ink);
+    paint-order: stroke fill;
+}
+.sleeve-title { margin-top: auto; font-weight: 800; font-size: clamp(3rem, 8.5vw, 9rem); line-height: 0.95; letter-spacing: -0.02em; color: var(--asagi-0); }
+.sleeve-sub { margin-top: 0.6rem; font-weight: 700; font-size: clamp(0.8rem, 1.3vw, 1.2rem); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(var(--pale-a), 0.92); }
+
+/* ---------- vinyl ---------- */
+.js .vinyl {
+    position: absolute;
+    left: calc(var(--cx) - var(--d) / 2);
+    top: calc(var(--cy) - var(--d) / 2);
+    width: var(--d);
+    height: var(--d);
+    border-radius: 50%;
+    box-shadow: 0 0 80px rgba(8, 20, 28, 0.7);
+    transition: transform 1.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.vinyl-disc, .vinyl-sheen { position: absolute; inset: 0; border-radius: 50%; }
+.vinyl-disc { /* grooves, with a few smooth gaps between "songs"; turns */
+    background:
+        radial-gradient(circle closest-side, transparent 47.6%, #0B151C 47.8% 48.4%, transparent 48.6% 66%, #0B151C 66.2% 66.8%, transparent 67% 84%, #0B151C 84.2% 84.8%, transparent 85% 95.4%, #0B151C 95.6%),
+        repeating-radial-gradient(circle, #0E1A22 0 2px, #14232C 2px 4px);
+}
+.vinyl-sheen { /* light on the grooves; stays put while the record turns */
+    background: conic-gradient(from 8deg, transparent 0 4%, rgba(255, 255, 255, 0.1) 8%, transparent 13% 54%, rgba(255, 255, 255, 0.08) 60%, transparent 66% 100%);
+    -webkit-mask: radial-gradient(circle closest-side, transparent var(--lr), #000 calc(var(--lr) + 1px));
+    mask: radial-gradient(circle, transparent var(--lr), #000 calc(var(--lr) + 1px));
+    pointer-events: none;
+}
+.vinyl-label {
+    --label: var(--accent);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--lr) * 2);
+    height: calc(var(--lr) * 2);
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--label);
+    box-shadow: inset 0 0 0 calc(var(--lr) * 0.03) rgba(19, 41, 58, 0.28);
+    transition: background 0.5s ease;
+}
+.vinyl-label svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vinyl-label text { font-size: 11px; font-weight: 700; fill: var(--ink); }
+.vinyl-hole { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; translate: -50% -50%; border-radius: 50%; background: #0A141A; box-shadow: 0 0 0 3px rgba(19, 41, 58, 0.25); }
+
+/* ---------- tracks, printed on the record ---------- */
+.js .faces { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 1; transition: opacity 0.5s ease; }
+.js .track { position: absolute; left: 0; top: 0; width: 0; height: 0; outline: none; } /* js sets its angle */
+.js .track-num { /* on the label, above the hole */
+    position: absolute;
+    left: 0;
+    bottom: calc(var(--lr) * 0.16);
+    translate: -50% 0;
+    font-size: calc(var(--lr) * 0.42);
+    font-weight: 900;
+    line-height: 1;
+    color: var(--ink);
+}
+.track-info { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+.js .track-info { position: absolute; left: calc(var(--lr) + 26px); top: 0; width: var(--info-w); translate: 0 -50%; }
+.track h2 {
+    font-size: clamp(1.45rem, calc(var(--info-w) * 0.115), 2.9rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.track-meta { color: var(--asagi-29); font-weight: 600; line-height: 1.4; }
+.player { width: 100%; }
+.player iframe { display: block; width: 100%; height: var(--player-h); border: 0; border-radius: var(--r); background: #14232C; }
+.player-empty {
+    display: grid;
+    place-items: center;
+    height: var(--player-h);
+    border: 1px dashed rgba(var(--pale-a), 0.3);
+    border-radius: var(--r);
+    background: rgba(13, 24, 32, 0.7);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    padding: 0 1.15rem;
+    border-radius: var(--r);
+    font-weight: 700;
+    font-size: 0.92rem;
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+.btn-primary { background: var(--accent); color: var(--ink); }
+.btn-primary:hover { background: var(--hover-blue); color: var(--asagi-0); }
+.btn.is-disabled { background: #1B2D37; color: var(--muted); pointer-events: none; }
+.todo { color: #F4A6A0 !important; font-style: italic; }
+
+/* ---------- intro: the sleeve fades in, then the record slides out of it ---------- */
+.js .sleeve { transition: opacity 0.6s ease, transform 0.6s ease; }
+.js .stage:not(.is-shown) .sleeve { opacity: 0; transform: translateX(-24px); }
+.js .stage:not(.is-out) .vinyl { visibility: hidden; } /* or it shows through the fading sleeve */
+.js .stage:not(.is-out) .vinyl { transform: translateX(calc(var(--d) * -0.5 - var(--lr) - 40px)) rotate(-120deg); }
+.js .stage:not(.is-ready) .faces { opacity: 0; }
+.reduced .stage, .reduced .stage * { transition: none !important; }
+
+/* ---------- track dots ---------- */
+.track-dots { position: fixed; right: clamp(12px, 2vw, 28px); top: 50%; translate: 0 -50%; z-index: 6; }
+.track-dots ol { list-style: none; display: grid; gap: 6px; }
+.track-dots a {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 32px;
+    border-radius: var(--r);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.track-dots a:hover { color: var(--accent-cream); border-color: var(--line); }
+.track-dots a[aria-current="true"] { color: var(--ink); background: var(--accent); }
+
+.reduced .btn, .reduced .track-dots a, .reduced .vinyl-label, .reduced .topbar { transition: none; }
+
+/* ---------- narrow or upright screens: the sleeve is on top, the record comes out below it ---------- */
+@media (max-width: 820px) and (min-height: 561px), (orientation: portrait) {
+    :root {
+        --d: max(880px, 125vw);
+        --lr: 86px;
+        --cx: 50vw;
+        --cy: min(calc(var(--stage-h) - 430px), calc(var(--stage-h) * 0.5));
+        --info-w: min(100vw - 48px, 460px);
+        --player-h: 122px;
+    }
+    .js .sleeve {
+        left: calc(50vw - var(--s) / 2);
+        top: calc(var(--cy) - 26px - var(--s));
+        background:
+            linear-gradient(180deg, transparent 98%, rgba(19, 41, 58, 0.25)),
+            linear-gradient(200deg, var(--asagi-29) 50%, var(--asagi-60) 78%, var(--asagi-100) 102%);
+    }
+    .js .sleeve-art {
+        right: calc(var(--s) / 2 - 50vw);
+        top: auto;
+        bottom: 0;
+        width: 100vw;
+        height: max(calc(var(--cy) - 26px), 90px);
+        padding: 18px 24px;
+        flex-flow: row wrap;
+        align-content: flex-end;
+        align-items: baseline;
+        gap: 0 14px;
+    }
+    .sleeve-mark { font-size: 3.6rem; }
+    .sleeve-title { margin: 0; font-size: 3rem; }
+    .sleeve-sub { flex-basis: 100%; margin-top: 2px; font-size: 0.75rem; }
+    .js .stage:not(.is-out) .vinyl { transform: translateY(calc(var(--d) * -0.5 - 40px)) rotate(-60deg); }
+
+    .js .track-num { bottom: auto; top: 18px; font-size: 2rem; } /* below the hole */
+    .js .track-info { left: 0; top: calc(var(--lr) + 12px); translate: -50% 0; align-items: center; text-align: center; gap: 0.5rem; }
+    .track h2 { font-size: 1.55rem; -webkit-line-clamp: 2; }
+
+    .track-dots { top: auto; bottom: 6px; right: auto; left: 50%; translate: -50% 0; max-width: 100vw; overflow-x: auto; }
+    .track-dots ol { display: flex; }
+    .track-dots a { width: 44px; height: 44px; }
+}
+
+/* ---------- phones held sideways ---------- */
+@media (max-height: 560px) and (orientation: landscape) {
+    :root { --d: max(780px, 200svh); --lr: 105px; --cx: calc(100vw - 64px - var(--d) / 2); --player-h: 116px; }
+    .track-info { gap: 0.4rem; }
+    .track h2 { font-size: 1.3rem; -webkit-line-clamp: 1; }
+    .btn { padding: 0 0.8rem; font-size: 0.82rem; white-space: nowrap; }
+    .sleeve-mark { font-size: 4rem; }
+    .sleeve-title { font-size: 3rem; }
+    .track-dots { right: 8px; }
+}

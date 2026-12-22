@@ -1,0 +1,250 @@
+/* Portfolio wall page. Needs tokens.css and base.css first. */
+/* ===================================
+   View switching
+   html.js            → JS ran (wall unless told otherwise)
+   html[data-view]    → set by main.js
+   html.no-wall       → WebGL2 missing: list only
+   =================================== */
+html:not(.js) .wall,
+html[data-view="list"] .wall { display: none; }
+
+html.js:not([data-view]) .list,
+html[data-view="wall"] .list { display: none; }
+
+html[data-view="wall"],
+html[data-view="wall"] body { height: 100%; overflow: hidden; }
+
+html:not([data-view="wall"]) #motion-toggle,
+html.no-wall .segmented,
+html:not(.js) .segmented { display: none; }
+
+/* ===================================
+   Wall
+   =================================== */
+.wall {
+    position: fixed;
+    inset: 0;
+    /* lower half of the Asagi gradient, so pale text and tiles stay readable */
+    background:
+        radial-gradient(120% 90% at 50% 45%, transparent 40%, rgba(var(--deep-a), 0.55) 100%),
+        linear-gradient(180deg, var(--asagi-60) 0%, #3A7783 35%, var(--asagi-100) 70%, var(--bg-dark) 100%);
+}
+
+.wall-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.wall-canvas.is-over-tile { cursor: pointer; }
+.wall-canvas.is-dragging { cursor: grabbing; }
+
+.wall-chip {
+    position: fixed;
+    left: 50%;
+    bottom: clamp(1rem, 3vh, 2rem);
+    transform: translateX(-50%);
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    background: rgba(var(--deep-a), 0.82);
+    border: 1px solid rgba(var(--pale-a), 0.16);
+    backdrop-filter: blur(8px);
+    font-size: 0.85rem;
+    color: var(--accent-cream);
+    pointer-events: none;
+    white-space: nowrap;
+    transition: opacity 0.4s ease;
+}
+.wall-chip .chip-focus { display: none; }
+.wall-chip.has-focus .chip-hint { display: none; }
+.wall-chip.has-focus .chip-focus { display: inline; }
+.wall-chip.hint-done:not(.has-focus) { opacity: 0; }
+
+/* tiles run edge to edge and the list scrolls underneath, so the top bar is firmer here */
+.topbar { background: linear-gradient(to bottom, rgba(var(--deep-a), 0.97) 55%, rgba(var(--deep-a), 0.7) 82%, rgba(var(--deep-a), 0)); }
+
+/* ===================================
+   List view (also the no-JS / no-WebGL page)
+   =================================== */
+.list {
+    background: linear-gradient(180deg, rgba(79, 149, 158, 0.35), transparent 420px);
+    min-height: 100vh;
+    padding: calc(var(--topbar-h) + 2rem) clamp(1rem, 4vw, 3rem) 4rem; outline: none; }
+.list-inner { max-width: 1100px; margin: 0 auto; }
+.list-title { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; }
+.list-lede { color: var(--accent-tan); margin: 0.4rem 0 2.5rem; font-size: 1.1rem; }
+
+.list-group { margin-bottom: 3rem; }
+.list-group > h2 {
+    font-size: 0.85rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-tan);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(var(--pale-a), 0.14);
+}
+.list-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+.list-group > h2 { grid-column: 1 / -1; margin-bottom: 0; }
+
+.entry {
+    background: var(--bg-medium);
+    border-radius: var(--radius);
+    padding: 1.4rem 1.5rem;
+}
+.entry h3 { font-size: 1.25rem; line-height: 1.3; margin-bottom: 0.5rem; }
+.entry p, .entry li, .entry dd { font-size: 0.95rem; color: rgba(var(--pale-a), 0.88); }
+.entry p + p { margin-top: 0.7rem; }
+.entry ul { padding-left: 1.1rem; display: grid; gap: 0.35rem; }
+
+.entry-kicker {
+    font-size: 0.75rem !important;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-tan) !important;
+    margin-bottom: 0.3rem;
+}
+
+.tags { list-style: none; padding: 0 !important; display: flex !important; flex-wrap: wrap; gap: 0.4rem !important; margin-top: 0.9rem; }
+.tags li {
+    font-size: 0.78rem !important;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(var(--pale-a), 0.12);
+}
+.entry-links { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 1rem; }
+.entry-links a { font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--accent); }
+.entry-links a:hover { color: var(--accent); }
+
+
+.list-footer { color: var(--accent-tan); font-size: 0.85rem; margin-top: 2rem; }
+
+/* ===================================
+   Detail panel
+   =================================== */
+.panel {
+    margin: auto;
+    width: min(760px, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    border: 1px solid rgba(var(--pale-a), 0.16);
+    border-radius: 18px;
+    background: var(--bg-panel);
+    color: var(--accent-cream);
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    box-shadow: 0 30px 80px rgba(10, 25, 34, 0.6);
+}
+.panel::backdrop { background: rgba(19, 41, 58, 0.55); }
+
+.panel-inner { position: relative; }
+.panel-inner::before { /* Asagi strip along the top edge */
+    content: '';
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 4px;
+    margin-bottom: -4px;
+    z-index: 3;
+    background: linear-gradient(90deg, var(--asagi-0), var(--asagi-29) 29%, var(--asagi-60) 60%, var(--asagi-100));
+}
+.panel-close {
+    position: sticky;
+    top: 0.75rem;
+    float: right;
+    margin: 0.75rem 0.75rem -3.25rem 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2.5rem; height: 2.5rem;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(var(--deep-a), 0.85);
+    color: var(--accent-cream);
+    font-size: 1.05rem;
+    cursor: pointer;
+}
+.panel-close:hover { background: var(--bg-dark); color: var(--accent); }
+
+.panel-media img,
+.panel-media iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: 0;
+    background: var(--bg-dark);
+}
+.panel-media img { aspect-ratio: auto; height: auto; } /* whole screenshot, no crop */
+
+.panel-body { padding: 1.6rem clamp(1.2rem, 4vw, 2.2rem) 2rem; }
+.panel-body h2 { font-size: clamp(1.5rem, 3.5vw, 2rem); line-height: 1.2; margin-bottom: 0.8rem; padding-right: 2.5rem; }
+.panel-body p, .panel-body li, .panel-body dd { color: rgba(var(--pale-a), 0.9); }
+.panel-body p + p { margin-top: 0.8rem; }
+.panel-body ul { padding-left: 1.2rem; display: grid; gap: 0.45rem; }
+.panel-body .entry-kicker { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-tan); }
+.panel-body .tags { margin-top: 1.2rem; }
+.panel-body .entry-links { margin-top: 1.4rem; }
+
+/* Screenshot gallery (.gallery inside an article). Pop-up: one per row, caption beside it. */
+.shot a { display: block; border: 1px solid rgba(var(--pale-a), 0.16); border-radius: 10px; overflow: hidden; cursor: zoom-in; }
+.shot a:hover { border-color: var(--accent); }
+.shot img { width: 100%; height: auto; }
+.shot figcaption { font-size: 0.95rem; color: rgba(var(--pale-a), 0.9); }
+.shot figcaption strong { display: block; margin-bottom: 0.35rem; font-size: 1.15rem; line-height: 1.25; color: var(--accent-cream); }
+
+.panel:has(.gallery) { width: min(1120px, calc(100vw - 2rem)); }
+.panel:has(.gallery) .panel-body > p { max-width: 75ch; }
+.panel-body .gallery { display: grid; gap: 2rem; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(var(--pale-a), 0.14); }
+.panel-body .shot { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.75rem; align-items: center; }
+@media (max-width: 760px) {
+    .panel-body .shot { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+}
+/* .clips: vertical videos side by side, caption under each (beside it on phones) */
+.gallery-lead { font-weight: 700; }
+.panel-body .gallery-lead { margin-top: 2rem; padding-top: 1.6rem; border-top: 1px solid rgba(var(--pale-a), 0.14); font-size: 1.15rem; color: var(--accent-cream); max-width: none !important; }
+.panel-body .gallery-lead + .clips { margin-top: 1.2rem; padding-top: 0; border-top: 0; }
+.panel-body .clips { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem; }
+.panel-body .clips .shot { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; align-content: start; }
+@media (max-width: 760px) {
+    .panel-body .clips { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    .panel-body .clips .shot { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-content: center; }
+}
+.list .gallery-lead { margin-top: 1.4rem; }
+.list .gallery.clips { grid-template-columns: repeat(auto-fit, minmax(150px, 240px)); margin-top: 0.8rem; }
+
+/* List view: a full-width card with the screenshots side by side */
+.list .entry:has(.gallery) { grid-column: 1 / -1; }
+.list .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.25rem; margin-top: 1.4rem; }
+.list .shot figcaption { margin-top: 0.7rem; font-size: 0.9rem; }
+.list .shot figcaption strong { font-size: 1rem; }
+.list-group { grid-auto-flow: dense; }
+
+/* Full motion: grow out of the tile. Reduced: fade only. */
+.panel.animate-in { animation: panel-zoom 0.5s var(--ease-out) both; }
+.panel.animate-in::backdrop { animation: fade-in 0.3s ease-out both; }
+.reduced .panel.animate-in { animation: fade-in 0.16s ease-out both; }
+.reduced .panel.animate-in::backdrop { animation: fade-in 0.16s ease-out both; }
+
+@keyframes panel-zoom {
+    from { opacity: 0; transform: scale(0.35); }
+    60% { opacity: 1; }
+    to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* No JS (so no .reduced class): still respect the OS setting */
+@media (prefers-reduced-motion: reduce) {
+    html:not(.js) * { animation: none !important; transition: none !important; }
+}
+
+/* Placeholder copy still to be written (remove once filled in) */
+.todo { color: #F4A6A0 !important; font-style: italic; }
