@@ -154,14 +154,14 @@ The Motion toggle is saved in `localStorage`. It overrides the OS setting until 
 The wall is projects only: 15 tiles. About, education, stats, skills, certifications, services, contact and jobs live on `/resume/`.
 Screenshots always show their full width on the tile and in the pop-up; the title sits on a solid strip below (`drawScreenshot` in `js/tiles.js`).
 Every pop-up shows the tools (`.tags`) as a ruled "Built With" list to the right of the description, links underneath; no pills anywhere (KENRYU spec: small radii, hairlines, Title Case).
-Pipeline (DJ Toolkit, Remotion, PrepSwift, Google Business Scraper): an optional `<ol class="pipeline">` after the `<h3>` (or after the hero image) shows how data moves through the project as connected arrows, above the description.
-The main picture always sits under the title. Projects with one image or a video get that automatically from `data-image` / `data-video`; projects with a gallery opt in (StonkHub, Hal Hargrave Speaking, 10-Team): `<a class="hero">` right after the `<h3>` puts one big image under the title, then description, tools and links, then the remaining screenshots.
+Pipeline (DJ Toolkit, Remotion, PrepSwift, Google Business Scraper, Movie Reel AI): an optional `<ol class="pipeline">` right after the `<h3>`, above the hero image, shows how data moves through the project as connected arrows, above the description.
+The main picture always sits under the title. Projects with one image or a video get that automatically from `data-image` / `data-video`; projects with a gallery opt in (StonkHub, Hal Hargrave Speaking, 10-Team, Movie Reel AI): `<a class="hero">` right after the `<h3>` puts one big image under the title, then description, tools and links, then the remaining screenshots.
 A project with several screenshots gets a `.gallery` in its article: the pop-up shows one per row with a caption beside it (see DJ Toolkit). `.gallery.clips` puts vertical videos side by side (see Remotion Ad Generator).
+List view: the order is the order of the articles in `portfolio/index.html` (the wall uses `WALL_ORDER` in `js/main.js`). Hero images are centred. Screenshots fold behind a "View more" button at the right of the links row (`buildMore` in `js/main.js`); without JavaScript they are simply visible, and the pop-up always shows them. Small cards sit three to a row, `.entry-half` cards two to a row.
 Placeholder copy shows in orange italics (`.todo`) until replaced.
 
 | Tile | Still needed |
 |---|---|
-| Movie Reel AI | Date, 1–2 sentence description, 2–3 tags, GitHub or live link, screenshot |
 | RPi Plant Incrementor | Still image for its tile (has a YouTube demo) |
 | Elevare Tools | Real B2B CRM screenshot (placeholder now); generated text posts screenshot |
 | KENRYU | Live link |

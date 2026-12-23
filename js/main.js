@@ -104,6 +104,53 @@ $('[data-action="show-list"]').addEventListener('click', (e) => {
     setView('list', { focus: true });
 });
 
+// ---------- list view: extra screenshots fold away behind "View more" ----------
+// Built here rather than in the HTML, so without JavaScript every screenshot is simply visible.
+function buildMore() {
+    for (const { el, id, label } of tiles) {
+        const gallery = el.querySelector('.gallery');
+        if (!gallery) continue;
+        const lead = el.querySelector('.gallery-lead');
+
+        const more = document.createElement('div');
+        more.className = 'more';
+        more.id = `more-${id}`;
+        more.inert = true; // folded: skipped by Tab and screen readers
+        more.innerHTML = '<div class="more-inner"></div>';
+        gallery.before(more);
+        more.firstChild.append(...[lead, gallery].filter(Boolean));
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'more-btn';
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-controls', more.id);
+        btn.innerHTML = '<span class="more-label">View more</span><span class="sr-only"></span>'
+            + '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 9l7 7 7-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+        btn.children[1].textContent = ` of ${label}`;
+
+        // the button shares a row with the links, or with the tools when there are no links
+        const bar = document.createElement('div');
+        bar.className = 'entry-bar';
+        const partner = el.querySelector('.entry-links') || el.querySelector('.tags');
+        partner.before(bar);
+        bar.append(partner, btn);
+
+        // fetch the pictures as the pointer arrives, so they are there when the drawer opens
+        const preload = () => gallery.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
+        btn.addEventListener('pointerenter', preload, { once: true });
+        btn.addEventListener('focus', preload, { once: true });
+        btn.addEventListener('click', () => {
+            preload();
+            const open = btn.getAttribute('aria-expanded') !== 'true';
+            btn.setAttribute('aria-expanded', String(open));
+            btn.firstChild.textContent = open ? 'View less' : 'View more';
+            more.classList.toggle('is-open', open);
+            more.inert = !open;
+        });
+    }
+}
+
 // ---------- accessibility layer: one real button per unique tile ----------
 const buttons = [];
 let pendingCell = null; // set by arrow keys so focus moves to the *adjacent* copy
@@ -323,6 +370,9 @@ function fillPanel(el) {
     els.panel.scrollTop = 0;
     const clone = el.cloneNode(true);
     clone.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+    // the pop-up always shows everything: undo the list view's "View more" wrappers
+    clone.querySelector('.more-btn')?.remove();
+    clone.querySelectorAll('.entry-bar, .more-inner, .more').forEach((n) => n.replaceWith(...n.childNodes));
     const h3 = clone.querySelector('h3');
     const h2 = document.createElement('h2');
     h2.id = 'panel-title';
@@ -469,6 +519,7 @@ function onResize() {
 // ---------- boot ----------
 async function boot() {
     applyMotion();
+    buildMore();
     try {
         const { Wall, K_BASE: kb, K_MAX: km, TILT_MAX: tm } = await import('./renderer.js');
         K_BASE = kb; K_MAX = km; TILT_MAX = tm;

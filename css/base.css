@@ -163,7 +163,7 @@ img { max-width: 100%; display: block; }
     font-size: 1.1rem;
     text-decoration: none;
 }
-.social a:hover { background: rgba(var(--pale-a), 0.12); }
+.social a:hover, .social a:focus-visible { background: rgba(var(--pale-a), 0.12); color: var(--accent); }
 
 /* Medium windows: drop the role line and the motion label (still read by screen readers) */
 @media (max-width: 1280px) {
