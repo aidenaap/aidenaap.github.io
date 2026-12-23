@@ -96,13 +96,29 @@
                         <p class="entry-links"><a href="https://github.com/Incrementor-Project-Group/AI-Based-Autonomous-Agricultural-Irrigation-System" target="_blank" rel="noopener noreferrer">View project <span aria-hidden="true">→</span></a></p>
                     </article>
 
-                    <article class="entry" id="stonkhub" data-kind="project" data-image="../images/stonkHub.png"
-                             data-kicker="Project · Oct 2025">
-                        <p class="entry-kicker">Project · October 2025</p>
+                    <article class="entry" id="stonkhub" data-kind="project" data-image="../images/projects/stonkhub/landing.jpg"
+                             data-kicker="Market research platform">
+                        <p class="entry-kicker">Market research platform</p>
                         <h3>StonkHub</h3>
-                        <p>Web application allowing users to view a personalized stock watchlist with real-time prices. Integrated APIs to pull news articles, disclosed Congress stock trades, lobbying activity, and awarded contracts.</p>
-                        <ul class="tags"><li>JavaScript</li><li>APIs</li><li>OpenAI</li></ul>
-                        <p class="entry-links"><a href="https://github.com/aidenaap/stonkHub" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">→</span></a></p>
+                        <a class="hero" href="../images/projects/stonkhub/landing.jpg" target="_blank" rel="noopener" aria-label="Open the Landing page screenshot full size"><img src="../images/projects/stonkhub/landing.jpg" width="1600" height="790" alt="StonkHub landing page with the headline Real-Time Intelligence for Retail Investors" loading="lazy" /></a>
+                        <p>StonkHub is a market research platform for everyday investors. It brings congressional trades, lobbying, government contracts, insider filings, options positioning and technical screens into one dashboard, turning scattered public data into something usable.</p>
+                        <p>I built StonkHub solo, from design to infrastructure. It's a vanilla JavaScript and Tailwind front end on a Node.js/Express API, deployed on Vercel. Scheduled data pipelines feed an Upstash Redis cache, MongoDB handles user data, and JWT authentication and Stripe subscriptions manage access. External data sources have fallbacks, so the dashboard degrades gracefully when one fails.</p>
+                        <ul class="tags"><li>JavaScript</li><li>Node.js</li><li>MongoDB</li><li>Express</li><li>Tailwind CSS</li><li>Redis</li><li>Stripe</li><li>Vercel</li></ul>
+                        <p class="entry-links"><a href="https://stonkhub.net" target="_blank" rel="noopener noreferrer">Visit site <span aria-hidden="true">→</span></a> <a href="https://github.com/aidenaap/stonkHub" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">→</span></a></p>
+                        <div class="gallery">
+                            <figure class="shot">
+                                <a href="../images/projects/stonkhub/dashboard.jpg" target="_blank" rel="noopener" aria-label="Open the Market dashboard screenshot full size"><img src="../images/projects/stonkhub/dashboard.jpg" width="1600" height="790" alt="Dashboard with market overview tiles, sector performance and an economic calendar" loading="lazy" /></a>
+                                <figcaption><strong>Market dashboard</strong> Indices, currencies, rates, commodities and crypto at a glance, with sector and industry performance and an economic calendar.</figcaption>
+                            </figure>
+                            <figure class="shot">
+                                <a href="../images/projects/stonkhub/watchlist.jpg" target="_blank" rel="noopener" aria-label="Open the Watchlist screenshot full size"><img src="../images/projects/stonkhub/watchlist.jpg" width="1600" height="790" alt="Stock watchlist table with small charts, above a politician watchlist" loading="lazy" /></a>
+                                <figcaption><strong>Watchlist</strong> Each stock shows its daily chart and price change beside government activity, SEC filings, net insider trading and its position against moving averages. Politicians can be followed too.</figcaption>
+                            </figure>
+                            <figure class="shot">
+                                <a href="../images/projects/stonkhub/gex.jpg" target="_blank" rel="noopener" aria-label="Open the Options positioning screenshot full size"><img src="../images/projects/stonkhub/gex.jpg" width="1600" height="790" alt="SPY price chart with moving averages and gamma exposure bars by strike price" loading="lazy" /></a>
+                                <figcaption><strong>Options positioning</strong> Gamma exposure (GEX) at each strike sits beside the price chart, with the call and put walls marked. A time slider steps back through the session.</figcaption>
+                            </figure>
+                        </div>
                     </article>
 
                     <article class="entry" id="imagegpt" data-kind="project" data-image="../images/imageGPT.png"
@@ -135,11 +151,17 @@
                         </p>
                     </article>
                     <!-- TODO: date, description, tags, link, screenshot (data-image) -->
-                    <article class="entry" id="lead-generator" data-kind="project" data-image="../images/projects/lead-generator/tile.jpg"
+                    <article class="entry" id="google-business-scraper" data-kind="project" data-image="../images/projects/lead-generator/tile.jpg"
                              data-kicker="Internal sales tool">
                         <p class="entry-kicker">Internal sales tool</p>
-                        <h3>Elevare Lead Generator</h3>
-                        <p>Elevare Lead Generator is an internal sales tool I built for my web service agency, Elevare Web Solutions. It handles the whole outreach workflow: finding prospective clients, tracking each lead through the pipeline, and supporting follow-up so more leads become paying customers. It replaces scattered spreadsheets and notes with one place to manage prospecting.</p>
+                        <h3>Google Business Scraper</h3>
+                        <ol class="pipeline" aria-label="How a search becomes a client lead">
+                            <li><strong>Business Search</strong> <span>Type, city, state</span></li>
+                            <li><strong>Lead List</strong> <span>Contacts, website check</span></li>
+                            <li><strong>Lead Status</strong> <span>New through won</span></li>
+                            <li><strong>Email Pitch</strong> <span>Filled-in templates</span></li>
+                        </ol>
+                        <p>Google Business Scraper is an internal sales tool I built for my web service agency, Elevare Web Solutions. It handles the whole outreach workflow: finding prospective clients, tracking each lead through the pipeline, and supporting follow-up so more leads become paying customers. It replaces scattered spreadsheets and notes with one place to manage prospecting.</p>
                         <p>The app is built with Node.js and uses a local JSON file for storage, so it needs no external database. The backend handles lead search, record storage, and status tracking. I chose JSON persistence to keep the MVP lightweight, portable, and quick to iterate on.</p>
                         <ul class="tags"><li>Node.js</li><li>JSON storage</li></ul>
                         <div class="gallery">
@@ -160,10 +182,38 @@
 
                     <!-- TODO: date, description, tags, link, screenshot (data-image) -->
                     <article class="entry" id="elevare-tools" data-kind="project" data-image="../images/projects/elevare-tools.jpg"
-                             data-kicker="Project">
-                        <p class="entry-kicker">Project</p>
+                             data-kicker="Web platform">
+                        <p class="entry-kicker">Web platform</p>
                         <h3>Elevare Tools</h3>
-                        <p>Dashboard that brings Elevare's AI content writer and B2B CRM into one place, with a lead pipeline, running jobs, team seats and usage credits.</p>
+                        <p>Elevare Tools is a web platform that helps small businesses find and win customers. Teams create branded social posts and carousels, discover local businesses to contact, and track each lead from first outreach to closed sale.</p>
+                        <p>Built with Node.js, Express, MongoDB, vanilla CSS and jQuery, and deployed on Vercel. It uses Claude for writing, OpenAI for images and Google Places for lead discovery. QStash runs background jobs, while Redis rate limits and a credit ledger with automatic refunds control AI costs.</p>
+                        <p>The B2B CRM grew out of <a href="#google-business-scraper">Google Business Scraper</a>, the lead tool I first built for my own agency. That version kept its leads in a local JSON file. This one moves lead search and tracking into a shared platform that whole teams can use.</p>
+                        <ul class="tags"><li>Node.js</li><li>Express</li><li>MongoDB</li><li>jQuery</li><li>Claude</li><li>OpenAI</li><li>Google Places</li><li>Redis</li><li>QStash</li></ul>
+                        <p class="entry-links"><a href="https://elevaresolutions.tech/elevare-tools" target="_blank" rel="noopener noreferrer">Visit site <span aria-hidden="true">→</span></a></p>
+                        <div class="gallery">
+                            <figure class="shot">
+                                <a href="../images/projects/elevare-tools.jpg" target="_blank" rel="noopener" aria-label="Open the Overview image full size"><img src="../images/projects/elevare-tools.jpg" width="1600" height="787" alt="Elevare Tools overview with credits, team seats, leads and activity" loading="lazy" /></a>
+                                <figcaption><strong>Overview</strong> Credits, team seats, leads by status and recent activity in one place.</figcaption>
+                            </figure>
+                            <figure class="shot">
+                                <a href="../images/projects/elevare-tools/themes.jpg" target="_blank" rel="noopener" aria-label="Open the Themes image full size"><img src="../images/projects/elevare-tools/themes.jpg" width="1600" height="798" alt="Theme editor with color, font and logo settings beside a live slide preview" loading="lazy" /></a>
+                                <figcaption><strong>Themes</strong> Colors, a font and a logo for carousel slides, with a live preview beside the form. A theme can also start from a reference image.</figcaption>
+                            </figure>
+                            <figure class="shot">
+                                <a href="../images/projects/elevare-tools/brand-guidelines.jpg" target="_blank" rel="noopener" aria-label="Open the Brand guidelines image full size"><img src="../images/projects/elevare-tools/brand-guidelines.jpg" width="1600" height="795" alt="Brand guidelines form with business details and a choice of voices" loading="lazy" /></a>
+                                <figcaption><strong>Brand guidelines</strong> Each team records what it sells, who it serves and how it sounds. Every draft and idea search follows these guidelines.</figcaption>
+                            </figure>
+                            <figure class="shot">
+                                <a href="../images/projects/elevare-tools/topic-ideas.jpg" target="_blank" rel="noopener" aria-label="Open the Topic ideas image full size"><img src="../images/projects/elevare-tools/topic-ideas.jpg" width="1600" height="797" alt="Google Trends list with a button to use each search as a topic" loading="lazy" /></a>
+                                <figcaption><strong>Topic ideas</strong> Picks out which of the week’s trending US searches fit the business, each with a topic to post about.</figcaption>
+                            </figure>
+                            <!-- TODO: add the generated text posts screenshot here (copy a <figure class="shot">) -->
+                            <!-- TODO: placeholder image: swap b2b-crm-placeholder.jpg for a real B2B CRM screenshot -->
+                            <figure class="shot">
+                                <a href="../images/projects/elevare-tools/b2b-crm-placeholder.jpg" target="_blank" rel="noopener" aria-label="Open the B2B CRM image full size"><img src="../images/projects/elevare-tools/b2b-crm-placeholder.jpg" width="1600" height="790" alt="Placeholder for the B2B CRM screenshot" loading="lazy" /></a>
+                                <figcaption><strong>B2B CRM</strong> Search for local businesses to contact, then follow each lead from first outreach to closed sale.</figcaption>
+                            </figure>
+                        </div>
                     </article>
 
                     <!-- TODO: date, description, tags, link, screenshot (data-image) -->
@@ -178,6 +228,12 @@
                              data-kicker="Video toolkit">
                         <p class="entry-kicker">Video toolkit</p>
                         <h3>Remotion Ad Generator</h3>
+                        <ol class="pipeline" aria-label="How data becomes a video">
+                            <li><strong>JSON Data</strong> <span>Prices, flows or maps</span></li>
+                            <li><strong>Validation</strong> <span>Zod schemas</span></li>
+                            <li><strong>Template</strong> <span>React, SVG, D3</span></li>
+                            <li><strong>Finished Video</strong> <span>Vertical, ready to post</span></li>
+                        </ol>
                         <p>Remotion Ad Generator is a toolkit for producing short videos with code instead of a timeline editor. Reusable templates turn structured data into vertical animations, including market recaps, money-flow diagrams and animated world maps. Several of them let you make a new video just by editing a JSON file.</p>
                         <p>Built with TypeScript, React and Remotion, the project uses Zod schemas to validate video inputs, with custom SVG charts, D3 map projections and keyframed camera movements. I'm currently extending it to turn live websites into showcase videos: a capture pipeline films the page in a headless browser, and the Claude API drafts a storyboard. Drafts are checked against the captured content before human review, and a filtering proxy blocks unsafe network requests during capture.</p>
                         <ul class="tags"><li>TypeScript</li><li>React</li><li>Remotion</li><li>Zod</li><li>D3</li><li>Claude API</li></ul>
@@ -204,6 +260,14 @@
                              data-kicker="Desktop app">
                         <p class="entry-kicker">Desktop app</p>
                         <h3>DJ Toolkit</h3>
+                        <!-- Optional: how data moves through the project. One <li> per step; 3 to 6 steps fit. -->
+                        <ol class="pipeline" aria-label="How a playlist moves through DJ Toolkit">
+                            <li><strong>Spotify Export</strong> <span>Playlist data</span></li>
+                            <li><strong>YouTube Match</strong> <span>Confirmed by you</span></li>
+                            <li><strong>MP3 Download</strong> <span>Local library</span></li>
+                            <li><strong>Track Analysis</strong> <span>BPM, key, hot cues</span></li>
+                            <li><strong>DJ Software</strong> <span>rekordbox, Serato, Traktor</span></li>
+                        </ol>
                         <p>DJTK is a Windows desktop app that helps DJs turn playlist files into an organized local music library. It identifies tracks, finds matching recordings, analyzes BPM and key, lets you edit cue points, and exports to DJ software.</p>
                         <p>Built with Electron, TypeScript, Tailwind and SQLite, with a Python (librosa) analyzer for BPM, key and beat-grid detection. It matches tracks via MusicBrainz and yt-dlp search, and exports to rekordbox, Serato and Traktor.</p>
                         <ul class="tags"><li>Electron</li><li>TypeScript</li><li>Python</li><li>SQLite</li><li>Tailwind CSS</li></ul>
@@ -253,10 +317,30 @@
                     </article>
 
                     <!-- TODO: date, description, tags, link, screenshot (data-image) -->
-                    <article class="entry" id="prepswift" data-kind="project" data-kicker="Project">
-                        <p class="entry-kicker">Project</p>
+                    <article class="entry" id="prepswift" data-kind="project" data-image="../images/projects/prepswift/tile.jpg"
+                             data-kicker="Study tool">
+                        <p class="entry-kicker">Study tool</p>
                         <h3>PrepSwift Flashcard Generator</h3>
-                        <p class="todo">[Add a one–two sentence description]</p>
+                        <ol class="pipeline" aria-label="How a lesson video becomes flashcards">
+                            <li><strong>YouTube Video</strong> <span>Lesson link</span></li>
+                            <li><strong>Transcript</strong> <span>Captured by script</span></li>
+                            <li><strong>Parsing</strong> <span>Python and regex</span></li>
+                            <li><strong>Corrections</strong> <span>Caption errors fixed</span></li>
+                            <li><strong>Flashcards</strong> <span>Over 600 words</span></li>
+                        </ol>
+                        <p>GRE Vocabulary Flashcards is a Quizlet-style study tool, built with Python and plain JavaScript, that runs locally and turns video lesson transcripts into flashcard sets. It organizes definitions, synonyms and usage notes into themed groups and a master list of over 600 words. Learners can flip cards, repeat missed ones, track accuracy and edit entries.</p>
+                        <p>A plain JavaScript console script captures transcript text from a virtualized, scrolling page. A Python pipeline parses it with regular expressions, corrects caption errors using dictionary matching and saved fixes, flags words that break alphabetical order and merges new cards into a master list. The interface is a single HTML file in plain JavaScript that uses the File System Access API to save edits to local JSON files and <code>localStorage</code> to keep scores, with no database or framework.</p>
+                        <ul class="tags"><li>Python</li><li>JavaScript</li><li>File System Access API</li></ul>
+                        <div class="gallery">
+                            <figure class="shot">
+                                <a href="../images/projects/prepswift/study.jpg" target="_blank" rel="noopener" aria-label="Open the Study screenshot full size"><img src="../images/projects/prepswift/study.jpg" width="1600" height="792" alt="Flashcard showing the word Abjure with buttons for missed, got it, edit and delete" loading="lazy" /></a>
+                                <figcaption><strong>Study</strong> Flip a card, then mark it missed or got it. The header tracks cards retired, cards left and lifetime accuracy, and every action has a keyboard shortcut.</figcaption>
+                            </figure>
+                            <figure class="shot">
+                                <a href="../images/projects/prepswift/choose-set.jpg" target="_blank" rel="noopener" aria-label="Open the Choose a set screenshot full size"><img src="../images/projects/prepswift/choose-set.jpg" width="1600" height="792" alt="Start screen with a button to open the sets folder and a menu to choose one set" loading="lazy" /></a>
+                                <figcaption><strong>Choose a set</strong> Open the folder of card sets to study and save edits, or load a single file.</figcaption>
+                            </figure>
+                        </div>
                     </article>
 
                     <!-- TODO: date, description, tags, link, screenshot (data-image) -->
@@ -264,7 +348,21 @@
                              data-kicker="Portfolio site">
                         <p class="entry-kicker">Portfolio site</p>
                         <h3>Hal Hargrave Speaking</h3>
-                        <p>Website for Hal Hargrave Jr., a keynote speaker, founder and advocate. Visitors can explore his speaking topics and content, and book him for teams, schools, athletic programs and faith communities.</p>
+                        <a class="hero" href="../images/projects/hal-hargrave.jpg" target="_blank" rel="noopener" aria-label="Open the Home page screenshot full size"><img src="../images/projects/hal-hargrave.jpg" width="1600" height="750" alt="Hal Hargrave home page with a studio microphone and the headline Turning adversity into purpose" loading="lazy" /></a>
+                        <p>I designed and built a speaking website for Hal Hargrave Jr., a keynote speaker, advocate for the paralysis community and founder of The Be Perfect Foundation. The site showcases his story, signature talks and experience, and gives event organizers a clear way to book him. It's hosted on Squarespace, so Hal can easily update and customize it himself.</p>
+                        <p>I developed a custom version with Node.js, Express, Tailwind CSS and vanilla JavaScript. It features responsive pages, accessible tabbed content and a speaking inquiry form that emails submissions through Nodemailer, protected by rate limiting and a spam honeypot. For the live site, I chose Squarespace to put content and design control directly in the speaker's hands.</p>
+                        <ul class="tags"><li>Squarespace</li><li>Node.js</li><li>Express</li><li>Tailwind CSS</li><li>JavaScript</li><li>Nodemailer</li></ul>
+                        <p class="entry-links"><a href="https://halhargrave.com" target="_blank" rel="noopener noreferrer">Visit site <span aria-hidden="true">→</span></a></p>
+                        <div class="gallery">
+                            <figure class="shot">
+                                <a href="../images/projects/hal-hargrave/story.jpg" target="_blank" rel="noopener" aria-label="Open the His story screenshot full size"><img src="../images/projects/hal-hargrave/story.jpg" width="1600" height="798" alt="About section with a portrait of Hal Hargrave beside the headline A 1–3% chance. A lifetime of more." loading="lazy" /></a>
+                                <figcaption><strong>His story</strong> His recovery, the foundation and center he built, and his work as a host, advocate and broadcaster, with a link to the full story.</figcaption>
+                            </figure>
+                            <figure class="shot">
+                                <a href="../images/projects/hal-hargrave/inquiry.jpg" target="_blank" rel="noopener" aria-label="Open the Speaking inquiries screenshot full size"><img src="../images/projects/hal-hargrave/inquiry.jpg" width="1600" height="793" alt="Speaking inquiry form with fields for contact details, event date, location, format and topic" loading="lazy" /></a>
+                                <figcaption><strong>Speaking inquiries</strong> Organizers can share the event date, location, format and topic up front. Only a name and email are required.</figcaption>
+                            </figure>
+                        </div>
                     </article>
 
                     <!-- TODO: date, description, tags, link, screenshot (data-image) -->
@@ -281,8 +379,25 @@
                              data-kicker="Fantasy league">
                         <p class="entry-kicker">Fantasy league</p>
                         <h3>10-Team Fantasy League</h3>
-                        <p>Year-round fantasy league where owners hold real clubs, golfers, NASCAR drivers and tennis players. Every win, finish and title adds League Points, and the highest total on December 31 wins.</p>
+                        <a class="hero" href="../images/projects/tenteam.jpg" target="_blank" rel="noopener" aria-label="Open the Home page screenshot full size"><img src="../images/projects/tenteam.jpg" width="1600" height="796" alt="Home page with the headline Ten Teams. One Roster. over a 3D sports complex" loading="lazy" /></a>
+                        <p>The 10-Sport Fantasy League is a year-round fantasy competition spanning ten sports, from the NFL and NBA to golf, tennis and NASCAR. Owners control real organizations and athletes, trade them across sports and compete for one overall title. The web app runs the league from the live auction draft through scoring, standings, trades and league votes.</p>
+                        <p>Built as a TypeScript monorepo with Next.js, React and a Fastify API, backed by MongoDB and Redis. The live auction streams updates over Server-Sent Events and validates bids atomically with Redis Lua scripts. Scoring uses an append-only ledger, BullMQ handles background jobs, and more than 900 automated tests cover the domain rules, API and web app.</p>
+                        <ul class="tags"><li>TypeScript</li><li>Next.js</li><li>Fastify</li><li>React</li><li>MongoDB</li><li>Redis</li><li>BullMQ</li></ul>
                         <p class="entry-links"><a href="https://tenteam.net" target="_blank" rel="noopener noreferrer">Visit site <span aria-hidden="true">→</span></a></p>
+                        <div class="gallery">
+                            <figure class="shot">
+                                <a href="../images/projects/tenteam/league-year.jpg" target="_blank" rel="noopener" aria-label="Open the The league year screenshot full size"><img src="../images/projects/tenteam/league-year.jpg" width="1600" height="795" alt="League year page with a circular season calendar and a month-by-month timeline" loading="lazy" /></a>
+                                <figcaption><strong>The league year</strong> A circular calendar marks which sports are live and when playoffs fall, beside a January to December timeline of seasons and trade windows.</figcaption>
+                            </figure>
+                            <figure class="shot">
+                                <a href="../images/projects/tenteam/draft-room.jpg" target="_blank" rel="noopener" aria-label="Open the Live draft room screenshot full size"><img src="../images/projects/tenteam/draft-room.jpg" width="1600" height="797" alt="Draft room showing budget, roster slots by sport and a list of sold lots" loading="lazy" /></a>
+                                <figcaption><strong>Live draft room</strong> Owners bid for clubs and athletes at auction, with their budget, maximum bid and open roster slots always in view. Every lot is logged with its buyer and price.</figcaption>
+                            </figure>
+                            <figure class="shot">
+                                <a href="../images/projects/tenteam/assets.jpg" target="_blank" rel="noopener" aria-label="Open the Asset catalog screenshot full size"><img src="../images/projects/tenteam/assets.jpg" width="1600" height="799" alt="Asset catalog filtered to European soccer clubs" loading="lazy" /></a>
+                                <figcaption><strong>Asset catalog</strong> Every organization and athlete in the game, filtered by sport, owner or name, with who holds each one.</figcaption>
+                            </figure>
+                        </div>
                     </article>
                 </section>
 
@@ -295,7 +410,6 @@
     <dialog id="panel" class="panel" aria-labelledby="panel-title">
         <div class="panel-inner">
             <button type="button" class="panel-close" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>
-            <div class="panel-media"></div>
             <div class="panel-body"></div>
         </div>
     </dialog>

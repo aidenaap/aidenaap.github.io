@@ -10,7 +10,7 @@ import {
     DirectionalLight, SRGBColorSpace, DoubleSide, RepeatWrapping,
 } from '../vendor/three.min.js';
 import {
-    RINK, HW, HH, COLORS, SPOTS, SPOT_R, GOAL, GLASS_PANEL_FT, drawIce, drawAds, drawLogo, drawGlass,
+    RINK, HW, HH, COLORS, SPOTS, SPOT_R, GOAL, GLASS_PANEL_FT, drawIce, boardAds, drawAds, drawLogo, drawGlass,
     drawCrowd, drawNetting, roundedRectPath,
 } from './rink-art.js';
 import { leaveTo } from './sweep.js';
@@ -200,6 +200,27 @@ function pathSection(inset, a0, a1, seg = 18) {
 const loop = (inset, seg) => { const p = pathSection(inset, 0, 270, seg); p.push(p[0]); return p; };
 const arcLen = (pts) => pts.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
 
+// The part of a closed outline from distance s0 to s1 along it (wraps past the end).
+function slicePath(pts, s0, s1) {
+    const total = arcLen(pts);
+    const out = [];
+    const at = (s) => {
+        let d = ((s % total) + total) % total;
+        for (let i = 1; i < pts.length; i++) {
+            const seg = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+            if (d <= seg && seg > 0) {
+                const f = d / seg;
+                return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f];
+            }
+            d -= seg;
+        }
+        return pts[pts.length - 1];
+    };
+    const n = Math.ceil((s1 - s0) / 1.5);
+    for (let i = 0; i <= n; i++) out.push(at(s0 + ((s1 - s0) * i) / n));
+    return out;
+}
+
 // strip between two polylines (a, b) at heights ya, yb; u runs along a
 function stripGeometry(a, b, ya, yb, uLen = 1) {
     const pos = [], uv = [], idx = [];
@@ -218,11 +239,7 @@ function stripGeometry(a, b, ya, yb, uLen = 1) {
 }
 {
     const inner = loop(0), outer = loop(BOARD_T);
-    const ads = drawAds();
     const perim = arcLen(inner);
-    const adsTex = tex(ads.canvas, true);
-    rink.add(new Mesh(stripGeometry(inner, inner, 0, RINK.H, perim / Math.max(1, Math.round(perim / ads.lengthFt))),
-        new MeshBasicMaterial({ map: adsTex, side: DoubleSide })));
     rink.add(new Mesh(stripGeometry(inner, outer, RINK.H, RINK.H),
         new MeshBasicMaterial({ color: COLORS.sea, side: DoubleSide })));
     rink.add(new Mesh(stripGeometry(outer, outer, 0, RINK.H),
@@ -237,6 +254,32 @@ function stripGeometry(a, b, ya, yb, uLen = 1) {
     glassTop.renderOrder = 4;
     rink.add(glassTop);
 }
+// Board ads: one strip centred on the far boards (what you can read), one for the rest (blank). Phones turn
+// the rink on end, so they get their own pair, made the first time it is needed.
+const adSets = {};
+function showAds(portrait) {
+    const key = portrait ? 'portrait' : 'landscape';
+    if (!adSets[key]) {
+        const inner = loop(0);
+        const perim = arcLen(inner);
+        const quarter = (Math.PI / 2) * RINK.R;
+        const long = RINK.L - 2 * RINK.R, short = RINK.W - 2 * RINK.R;
+        // the outline starts at the right side's near corner and runs near, left, far, right
+        const centre = portrait ? perim - short / 2 : 3 * quarter + long + short + long / 2;
+        const { front, spanFt } = boardAds(portrait);
+        const backFt = perim - spanFt; // turned away from you: blank panels, so no name shows twice
+        const strip = (names, s0, len) => {
+            const path = slicePath(inner, s0, s0 + len);
+            return new Mesh(stripGeometry(path, path, 0, RINK.H, arcLen(path)),
+                new MeshBasicMaterial({ map: tex(drawAds(names, len, renderer.capabilities.maxTextureSize)), side: DoubleSide }));
+        };
+        adSets[key] = new Group();
+        adSets[key].add(strip(front, centre - spanFt / 2, spanFt), strip(Array(Math.round(backFt / 14)).fill(''), centre + spanFt / 2, backFt));
+        rink.add(adSets[key]);
+    }
+    for (const [k, g] of Object.entries(adSets)) g.visible = k === key;
+}
+
 // ---------- nets ----------
 const netting = tex(drawNetting(), true);
 const lamps = [];
@@ -390,6 +433,7 @@ function layout() {
     camera.aspect = w / h;
     const portrait = w < h * 0.9;
     rink.rotation.y = portrait ? Math.PI / 2 : 0;
+    showAds(portrait);
     logo.rotation.y = stickG.rotation.y = -rink.rotation.y; // stay screen-upright
     stick.yaw = -rink.rotation.y;
     rink.updateMatrixWorld(true);

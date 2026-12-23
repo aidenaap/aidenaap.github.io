@@ -19,7 +19,7 @@ Libraries are vendored in `vendor/`: OGL (~48 KB) and a Three.js r188 subset (~1
 ### Pass 1: basic format ✅
 - [x] Overhead rink, camera tilted 20° so the far boards show; turns vertical on phones
 - [x] Ice art: lines, creases, nets, faceoff circles + hash marks, "AP" centre logo
-- [x] Dasher boards wrapping the rink with tech-stack ads (whole repeats, no seam)
+- [x] Dasher boards wrapping the rink with tech-stack ads
 - [x] Cursor = stick: carves skate marks that fade over ~10s
 - [x] Puck physics: ice friction, bounces off straight boards and rounded corners
 - [x] Faceoff circles are the nav: real links pinned over each circle; settling the puck in one opens it
@@ -35,6 +35,7 @@ Libraries are vendored in `vendor/`: OGL (~48 KB) and a Three.js r188 subset (~1
 - [x] Each faceoff circle is one link traced from the painted circle (the SVG ring is the exact click area and hover/focus ring); label sits on the faceoff dot and is never clipped
 - [x] 3D nets (posts, crossbar, netting); goals only count from the front; gold lamp + edge flash; puck returns to centre
 - [x] Goal horn: off by default, speaker toggle in the top bar (remembered)
+- [x] Board ads (`js/rink-art.js`): 15 tools once each across the visible boards, "Zamboni by CSS" at the far left and "Powered by Caffeine" at the far right; panels size to their words; phones get a short set on the far end; boards facing away are blank
 - [x] Taller boards with gold lettering mixed into the ads (no gold backgrounds); clear glass all the way round (seams, reflections, no text)
 - [x] Resurfacer after 20s idle: two laps (the first along the boards, passing behind the nets), wipes marks, leaves a wet lane, pushes the puck (off in reduced motion). Detailed model: wheels, headlights, snow tank, driver under a canopy, beacon, conditioner + squeegee
 - [x] Goal lines moved to 15.5 ft from the end boards (faceoff circles 20 ft out from them) so the resurfacer has a clean lane behind each net
@@ -58,18 +59,18 @@ Libraries are vendored in `vendor/`: OGL (~48 KB) and a Three.js r188 subset (~1
 - [x] Featured Projects: StonkHub, KENRYU, RPi Plant Incrementor
 - [x] Styled after the KENRYU UX/UI spec (3px radii, hairlines, Title Case, sparing accent, soft motion) in our colours and font
 - [ ] The three featured projects also live in `portfolio/index.html`: edit both when details change
-- [ ] KENRYU: live link + screenshot; Trivia Goat / Cloak & Petal / Jersey Mike's details
+- [ ] KENRYU: live link
 
 ### Music page ✅
 - [x] `/music/`, opened by the Music circle (sweep transition); same top bar as the other pages
-- [x] Opens straight on track 1 (no landing panel): the big sleeve fades in and an oversized record slides out of it (after the sweep, if arriving from the rink)
-- [x] Each track is printed on the right half of the record: number on the label, then title, info, SoundCloud player and Open on SoundCloud button
-- [x] Tracks sit a quarter turn apart (`TURN` in `js/music.js`): one wheel/trackpad gesture, arrow key or dot turns the record 90° to the next
-- [x] The label takes each track's colour; grooves and label spin at 33⅓ rpm while a track plays (the text and player stay put); leaving a track pauses it
-- [x] Players load only for the current and next track; the address keeps the track (`/music/#track-3`)
-- [x] Reduced motion: no slide-out or turning, tracks swap in place
-- [x] Phones: sleeve on top, the record comes out below it, track on its lower half
-- [ ] Real tracks: 4 placeholders now. Per track set `data-sc` (SoundCloud URL), the `<h2>` title, `.track-meta` and `data-label`; copy a `<section class="track">` to add more
+- [x] Opens straight on track 1: the sleeve (real cover art, `images/music/`) fades in and a big record slides out of it (after the sweep, if arriving from the rink). Top edges stay in view, the bottom runs off the screen
+- [x] Black glossy vinyl with a printed paper label per track; the page is lit by a blurred copy of the cover
+- [x] Each track is printed on the right half of the record: kind, title, description, player, Open on SoundCloud
+- [x] Our own play button + seek bar drive SoundCloud's widget, hidden behind them. If a browser won't let ours start the sound within 4s, SoundCloud's own player is shown instead
+- [x] Tracks sit a quarter turn apart (`TURN` in `js/music.js`): one wheel/trackpad gesture, arrow key or cover button turns the record 90° and swaps the cover
+- [x] Label spins at 33⅓ rpm while a track plays (text and player stay put); leaving a track pauses it
+- [x] Address keeps the track (`/music/#track-2`); reduced motion swaps tracks in place; phones put the sleeve on top with the record below
+- [x] Tracks: SPICY PARTY MIX #01, $MSTR. To add one, copy a `<section class="track">` in `music/index.html` (the comment there explains each field)
 
 ### Shared top bar ✅
 - [x] Portfolio, Resume and Music links on every page as plain text: a gold underline sits under the current one and grows left → right on hover; no Contact link, the mail icon covers it
@@ -152,14 +153,18 @@ The Motion toggle is saved in `localStorage`. It overrides the OS setting until 
 ## Phase 3.5: Content additions 🟡 *(tiles added, details needed)*
 The wall is projects only: 15 tiles. About, education, stats, skills, certifications, services, contact and jobs live on `/resume/`.
 Screenshots always show their full width on the tile and in the pop-up; the title sits on a solid strip below (`drawScreenshot` in `js/tiles.js`).
+Every pop-up shows the tools (`.tags`) as a ruled "Built With" list to the right of the description, links underneath; no pills anywhere (KENRYU spec: small radii, hairlines, Title Case).
+Pipeline (DJ Toolkit, Remotion, PrepSwift, Google Business Scraper): an optional `<ol class="pipeline">` after the `<h3>` (or after the hero image) shows how data moves through the project as connected arrows, above the description.
+The main picture always sits under the title. Projects with one image or a video get that automatically from `data-image` / `data-video`; projects with a gallery opt in (StonkHub, Hal Hargrave Speaking, 10-Team): `<a class="hero">` right after the `<h3>` puts one big image under the title, then description, tools and links, then the remaining screenshots.
 A project with several screenshots gets a `.gallery` in its article: the pop-up shows one per row with a caption beside it (see DJ Toolkit). `.gallery.clips` puts vertical videos side by side (see Remotion Ad Generator).
 Placeholder copy shows in orange italics (`.todo`) until replaced.
 
 | Tile | Still needed |
 |---|---|
-| Movie Reel AI, PrepSwift Flashcard Generator | Date, 1–2 sentence description, 2–3 tags, GitHub or live link, screenshot |
+| Movie Reel AI | Date, 1–2 sentence description, 2–3 tags, GitHub or live link, screenshot |
 | RPi Plant Incrementor | Still image for its tile (has a YouTube demo) |
-| Elevare Tools, Hal Hargrave Speaking, KENRYU, 10-Team Fantasy League | Screenshots added (`images/projects/`). Descriptions drafted from the screenshots: check them. Tags, and links for all but tenteam.net |
+| Elevare Tools | Real B2B CRM screenshot (placeholder now); generated text posts screenshot |
+| KENRYU | Live link |
 
 ## Phase 4: Content & visuals
 - [ ] Mixed tile sizes (1×1, 2×1, 1×2) for a masonry feel; picking and nav to match

@@ -11,7 +11,7 @@ import { createAtlas } from './tiles.js';
 const ROW_STEP = 4;
 const WALL_ORDER = [
     'stonkhub', 'ken-ryu', 'dj-toolkit', 'elevare-tools', 'movie-reel-ai',
-    'hal-hargrave', 'tenteam', 'lead-generator', 'poverty-pirate', 'plant-incrementor',
+    'hal-hargrave', 'tenteam', 'google-business-scraper', 'poverty-pirate', 'plant-incrementor',
     'imagegpt', 'train-tycoon', 'remotion-ad-generator', 'ipad-dashboard', 'prepswift',
 ];
 
@@ -24,7 +24,6 @@ const els = {
     chipFocus: $('.chip-focus'),
     list: $('#list'),
     panel: $('#panel'),
-    panelMedia: $('.panel-media'),
     panelBody: $('.panel-body'),
     motionBtn: $('#motion-toggle'),
     motionLabel: $('.motion-label'),
@@ -322,23 +321,6 @@ function openTile(index, { cell = null, fromHistory = false } = {}) {
 
 function fillPanel(el) {
     els.panel.scrollTop = 0;
-    els.panelMedia.replaceChildren();
-    if (el.dataset.video) {
-        const f = document.createElement('iframe');
-        f.src = `https://www.youtube-nocookie.com/embed/${el.dataset.video}`;
-        f.title = `${el.querySelector('h3').textContent} demo video`;
-        f.allow = 'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-        f.allowFullscreen = true;
-        f.loading = 'lazy';
-        els.panelMedia.append(f);
-    } else if (el.dataset.image && !el.querySelector('.gallery')) {
-        const img = document.createElement('img');
-        img.src = el.dataset.image;
-        img.alt = '';
-        els.panelMedia.append(img);
-    }
-    els.panelMedia.hidden = !els.panelMedia.firstChild;
-
     const clone = el.cloneNode(true);
     clone.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
     const h3 = clone.querySelector('h3');
@@ -346,6 +328,43 @@ function fillPanel(el) {
     h2.id = 'panel-title';
     h2.innerHTML = h3.innerHTML;
     h3.replaceWith(h2);
+
+    // the main picture goes under the title: a demo video, or the tile's own image. Projects with
+    // their own <a class="hero"> or a screenshot gallery already have what they need.
+    if (el.dataset.video) {
+        const f = document.createElement('iframe');
+        f.className = 'hero-video';
+        f.src = `https://www.youtube-nocookie.com/embed/${el.dataset.video}`;
+        f.title = `${h2.textContent} demo video`;
+        f.allow = 'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        f.allowFullscreen = true;
+        f.loading = 'lazy';
+        h2.after(f);
+    } else if (el.dataset.image && !clone.querySelector('.hero, .gallery')) {
+        const a = document.createElement('a');
+        a.className = 'hero';
+        a.href = el.dataset.image;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.setAttribute('aria-label', `Open the ${h2.textContent} screenshot full size`);
+        const img = document.createElement('img');
+        img.src = el.dataset.image;
+        img.alt = '';
+        a.append(img);
+        h2.after(a);
+    }
+
+    // description on the left, the tools as a ruled "Built With" list on the right
+    const tags = clone.querySelector('.tags');
+    const text = [...clone.children].filter((n) => n.matches('p:not([class])'));
+    if (tags && text.length) {
+        const about = document.createElement('div');
+        about.className = 'about';
+        about.innerHTML = '<div class="about-text"></div><div class="tools"><h3>Built With</h3></div>';
+        text[0].before(about);
+        about.firstChild.append(...text);
+        about.lastChild.append(tags);
+    }
     els.panelBody.replaceChildren(...clone.childNodes);
 }
 
@@ -355,7 +374,7 @@ els.panel.addEventListener('close', () => {
     const index = openIndex;
     openIndex = null;
     state.dimTarget = 1;
-    els.panelMedia.replaceChildren(); // stops video
+    els.panelBody.querySelector('iframe')?.remove(); // stops video
     document.title = 'Portfolio | Aiden Perez';
     if (index != null && state.view === 'wall' && wall) buttons[index].focus({ preventScroll: true });
     if (closingFromHistory) closingFromHistory = false;

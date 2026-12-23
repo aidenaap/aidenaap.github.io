@@ -82,7 +82,10 @@ export function createAtlas(entries) {
 function drawProject(ctx, el, img) {
     const face = el.dataset.face;
     if (img) {
-        drawScreenshot(ctx, img);
+        // a title that wraps to two lines sits higher, so the fade behind it starts higher too
+        ctx.font = `700 ${44 * S}px ${FONT}`;
+        const wraps = lineBreak(ctx, el.dataset.title || heading(el), FACE_W - 68 * S, 2).length > 1;
+        drawScreenshot(ctx, img, wraps ? 0.3 : 0.44);
     } else {
         fill(ctx, COLORS[face] || COLORS.sea);
         if (el.dataset.video) drawPlay(ctx, FACE_W / 2, FACE_H * 0.36, 54 * S);
@@ -91,8 +94,8 @@ function drawProject(ctx, el, img) {
     const tags = texts(el, '.tags li').slice(0, 3);
     let y = FACE_H - 34 * S;
     if (tags.length) {
-        drawChips(ctx, tags, 34 * S, y - 30 * S, { size: 18 * S, fg: COLORS.pale, bg: PALE(0.14) });
-        y -= 50 * S;
+        drawTools(ctx, tags, 34 * S, y - 4 * S, 19 * S);
+        y -= 42 * S;
     }
     y = drawTitleBlock(ctx, el, 34 * S, y, COLORS.pale, COLORS.mint, 44 * S);
 }
@@ -114,12 +117,12 @@ function texts(el, selector) {
 
 // The whole width of the screenshot, from the top (never cropped left or right). It fades into
 // the solid strip at the bottom where the title sits.
-function drawScreenshot(ctx, img) {
+function drawScreenshot(ctx, img, fadeFrom = 0.44) {
     fill(ctx, COLORS.deep);
     const h = (img.naturalHeight / img.naturalWidth) * FACE_W;
     ctx.drawImage(img, 0, 0, FACE_W, h);
-    const end = Math.min(h, FACE_H * 0.82);
-    const start = FACE_H * 0.44;
+    const end = Math.min(h, FACE_H * (fadeFrom + 0.38));
+    const start = FACE_H * fadeFrom;
     const g = ctx.createLinearGradient(0, start, 0, end);
     g.addColorStop(0, DEEP(0));
     g.addColorStop(0.5, DEEP(0.78));
@@ -170,27 +173,22 @@ function lineBreak(ctx, text, maxW, maxLines) {
     return lines;
 }
 
-function drawChips(ctx, items, x0, y0, { size, fg, bg, maxW = FACE_W - x0 * 2, maxY = FACE_H }) {
-    ctx.font = `500 ${size}px ${FONT}`;
-    const padX = size * 0.7;
-    const h = size * 1.8;
-    const gap = size * 0.45;
-    let x = x0;
-    let y = y0;
-    for (const item of items) {
-        const w = ctx.measureText(item).width + padX * 2;
-        if (x + w > x0 + maxW && x > x0) {
-            x = x0;
-            y += h + gap;
+// one line of tools with a hairline between them; stops before running off the tile
+function drawTools(ctx, items, x, y, size) {
+    ctx.font = `600 ${size}px ${FONT}`;
+    const gap = size * 0.7;
+    items.forEach((item, i) => {
+        const w = ctx.measureText(item).width;
+        if (x + w > FACE_W - 34 * S) return;
+        if (i) {
+            ctx.fillStyle = PALE(0.4);
+            ctx.fillRect(x, y - size * 0.82, 1.5 * S, size);
+            x += gap;
         }
-        if (y + h > maxY) break;
-        ctx.fillStyle = bg;
-        roundRect(ctx, x, y, w, h, h / 2);
-        ctx.fill();
-        ctx.fillStyle = fg;
-        ctx.fillText(item, x + padX, y + h / 2 + size * 0.36);
+        ctx.fillStyle = PALE(0.88);
+        ctx.fillText(item, x, y);
         x += w + gap;
-    }
+    });
 }
 
 // Large faint initials for project tiles that have no screenshot yet

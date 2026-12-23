@@ -43,81 +43,164 @@ function intro() {
 const TURN = 90; // degrees between tracks; positive turns clockwise, like a real record
 const tracks = [...document.querySelectorAll('.track')];
 const faces = document.querySelector('.faces');
-const label = document.querySelector('.vinyl-label');
-const dotsList = document.querySelector('.track-dots ol');
+const titleOf = (t) => t.querySelector('h2').textContent.trim();
+const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 
 // The stage is fixed; these empty steps behind it give the page one snap point per track.
-const steps = document.createElement('div');
+const steps = el('div');
 steps.setAttribute('aria-hidden', 'true');
-steps.append(...tracks.map(() => Object.assign(document.createElement('div'), { className: 'step' })));
+steps.append(...tracks.map(() => el('div', { className: 'step' })));
 document.querySelector('.music').append(steps);
 
-const dots = tracks.map((t, i) => {
-    const li = document.createElement('li');
-    const a = document.createElement('a');
-    a.href = `#${t.id}`;
-    a.textContent = String(i + 1).padStart(2, '0');
-    a.setAttribute('aria-label', `Track ${i + 1}: ${t.querySelector('h2').textContent.trim()}`);
+// covers on the sleeve, and the same art blurred as the light in the room
+const cover = (t) => {
+    const img = el('img', { src: t.dataset.cover, alt: '' });
+    img.style.objectPosition = t.dataset.focus || '50% 50%';
+    return img;
+};
+const covers = tracks.map(cover);
+const glows = tracks.map(cover);
+document.querySelector('.covers').append(...covers);
+document.querySelector('.glow').append(...glows);
+
+// printed paper label for each track
+const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const labels = tracks.map((t, i) => {
+    const color = t.dataset.color || '#F8B500';
+    const side = String.fromCharCode(65 + (i % 26));
+    const box = el('div');
+    box.innerHTML = `<svg viewBox="0 0 200 200">
+        <defs><path id="arc${i}" d="M14 100 a86 86 0 0 0 172 0"/><clipPath id="top${i}"><rect width="200" height="84"/></clipPath></defs>
+        <circle cx="100" cy="100" r="100" fill="#EFE9DB"/>
+        <circle cx="100" cy="100" r="100" fill="${esc(color)}" clip-path="url(#top${i})"/>
+        <circle cx="100" cy="100" r="97" fill="none" stroke="#14202A" stroke-opacity=".28"/>
+        <circle cx="100" cy="100" r="30" fill="none" stroke="#14202A" stroke-opacity=".16"/>
+        <text x="100" y="62" text-anchor="middle" font-size="33" font-weight="900" letter-spacing="-1">SPICY</text>
+        <text x="42" y="107" text-anchor="middle" font-size="9.5" font-weight="700">SIDE ${side}</text>
+        <text x="158" y="107" text-anchor="middle" font-size="9.5" font-weight="700">33⅓ RPM</text>
+        <text x="100" y="140" text-anchor="middle" font-size="11" font-weight="800">${esc(titleOf(t))}</text>
+        <text font-size="6.8" font-weight="600" letter-spacing=".6"><textPath href="#arc${i}" startOffset="50%" text-anchor="middle">SOUNDCLOUD.COM/SPICY_PEREZ</textPath></text>
+        <circle cx="100" cy="100" r="5.4" fill="#0C0D0F"/><circle cx="100" cy="100" r="6.4" fill="none" stroke="#14202A" stroke-opacity=".35"/>
+    </svg>`;
+    box.style.cssText = 'position:absolute;inset:0';
+    document.querySelector('.labels').append(box);
+    return box;
+});
+
+// little cover buttons
+const picks = tracks.map((t, i) => {
+    const a = el('a', { href: `#${t.id}` });
+    a.setAttribute('aria-label', `Track ${i + 1}: ${titleOf(t)}`);
+    a.append(cover(t));
     a.addEventListener('click', (e) => { e.preventDefault(); goTo(i); });
+    const li = el('li');
     li.append(a);
-    dotsList.append(li);
+    document.querySelector('.track-picks ol').append(li);
     return a;
 });
 
-// SoundCloud: link button + (lazily) the embedded player for each track
-const SC_WIDGET = 'https://w.soundcloud.com/player/?';
-let scApi = null; // promise for the widget API (used to spin the record while playing)
-const widgets = new Map(); // track → its player
-let playing = 0;  // how many players are currently playing
+// ---------- players ----------
+// Our own play button and progress bar drive SoundCloud's widget, which sits invisibly behind them.
+let playing = 0; // how many tracks are playing: the record spins while this is above 0
+let scApi = null;
 function loadScApi() {
     scApi ??= new Promise((resolve) => {
-        const s = document.createElement('script');
-        s.src = 'https://w.soundcloud.com/player/api.js';
+        const s = el('script', { src: 'https://w.soundcloud.com/player/api.js' });
         s.onload = () => resolve(window.SC);
         s.onerror = () => resolve(null);
         document.head.append(s);
     });
     return scApi;
 }
-for (const t of tracks) {
-    const url = t.dataset.sc?.trim();
-    const open = t.querySelector('.sc-open');
-    if (url) {
-        open.href = url;
-    } else {
-        open.removeAttribute('href');
-        open.classList.add('is-disabled');
-        open.setAttribute('aria-disabled', 'true');
-        open.lastChild.textContent = ' SoundCloud link to come';
-        const empty = document.createElement('div');
-        empty.className = 'player-empty';
-        empty.textContent = 'Player to come';
-        t.querySelector('.player').append(empty);
-    }
-}
-function mountPlayer(t) {
-    const url = t?.dataset.sc?.trim();
-    if (!url || t.querySelector('iframe')) return;
-    const f = document.createElement('iframe');
-    f.title = `${t.querySelector('h2').textContent.trim()} on SoundCloud`;
-    f.allow = 'autoplay';
-    f.loading = 'lazy';
-    f.src = SC_WIDGET + new URLSearchParams({
-        url, color: '#f8b500', auto_play: 'false', hide_related: 'true', show_comments: 'false',
-        show_user: 'true', show_reposts: 'false', show_teaser: 'false', visual: 'false',
+const clock = (ms) => {
+    const s = Math.max(0, Math.round(ms / 1000));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor(s / 60) % 60;
+    return (h ? `${h}:${String(m).padStart(2, '0')}` : m) + `:${String(s % 60).padStart(2, '0')}`;
+};
+const players = tracks.map((t) => {
+    const url = t.dataset.sc;
+    const name = titleOf(t);
+    t.style.setProperty('--track-color', t.dataset.color || 'var(--accent)');
+
+    const info = el('div', { className: 'track-info' });
+    info.append(...t.childNodes);
+    const box = el('div', { className: 'player' });
+    box.innerHTML = `<button type="button" class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.2v15.6a1 1 0 0 0 1.5.86l13-7.8a1 1 0 0 0 0-1.72l-13-7.8A1 1 0 0 0 7 4.2z" fill="currentColor"/><path class="i-pause" d="M6 4h4.4v16H6zM13.6 4H18v16h-4.4z" fill="currentColor"/></svg></button>
+        <div><input class="seek" type="range" min="0" max="1000" value="0" disabled /><div class="times"><span>0:00</span><span></span></div></div>`;
+    const link = el('a', { className: 'sc-open', href: url, target: '_blank', rel: 'noopener noreferrer' });
+    link.innerHTML = '<i class="fab fa-soundcloud" aria-hidden="true"></i> Open on SoundCloud';
+    info.append(box, link);
+    t.append(info);
+
+    const btn = box.querySelector('.play');
+    const seek = box.querySelector('.seek');
+    const [now, total] = box.querySelectorAll('.times span');
+    let w = null, ready = false, on = false, wanted = false, dragging = false, length = 0, giveUp = 0;
+
+    const say = () => btn.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${name}`);
+    const show = (ms) => {
+        now.textContent = clock(ms);
+        const f = length ? Math.min(1, ms / length) : 0;
+        if (!dragging) seek.value = Math.round(f * 1000);
+        seek.style.setProperty('--p', `${(seek.value / 10).toFixed(1)}%`);
+        seek.setAttribute('aria-valuetext', `${clock(ms)} of ${clock(length)}`);
+    };
+    const setOn = (v) => {
+        clearTimeout(giveUp);
+        box.classList.remove('is-loading');
+        if (v === on) return;
+        on = v;
+        playing += v ? 1 : -1;
+        box.classList.toggle('is-playing', v);
+        say();
+        kick();
+    };
+    const start = () => {
+        box.classList.add('is-loading');
+        w.play();
+        clearTimeout(giveUp); // some browsers only allow sound from a tap inside SoundCloud's own player: show it
+        giveUp = setTimeout(() => { if (!on) { box.classList.remove('is-loading'); box.classList.add('use-embed'); } }, 4000);
+    };
+    say();
+    seek.setAttribute('aria-label', `Position in ${name}`);
+    btn.addEventListener('click', async () => {
+        if (on) { w.pause(); return; }
+        if (ready) { start(); return; }
+        wanted = true;
+        box.classList.add('is-loading');
+        mount();
+        if (!(await loadScApi())?.Widget) { box.classList.remove('is-loading'); location.href = url; } // SoundCloud's script is blocked: go there instead
     });
-    t.querySelector('.player').append(f);
-    loadScApi().then((SC) => {
+    seek.addEventListener('input', () => { dragging = true; show((seek.value / 1000) * length); });
+    seek.addEventListener('change', () => { dragging = false; w?.seekTo((seek.value / 1000) * length); });
+
+    let mounted = false;
+    async function mount() {
+        if (mounted || !url) return;
+        mounted = true;
+        const SC = await loadScApi(); // before the iframe exists, or its "ready" message can be missed
         if (!SC?.Widget) return;
-        const w = SC.Widget(f);
-        widgets.set(t, w);
-        let on = false;
-        const set = (v) => { if (v !== on) { on = v; playing += v ? 1 : -1; kick(); } };
-        w.bind(SC.Widget.Events.PLAY, () => set(true));
-        w.bind(SC.Widget.Events.PAUSE, () => set(false));
-        w.bind(SC.Widget.Events.FINISH, () => set(false));
-    });
-}
+        const f = el('iframe', { className: 'sc-frame', title: `${name} on SoundCloud`, allow: 'autoplay; encrypted-media', tabIndex: -1 });
+        f.src = 'https://w.soundcloud.com/player/?' + new URLSearchParams({
+            url, color: '#f8b500', auto_play: 'false', hide_related: 'true', show_comments: 'false',
+            show_user: 'true', show_reposts: 'false', show_teaser: 'false', visual: 'false',
+        });
+        box.append(f);
+        w = SC.Widget(f);
+        const E = SC.Widget.Events;
+        w.bind(E.READY, () => {
+            ready = true;
+            w.getDuration((ms) => { length = ms; total.textContent = clock(ms); seek.disabled = false; show(0); });
+            if (wanted) { wanted = false; start(); }
+        });
+        w.bind(E.PLAY, () => setOn(true));
+        w.bind(E.PAUSE, () => setOn(false));
+        w.bind(E.FINISH, () => { setOn(false); show(0); });
+        w.bind(E.PLAY_PROGRESS, (e) => { if (!dragging) show(e.currentPosition); });
+    }
+    return { mount, pause: () => { wanted = false; if (on) w.pause(); } };
+});
 
 // ---------- which track is showing ----------
 // The address keeps the current track (/music/#track-3), so links, refresh and Back return to it.
@@ -127,14 +210,13 @@ const stepH = () => steps.firstElementChild.offsetHeight || 1;
 let active = -1;
 function setActive(i) {
     if (i === active) return;
-    if (active >= 0) widgets.get(tracks[active])?.pause(); // lift the needle off the old track
+    if (active >= 0) players[active].pause(); // lift the needle off the old track
     active = i;
-    label.style.setProperty('--label', tracks[i].dataset.label || 'var(--accent)');
-    mountPlayer(tracks[i]);
-    mountPlayer(tracks[i + 1]); // get the next one ready
+    players[i].mount();
+    players[i + 1]?.mount(); // get the next one ready
     tracks.forEach((t, k) => { t.inert = k !== i; }); // only the visible track can be clicked or tabbed to
     history.replaceState(history.state, '', i ? `#${tracks[i].id}` : location.pathname + location.search);
-    dots.forEach((d, k) => (k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    picks.forEach((d, k) => (k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
 }
 function spy() {
     setActive(Math.max(0, Math.min(tracks.length - 1, Math.round(window.scrollY / stepH()))));
@@ -145,6 +227,7 @@ const disc = document.querySelector('.vinyl-disc');
 const RPM_DEG_PER_SEC = (100 / 3) * 6; // 33⅓ rpm
 let pos = window.scrollY / stepH(); // where the record is, in tracks (1.5 = halfway from track 2 to 3)
 let playAngle = 0;
+let playedAt = 0; // the track that last spun the record
 let running = false;
 let last = 0;
 function draw() {
@@ -152,11 +235,17 @@ function draw() {
     const p = reduced ? active : pos;
     faces.style.transform = reduced ? 'none' : `rotate(${p * TURN}deg)`;
     disc.style.transform = reduced ? 'none' : `rotate(${p * TURN + playAngle}deg)`;
+    const ease = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
     tracks.forEach((t, i) => {
         const away = Math.abs(p - i);
-        t.style.transform = reduced ? 'none' : `rotate(${-i * TURN}deg)`;
-        t.style.opacity = Math.max(0, Math.min(1, 1.15 - away * 2.1)); // fades out before the next one arrives
+        const turn = reduced ? 'none' : `rotate(${-i * TURN}deg)`;
+        t.style.transform = turn;
+        labels[i].style.transform = turn;
+        t.style.opacity = Math.max(0, Math.min(1, 1.15 - away * 2.1)); // gone before the next one arrives
         t.style.visibility = away < 0.55 ? 'visible' : 'hidden';
+        // covers, light and labels cross-fade: each one appears over the one before it
+        const on = i === 0 ? 1 : ease((p - i) * 1.6 + 1.3);
+        covers[i].style.opacity = glows[i].style.opacity = labels[i].style.opacity = on;
     });
 }
 function frame(now) {
@@ -164,10 +253,15 @@ function frame(now) {
     last = now;
     const target = window.scrollY / stepH();
     if (playing > 0 && !reduced) playAngle = (playAngle + RPM_DEG_PER_SEC * dt) % 360;
+    else if (playAngle && Math.round(pos) !== playedAt) { // on the way to another track: come back upright
+        playAngle += (360 - playAngle) * Math.min(1, dt * 7);
+        if (360 - playAngle < 0.2) playAngle = 0;
+    }
+    if (playing > 0) playedAt = active;
     pos += (target - pos) * Math.min(1, dt * 7); // a little weight, like a real platter
     if (reduced || Math.abs(target - pos) < 0.0006) pos = target;
     draw();
-    if (pos !== target || (playing > 0 && !reduced)) requestAnimationFrame(frame);
+    if (pos !== target || (playing > 0 && !reduced) || (playAngle && active !== playedAt)) requestAnimationFrame(frame);
     else running = false;
 }
 function kick() {

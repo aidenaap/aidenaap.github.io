@@ -31,7 +31,23 @@ export const SPOTS = [
 ];
 export const SPOT_R = 15;
 
-export const TECH = ['PYTHON', 'JAVASCRIPT', 'NODE.JS', 'QUICKBASE', 'PALANTIR', 'MONGODB', 'POSTGRESQL', 'NEXT.JS'];
+// ---------- board ads ----------
+// Left to right as you look at the rink. The first and last are the ends of what you can see.
+const LEFT_AD = 'ZAMBONI BY CSS';
+const RIGHT_AD = 'POWERED BY CAFFEINE';
+export const TECH = [
+    'NODE.JS', 'REACT', 'MONGODB', 'QUICKBASE', 'PYTHON', 'REDIS', 'OPENAI API', 'PALANTIR',
+    'CLAUDE API', 'VERCEL', 'JAVASCRIPT', 'SQLITE', 'TAILWIND', 'NEXT.JS', 'POSTGRESQL',
+];
+// Phones stand the rink on end and only the far end is readable, so a few go between the two.
+const PHONE_TECH = ['REACT', 'CLAUDE API', 'NODE.JS'];
+export const boardAds = (portrait) => {
+    const front = portrait ? PHONE_TECH : TECH;
+    return {
+        front: [LEFT_AD, ...front, RIGHT_AD],
+        spanFt: portrait ? 98 : 314,                 // length of board that can be read
+    };
+};
 
 const FONT = `'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif`;
 
@@ -136,36 +152,40 @@ export function drawIce(pxPerFt = 10.24) {
 
 // ---------- dasher boards ----------
 // One strip that wraps the rink; returns the canvas and how many feet of board it covers.
-export function drawAds() {
-    const ftPerPanel = 14;
-    const pxPerFt = 4096 / (TECH.length * ftPerPanel);
+// One strip of ads exactly `lengthFt` long. Each panel is as wide as its words need, and the
+// leftover space is shared out evenly. An empty name makes a blank panel.
+export function drawAds(names, lengthFt, maxPx = 8192) {
     const canvas = document.createElement('canvas');
-    canvas.width = 4096;
+    canvas.width = Math.min(8192, maxPx);
+    const pxPerFt = canvas.width / lengthFt;
     canvas.height = Math.round(RINK.H * pxPerFt);
     const ctx = canvas.getContext('2d');
     const h = canvas.height;
     const kick = h * 0.16;
+    ctx.font = `800 ${h * 0.42}px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = `${h * 0.04}px`;
 
-    TECH.forEach((name, i) => {
-        const x = i * ftPerPanel * pxPerFt;
-        const w = ftPerPanel * pxPerFt;
+    const words = names.map((n) => ctx.measureText(n).width);
+    const pad = (canvas.width - words.reduce((a, b) => a + b, 0)) / names.length;
+    let x = 0;
+    names.forEach((name, i) => {
+        const w = words[i] + pad;
         // three looks in rotation; gold appears only as lettering, never as a background
-        const look = i % 3;
+        const look = name === LEFT_AD || name === RIGHT_AD ? 1 : [0, 2, 1][i % 3];
         ctx.fillStyle = [COLORS.pale, COLORS.sea, '#D3E7E2'][look];
-        ctx.fillRect(x, 0, w, h);
+        ctx.fillRect(x, 0, w + 1, h);
         ctx.fillStyle = [COLORS.teal, COLORS.gold, COLORS.sea][look];
-        ctx.font = `800 ${h * 0.42}px ${FONT}`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        if ('letterSpacing' in ctx) ctx.letterSpacing = `${h * 0.04}px`;
         ctx.fillText(name, x + w / 2, (h - kick) / 2 + 2);
         ctx.fillStyle = 'rgba(40,74,92,0.25)';
         ctx.fillRect(x, 0, 2, h - kick);
+        x += w;
     });
     // kick plate along the bottom
     ctx.fillStyle = COLORS.teal;
     ctx.fillRect(0, h - kick, canvas.width, kick);
-    return { canvas, lengthFt: TECH.length * ftPerPanel };
+    return canvas;
 }
 
 // ---------- centre-ice logo decal (fills the whole centre circle, r = 15 ft) ----------

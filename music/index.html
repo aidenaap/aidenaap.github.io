@@ -55,77 +55,49 @@
     </header>
 
     <main class="music">
+        <h1 class="sr-only">Music</h1>
+
         <!-- One big record coming out of its sleeve. Every track is printed on the record, a quarter
-             turn after the one before, so scrolling turns the record to the next track. -->
+             turn after the one before, so scrolling turns the record to the next track.
+             js/music.js builds the covers, record labels, players and track buttons from the
+             <section class="track"> blocks below. -->
         <div class="stage">
+            <div class="glow" aria-hidden="true"></div>
+
             <div class="vinyl">
-                <div class="vinyl-disc" aria-hidden="true">
-                    <div class="vinyl-label">
-                        <svg viewBox="0 0 200 200"><defs><path id="ring" d="M100 100 m0 82 a82 82 0 1 1 0.01 0"/></defs>
-                            <text><textPath href="#ring" textLength="505" lengthAdjust="spacing">AIDEN PEREZ • SETS &amp; MIXES • AIDEN PEREZ • SETS &amp; MIXES • </textPath></text></svg>
-                    </div>
-                </div>
-                <div class="vinyl-sheen" aria-hidden="true"></div>
+                <div class="vinyl-disc" aria-hidden="true"><div class="labels"></div></div>
+                <div class="vinyl-gloss" aria-hidden="true"></div>
 
-                <!-- To add a track: copy a <section class="track">, give it the next id and number, and
-                     put the SoundCloud link in data-sc (leave it empty to show "link to come").
-                     data-label is the colour of the record's label for that track.
-                     TODO: replace the four placeholders with real titles and links. -->
+                <!-- To add a track: copy a <section class="track"> and change
+                     id / aria-labelledby   the next number
+                     data-sc                the SoundCloud link
+                     data-cover             square cover art in images/music/
+                     data-focus             which part of the cover to keep when it is cropped
+                     data-color             a colour from the cover, for the label and small text -->
                 <div class="faces">
-                    <section class="track" id="track-1" tabindex="-1" data-sc="" data-label="#F8B500" aria-labelledby="t1">
-                        <p class="track-num">01</p>
-                        <div class="track-info">
-                            <h2 id="t1" class="todo">Track title to come</h2>
-                            <p class="track-meta">SoundCloud</p>
-                            <div class="player"></div>
-                            <a class="btn btn-primary sc-open" href="#" target="_blank" rel="noopener noreferrer"><i class="fab fa-soundcloud" aria-hidden="true"></i> Open on SoundCloud</a>
-                        </div>
+                    <section class="track" id="track-1" tabindex="-1" aria-labelledby="t1"
+                             data-sc="https://soundcloud.com/spicy_perez/spicy-international-mix-01"
+                             data-cover="../images/music/spicy-party-mix-01.jpg" data-focus="42% 58%" data-color="#7DBBEB">
+                        <p class="track-kicker">International mix</p>
+                        <h2 id="t1">SPICY PARTY MIX #01</h2>
+                        <p class="track-desc">First mix of the SPICY series, music for every walk of life.</p>
                     </section>
 
-                    <section class="track" id="track-2" tabindex="-1" data-sc="" data-label="#97D2CE" aria-labelledby="t2">
-                        <p class="track-num">02</p>
-                        <div class="track-info">
-                            <h2 id="t2" class="todo">Track title to come</h2>
-                            <p class="track-meta">SoundCloud</p>
-                            <div class="player"></div>
-                            <a class="btn btn-primary sc-open" href="#" target="_blank" rel="noopener noreferrer"><i class="fab fa-soundcloud" aria-hidden="true"></i> Open on SoundCloud</a>
-                        </div>
-                    </section>
-
-                    <section class="track" id="track-3" tabindex="-1" data-sc="" data-label="#E3EEE4" aria-labelledby="t3">
-                        <p class="track-num">03</p>
-                        <div class="track-info">
-                            <h2 id="t3" class="todo">Track title to come</h2>
-                            <p class="track-meta">SoundCloud</p>
-                            <div class="player"></div>
-                            <a class="btn btn-primary sc-open" href="#" target="_blank" rel="noopener noreferrer"><i class="fab fa-soundcloud" aria-hidden="true"></i> Open on SoundCloud</a>
-                        </div>
-                    </section>
-
-                    <section class="track" id="track-4" tabindex="-1" data-sc="" data-label="#4F959E" aria-labelledby="t4">
-                        <p class="track-num">04</p>
-                        <div class="track-info">
-                            <h2 id="t4" class="todo">Track title to come</h2>
-                            <p class="track-meta">SoundCloud</p>
-                            <div class="player"></div>
-                            <a class="btn btn-primary sc-open" href="#" target="_blank" rel="noopener noreferrer"><i class="fab fa-soundcloud" aria-hidden="true"></i> Open on SoundCloud</a>
-                        </div>
+                    <section class="track" id="track-2" tabindex="-1" aria-labelledby="t2"
+                             data-sc="https://soundcloud.com/spicy_perez/all-hail-saylor"
+                             data-cover="../images/music/mstr.jpg" data-focus="30% 22%" data-color="#F0B429">
+                        <p class="track-kicker">Deep house · 2024</p>
+                        <h2 id="t2">$MSTR</h2>
+                        <p class="track-desc">Ship hasn’t even left port.</p>
                     </section>
                 </div>
-                <div class="vinyl-hole" aria-hidden="true"></div>
             </div>
 
-            <div class="sleeve">
-                <div class="sleeve-art">
-                    <span class="sleeve-mark" aria-hidden="true">AP</span>
-                    <h1 class="sleeve-title">Music</h1>
-                    <span class="sleeve-sub">Sets &amp; Mixes</span>
-                </div>
-            </div>
+            <div class="sleeve" aria-hidden="true"><div class="covers"></div></div>
         </div>
 
         <!-- Jump straight to a track -->
-        <nav class="track-dots" aria-label="Tracks"><ol></ol></nav>
+        <nav class="track-picks" aria-label="Tracks"><ol></ol></nav>
     </main>
 
     <script type="module" src="../js/nav.js"></script>
