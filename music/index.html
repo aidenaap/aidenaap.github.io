@@ -4,9 +4,25 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="author" content="Aiden Perez" />
-    <meta name="description" content="Music by Aiden Perez: DJ sets and mixes on SoundCloud." />
+    <meta name="description" content="Listen to DJ mixes by Aiden Perez, including SPICY PARTY MIX #01 and the deep house set $MSTR. Play each one on the page or open it on SoundCloud." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="theme-color" content="#284A5C" />
-    <title>Music | Aiden Perez</title>
+    <title>DJ Mixes &amp; Deep House on SoundCloud | Aiden Perez</title>
+    <link rel="canonical" href="https://aidenaap.github.io/music/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Aiden Perez" />
+    <meta property="og:title" content="DJ mixes by Aiden Perez" />
+    <meta property="og:description" content="Party mixes and deep house, playable on the page." />
+    <meta property="og:url" content="https://aidenaap.github.io/music/" />
+    <meta property="og:image" content="https://aidenaap.github.io/images/social-cover.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Overhead view of the ice rink on the home page of Aiden Perez, software developer" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="/images/icon-512.png" />
     <link rel="stylesheet" href="../css/base.css" />
     <link rel="stylesheet" href="../css/music.css" />
     <link rel="modulepreload" href="../js/music.js" />
@@ -25,6 +41,98 @@
             var reduce = m ? m === 'reduced' : matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (n && Date.now() - n.t < 6000 && !reduce) document.documentElement.classList.add('arriving');
         } catch (e) {}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": "https://aidenaap.github.io/music/#webpage",
+      "url": "https://aidenaap.github.io/music/",
+      "name": "DJ Mixes & Deep House on SoundCloud | Aiden Perez",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://aidenaap.github.io/#website"
+      },
+      "about": {
+        "@id": "https://aidenaap.github.io/#person"
+      },
+      "breadcrumb": {
+        "@id": "https://aidenaap.github.io/music/#breadcrumb"
+      },
+      "mainEntity": {
+        "@id": "https://aidenaap.github.io/music/#tracks"
+      }
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://aidenaap.github.io/music/#tracks",
+      "name": "DJ mixes by Aiden Perez",
+      "numberOfItems": 2,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "item": {
+            "@type": "MusicRecording",
+            "name": "SPICY PARTY MIX #01",
+            "description": "First mix of the SPICY series, music for every walk of life.",
+            "url": "https://soundcloud.com/spicy_perez/spicy-international-mix-01",
+            "image": "https://aidenaap.github.io/images/music/spicy-party-mix-01.webp",
+            "byArtist": {
+              "@id": "https://aidenaap.github.io/#person"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "item": {
+            "@type": "MusicRecording",
+            "name": "$MSTR",
+            "description": "Ship hasn’t even left port.",
+            "url": "https://soundcloud.com/spicy_perez/all-hail-saylor",
+            "image": "https://aidenaap.github.io/images/music/mstr.webp",
+            "byArtist": {
+              "@id": "https://aidenaap.github.io/#person"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://aidenaap.github.io/music/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://aidenaap.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Music",
+          "item": "https://aidenaap.github.io/music/"
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://aidenaap.github.io/#person",
+      "name": "Aiden Perez",
+      "url": "https://aidenaap.github.io/"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://aidenaap.github.io/#website",
+      "url": "https://aidenaap.github.io/",
+      "name": "Aiden Perez"
+    }
+  ]
+}
     </script>
 </head>
 <body class="music-page">
@@ -58,8 +166,8 @@
         </div>
     </header>
 
-    <main class="music">
-        <h1 class="sr-only">Music</h1>
+    <main class="music" id="main">
+        <h1 class="sr-only">DJ mixes by Aiden Perez</h1>
 
         <!-- One big record coming out of its sleeve. Every track is printed on the record, a quarter
              turn after the one before, so scrolling turns the record to the next track.

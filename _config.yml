@@ -1,0 +1,4 @@
+# GitHub Pages turns every .md file into a public page (/PHASES.html). Keep the build notes off the site.
+exclude:
+  - PHASES.md
+  - README.md

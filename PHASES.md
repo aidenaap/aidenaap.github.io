@@ -92,6 +92,19 @@ No libraries and no build step. Both canvases run on `js/gl.js` (~50 lines of We
 
 ---
 
+## SEO (from `SEO-Playbook.md`)
+- [x] Every page: own title, description, canonical, robots, Open Graph tags, icon, and one JSON-LD `@graph`. Canonical host is `https://aidenaap.github.io`, addresses end in `/`
+- [x] `robots.txt`, `sitemap.xml` and `404.html` at the root; `_config.yml` keeps `PHASES.md` and `README.md` from being published as pages
+- [x] One `<h1>` per page. The portfolio's sits outside the wall and the list so both views have it
+- [x] Social images: `images/social-cover.jpg`, `images/social-cover-portfolio.jpg` (1200×630)
+- Adding a project: also add it to the `ItemList` in the JSON-LD at the top of `portfolio/index.html` (and `numberOfItems`), its picture to `sitemap.xml`, and update `lastmod` and the project count in the page description
+- Adding a track: same, in `music/index.html` and `sitemap.xml`
+- Moving to a custom domain: replace `https://aidenaap.github.io/` in the four pages, `robots.txt` and `sitemap.xml`
+- [ ] Search Console + Bing: verify, submit the sitemap, request indexing
+- [ ] Own page per major project (e.g. `/portfolio/stonkhub/`): pop-ups have no address of their own to rank
+
+---
+
 # Portfolio wall
 
 Goal: replace the scrolling one-page site with an infinite, curved WebGL "portfolio wall".
@@ -177,7 +190,7 @@ List view: the order is the order of the articles in `portfolio/index.html` (the
 - [ ] Add Elevare client projects as their own tiles (screenshots + short case notes)
 - [ ] Resume PDF tile and header link
 - [x] Smaller images: 960px WebP tiles, 800px / 1600px screenshots picked by screen size
-- [ ] Favicon, Open Graph image, page `<title>` per open tile
+- [x] Favicon, Open Graph image, page `<title>` per open tile
 
 ## Phase 5: Reveal polish
 - [ ] True tile → panel morph (animate from the tile's projected screen rect)

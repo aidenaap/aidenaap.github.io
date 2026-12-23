@@ -17,6 +17,7 @@ const WALL_ORDER = [
 ];
 
 const root = document.documentElement;
+const PAGE_TITLE = document.title; // restored when a project's pop-up closes
 const $ = (s) => document.querySelector(s);
 const els = {
     canvas: $('.wall-canvas'),
@@ -408,7 +409,7 @@ els.panel.addEventListener('close', () => {
     openIndex = null;
     state.dimTarget = 1;
     els.panelBody.querySelector('iframe')?.remove(); // stops video
-    document.title = 'Portfolio | Aiden Perez';
+    document.title = PAGE_TITLE;
     if (index != null && state.view === 'wall' && wall) buttons[index].focus({ preventScroll: true });
     if (closingFromHistory) closingFromHistory = false;
     else if (pushedHash) history.back();
