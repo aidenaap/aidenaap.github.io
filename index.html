@@ -4,17 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="author" content="Aiden Perez" />
-    <meta name="description" content="Resume of Aiden Perez, software developer in Huntington Beach, CA and founder of Elevare Web Solutions: experience, projects, skills and certifications." />
+    <meta name="description" content="Aiden Perez is a software developer and solutions architect in Huntington Beach, CA, building web apps, automations and APIs. See his projects and resume." />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="google-site-verification" content="Iq0sMgBSXBkurQPa4qcxPxgqu04u64dC1zqaKSjK8aY" />
     <meta name="theme-color" content="#284A5C" />
-    <title>Resume of Aiden Perez | Software Developer, SDSU B.S. CS</title>
-    <link rel="canonical" href="https://aidenaap.github.io/resume/" />
+    <title>Aiden Perez | Software Developer in Huntington Beach, CA</title>
+    <link rel="canonical" href="https://aidenaap.github.io/" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Aiden Perez" />
-    <meta property="og:title" content="Resume of Aiden Perez, software developer" />
-    <meta property="og:description" content="Experience, featured projects, skills and certifications." />
-    <meta property="og:url" content="https://aidenaap.github.io/resume/" />
+    <meta property="og:title" content="Aiden Perez, software developer and solutions architect" />
+    <meta property="og:description" content="Projects, resume and music from a software developer in Huntington Beach, CA." />
+    <meta property="og:url" content="https://aidenaap.github.io/" />
     <meta property="og:image" content="https://aidenaap.github.io/images/social-cover.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -23,12 +24,15 @@
 
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="apple-touch-icon" href="/images/icon-512.png" />
-    <link rel="stylesheet" href="../css/base.css" />
-    <link rel="stylesheet" href="../css/resume.css" />
-    <link rel="modulepreload" href="../js/resume.js" />
-    <link rel="modulepreload" href="../js/sweep.js" />
-    <link rel="modulepreload" href="../js/motion.js" />
-    <link rel="modulepreload" href="../js/nav.js" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/rink.css" />
+    <link rel="modulepreload" href="js/rink.js" />
+    <link rel="modulepreload" href="js/rink-scene.js" />
+    <link rel="modulepreload" href="js/rink-art.js" />
+    <link rel="modulepreload" href="js/gl.js" />
+    <link rel="modulepreload" href="js/sweep.js" />
+    <link rel="modulepreload" href="js/motion.js" />
+    <link rel="modulepreload" href="js/nav.js" />
     <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":"a[data-sweep]"},"eagerness":"moderate"}]}</script>
     <script>
         document.documentElement.classList.add('js');
@@ -46,29 +50,12 @@
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "ProfilePage",
-      "@id": "https://aidenaap.github.io/resume/#webpage",
-      "url": "https://aidenaap.github.io/resume/",
-      "name": "Resume of Aiden Perez | Software Developer, SDSU B.S. CS",
-      "inLanguage": "en-US",
-      "isPartOf": {
-        "@id": "https://aidenaap.github.io/#website"
-      },
-      "breadcrumb": {
-        "@id": "https://aidenaap.github.io/resume/#breadcrumb"
-      },
-      "mainEntity": {
-        "@id": "https://aidenaap.github.io/#person"
-      }
-    },
-    {
       "@type": "Person",
       "@id": "https://aidenaap.github.io/#person",
       "name": "Aiden Perez",
       "url": "https://aidenaap.github.io/",
       "image": "https://aidenaap.github.io/images/about/headshot.webp",
       "jobTitle": [
-        "Founder & Lead Developer",
         "Software Developer",
         "Solutions Architect"
       ],
@@ -95,75 +82,43 @@
         "https://www.instagram.com/aiden_perez11/",
         "https://soundcloud.com/spicy_perez",
         "https://elevaresolutions.tech/about"
-      ],
-      "alumniOf": {
-        "@type": "CollegeOrUniversity",
-        "name": "San Diego State University",
-        "sameAs": "https://en.wikipedia.org/wiki/San_Diego_State_University"
-      },
-      "hasCredential": [
-        {
-          "@type": "EducationalOccupationalCredential",
-          "credentialCategory": "degree",
-          "name": "B.S. Computer Science"
-        },
-        {
-          "@type": "EducationalOccupationalCredential",
-          "credentialCategory": "certification",
-          "name": "Palantir Foundry/AIP Certification"
-        },
-        {
-          "@type": "EducationalOccupationalCredential",
-          "credentialCategory": "certification",
-          "name": "Celigo Builder Core"
-        }
-      ],
-      "knowsAbout": [
-        "Web development",
-        "Process automation",
-        "Database solutions",
-        "API integration",
-        "Python",
-        "JavaScript",
-        "Node.js",
-        "Next.js",
-        "SQL",
-        "QuickBase"
-      ]
-    },
-    {
-      "@type": "BreadcrumbList",
-      "@id": "https://aidenaap.github.io/resume/#breadcrumb",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Home",
-          "item": "https://aidenaap.github.io/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "Resume",
-          "item": "https://aidenaap.github.io/resume/"
-        }
       ]
     },
     {
       "@type": "WebSite",
       "@id": "https://aidenaap.github.io/#website",
       "url": "https://aidenaap.github.io/",
-      "name": "Aiden Perez"
+      "name": "Aiden Perez",
+      "inLanguage": "en-US",
+      "publisher": {
+        "@id": "https://aidenaap.github.io/#person"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://aidenaap.github.io/#webpage",
+      "url": "https://aidenaap.github.io/",
+      "name": "Aiden Perez | Software Developer in Huntington Beach, CA",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://aidenaap.github.io/#website"
+      },
+      "about": {
+        "@id": "https://aidenaap.github.io/#person"
+      },
+      "mainEntity": {
+        "@id": "https://aidenaap.github.io/#person"
+      }
     }
   ]
 }
     </script>
 </head>
-<body class="resume-page">
-    <a class="skip-link" href="#about">Skip to content</a>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="topbar">
-        <a class="brand" href="../" data-sweep aria-label="Aiden Perez, home">
+        <a class="brand" href="./" aria-current="page" aria-label="Aiden Perez, home">
             <span class="brand-mark" aria-hidden="true">AP</span>
             <span class="brand-text">
                 <span class="brand-name">Aiden Perez</span>
@@ -173,319 +128,54 @@
 
         <div class="topbar-controls">
             <nav class="site-nav" aria-label="Pages">
-                <a href="../portfolio/" data-sweep>Portfolio</a>
-                <a href="./" aria-current="page">Resume</a>
-                <a href="../music/" data-sweep>Music</a>
+                <a href="portfolio/" data-sweep>Portfolio</a>
+                <a href="resume/" data-sweep>Resume</a>
+                <a href="music/" data-sweep>Music</a>
             </nav>
             <button type="button" class="pill-btn" id="motion-toggle" aria-pressed="false">
                 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
                 <span class="motion-label">Reduce motion</span>
             </button>
+            <button type="button" class="pill-btn icon-btn" id="sound-toggle" aria-pressed="false" aria-label="Goal horn off" title="Goal horn">
+                <svg class="ico-on" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                <svg class="ico-off" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+            </button>
             <nav class="social" aria-label="Social links">
-                <a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg class="ico" viewBox="0 0 496 512" aria-hidden="true"><use href="../images/icons.svg#github"/></svg></a>
-                <a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="../images/icons.svg#linkedin"/></svg></a>
-                <a href="https://www.instagram.com/aiden_perez11/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="../images/icons.svg#instagram"/></svg></a>
-                <a href="mailto:aidenperez@elevaresolutions.tech" aria-label="Email"><svg class="ico" viewBox="0 0 512 512" aria-hidden="true"><use href="../images/icons.svg#envelope"/></svg></a>
+                <a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg class="ico" viewBox="0 0 496 512" aria-hidden="true"><use href="images/icons.svg#github"/></svg></a>
+                <a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="images/icons.svg#linkedin"/></svg></a>
+                <a href="https://www.instagram.com/aiden_perez11/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="images/icons.svg#instagram"/></svg></a>
+                <a href="mailto:aidenperez@elevaresolutions.tech" aria-label="Email"><svg class="ico" viewBox="0 0 512 512" aria-hidden="true"><use href="images/icons.svg#envelope"/></svg></a>
             </nav>
         </div>
     </header>
 
-    <div class="resume">
-        <!-- ============ Left column: who + section buttons ============ -->
-        <aside class="resume-side">
-            <!-- the top bar already shows the name and role; this heading is for screen readers -->
-            <h1 class="sr-only">Resume of Aiden Perez, software developer</h1>
+    <main class="landing" id="main" tabindex="-1">
+        <canvas class="rink-canvas" aria-hidden="true"></canvas>
 
-            <nav class="side-nav" aria-label="Resume sections">
-                <ul>
-                    <li><a href="#about"><span class="nav-num" aria-hidden="true">01</span> About</a></li>
-                    <li><a href="#projects"><span class="nav-num" aria-hidden="true">02</span> Featured Projects</a></li>
-                    <li><a href="#experience"><span class="nav-num" aria-hidden="true">03</span> Experience</a></li>
-                    <li><a href="#skills"><span class="nav-num" aria-hidden="true">04</span> Skills &amp; Certifications</a></li>
-                    <li><a href="#contact"><span class="nav-num" aria-hidden="true">05</span> Contact</a></li>
-                </ul>
-            </nav>
+        <div class="intro">
+            <h1>Aiden Perez</h1>
+            <p>Software developer &amp; solutions architect · Huntington Beach, CA</p>
+        </div>
 
-            <div class="side-foot">
-                <ul class="side-social" aria-label="Social links">
-                    <li><a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 496 512" aria-hidden="true"><use href="../images/icons.svg#github"/></svg> GitHub</a></li>
-                    <li><a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="../images/icons.svg#linkedin"/></svg> LinkedIn</a></li>
-                    <li><a href="https://www.instagram.com/aiden_perez11/" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="../images/icons.svg#instagram"/></svg> Instagram</a></li>
-                </ul>
-                <a class="btn btn-primary btn-lg side-cta" href="mailto:aidenperez@elevaresolutions.tech">
-                    <svg class="ico" viewBox="0 0 512 512" aria-hidden="true"><use href="../images/icons.svg#envelope"/></svg> Email Me
-                </a>
-            </div>
-        </aside>
+        <!-- Faceoff circles: each whole circle is the link. Without WebGL they show as a plain list. -->
+        <nav class="spots" aria-label="Main">
+            <ul>
+                <li><a class="spot" data-spot="portfolio" href="portfolio/" data-sweep><span class="spot-label">Portfolio</span></a></li>
+                <li><a class="spot" data-spot="resume" href="resume/" data-sweep><span class="spot-label">Resume</span></a></li>
+                <li><a class="spot" data-spot="music" href="music/" data-sweep><span class="spot-label">Music</span></a></li>
+                <li><a class="spot" data-spot="contact" href="mailto:aidenperez@elevaresolutions.tech"><span class="spot-label">Contact</span></a></li>
+            </ul>
+        </nav>
 
-        <!-- ============ Right column: the resume ============ -->
-        <main class="resume-main" id="main">
+        <!-- Keyboard play: focus it, then arrows skate and Space shoots -->
+        <div class="rink-play" tabindex="0" role="application" aria-label="Rink mini-game" aria-describedby="rink-play-help"></div>
+        <p id="rink-play-help" class="sr-only">Arrow keys move your stick. Space shoots the puck. Settle the puck in a faceoff circle to open that page, or score in a net. Press Tab to move on.</p>
 
-            <!-- 01 About (with By the Numbers + Education) -->
-            <section class="r-section" id="about" aria-labelledby="h-about" tabindex="-1">
-                <header class="r-head">
-                    <p class="r-kicker">01</p>
-                    <h2 id="h-about">About</h2>
-                </header>
+        <div class="goal-flash" aria-hidden="true"></div>
+        <p class="rink-chip" aria-live="polite"></p>
+    </main>
 
-                <div class="about-grid">
-                    <div class="about-copy">
-                        <p class="lede">Hello! I'm a motivated software developer with a passion for creating efficient, scalable solutions to complex problems.</p>
-                        <p>With over nine years of programming experience and a B.S. in Computer Science from San Diego State University, I've built a strong foundation in data structures, algorithms, and modern development practices.</p>
-                        <p>Previously, I worked as a Developer at Apex Imaging Services, where I built and maintained QuickBase applications for Fortune 500 clients. During my time there, I automated countless processes, improved backend speed by 17x, and helped analyze databases with over 120,000 records.</p>
-                        <p>Today, I'm the founder of Elevare Web Solutions, where I leverage my experience to help small businesses streamline their operations and build custom web solutions tailored to their unique needs.</p>
-                    </div>
-                    <!-- Photo deck: every few seconds the photo at the back slides out from behind the stack
-                         and comes to the front. Pauses on hover or with the button; still with reduced motion.
-                         To add a photo, add another <li>. -->
-                    <div class="photo-deck" role="region" aria-roledescription="carousel" aria-label="Photos of Aiden">
-                        <ul class="deck">
-                            <li class="deck-card"><img src="../images/about/hockey.webp" width="1000" height="663" alt="Aiden playing ice hockey for SDSU" style="object-position: 62% 35%" decoding="async" /></li>
-                            <li class="deck-card"><img src="../images/about/kayak.webp" width="1000" height="750" alt="Aiden jumping off a kayak in La Jolla" style="object-position: 46% 50%" decoding="async" /></li>
-                            <li class="deck-card"><img src="../images/about/headshot.webp" width="518" height="528" alt="Headshot of Aiden" style="object-position: 50% 20%" decoding="async" /></li>
-                        </ul>
-                        <button type="button" class="deck-toggle" aria-pressed="false">
-                            <svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="../images/icons.svg#pause"/></svg><span>Pause photos</span>
-                        </button>
-                    </div>
-                </div>
-
-                <h3 class="r-sub">By the Numbers</h3>
-                <ul class="stats">
-                    <li class="stat">
-                        <span class="stat-num">~17×</span>
-                        <span class="stat-label">Faster QuickBase automations: seconds down to about 100ms</span>
-                        <span class="stat-src">Apex Imaging Services</span>
-                    </li>
-                    <li class="stat stat-accent">
-                        <span class="stat-num">40+</span>
-                        <span class="stat-label">QuickBase applications for Fortune 500 clients and internal teams</span>
-                        <span class="stat-src">Apex Imaging Services</span>
-                    </li>
-                    <li class="stat">
-                        <span class="stat-num">120K</span>
-                        <span class="stat-label">Database records cleaned and analyzed for forecasting</span>
-                        <span class="stat-src">Apex Imaging Services</span>
-                    </li>
-                    <li class="stat stat-edu">
-                        <span class="stat-num">B.S.</span>
-                        <span class="stat-label">Computer Science, San Diego State University</span>
-                        <span class="stat-src">Class of 2023</span>
-                    </li>
-                </ul>
-            </section>
-
-            <!-- 02 Featured Projects -->
-            <section class="r-section" id="projects" aria-labelledby="h-projects" tabindex="-1">
-                <header class="r-head">
-                    <p class="r-kicker">02</p>
-                    <h2 id="h-projects">Featured Projects</h2>
-                    <a class="r-head-link" href="../portfolio/" data-sweep>See All on the Wall <span aria-hidden="true">→</span></a>
-                </header>
-
-                <ul class="projects">
-                    <li class="project">
-                        <div class="project-media"><img src="../images/projects/stonkhub/landing-800.webp" width="1600" height="790" srcset="../images/projects/stonkhub/landing-800.webp 800w, ../images/projects/stonkhub/landing.webp 1600w" sizes="(max-width: 1100px) 92vw, 420px" alt="StonkHub landing page: Real-Time Intelligence for Retail Investors" loading="lazy" decoding="async" /></div>
-                        <div class="project-body">
-                            <p class="project-meta">Web App · October 2025</p>
-                            <h3>StonkHub</h3>
-                            <p>A market research platform for everyday investors. It brings congressional trades, lobbying, government contracts, insider filings, options positioning and technical screens into one dashboard.</p>
-                            <ul class="chips"><li>JavaScript</li><li>Node.js</li><li>MongoDB</li><li>Stripe</li></ul>
-                            <p class="project-links"><a href="https://stonkhub.net" target="_blank" rel="noopener noreferrer">Visit Site <span aria-hidden="true">→</span></a></p>
-                        </div>
-                    </li>
-                    <li class="project">
-                        <div class="project-media"><img src="../images/projects/kenryu-800.webp" width="1600" height="795" srcset="../images/projects/kenryu-800.webp 800w, ../images/projects/kenryu.webp 1600w" sizes="(max-width: 1100px) 92vw, 420px" alt="KENRYU home page: a neon Tokyo street beside a desert mesa" loading="lazy" decoding="async" /></div>
-                        <div class="project-body">
-                            <p class="project-meta">E-Commerce Website</p>
-                            <h3>KENRYU</h3>
-                            <p>E-commerce site for a Western clothing brand shaped by Japanese culture. Features a draggable before/after landscape hero, a dual-column scrolling lookbook, and a shop with combinable filters kept in the address bar so results can be shared.</p>
-                            <ul class="chips"><li>Next.js</li><li>TypeScript</li><li>Tailwind CSS</li></ul>
-                            <!-- TODO: add the live site or repo link -->
-                        </div>
-                    </li>
-                    <li class="project">
-                        <div class="project-media project-media-video">
-                            <img src="https://i.ytimg.com/vi/WxvX3ORjaEY/hqdefault.jpg" width="480" height="360" alt="RPi Plant Incrementor demo video on YouTube" loading="lazy" onerror="this.remove()" decoding="async" />
-                            <span class="play" aria-hidden="true"><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="../images/icons.svg#play"/></svg></span>
-                        </div>
-                        <div class="project-body">
-                            <p class="project-meta">Hardware · August 2022</p>
-                            <h3>RPi Plant Incrementor</h3>
-                            <p>A Raspberry Pi with moisture sensors and a Django backend that displays plant watering status. Hands-on hardware integration and JSON packets sent to a server.</p>
-                            <ul class="chips"><li>Python</li><li>Django</li><li>IoT</li></ul>
-                            <p class="project-links">
-                                <a href="https://www.youtube.com/watch?v=WxvX3ORjaEY" target="_blank" rel="noopener noreferrer">Watch the Demo <span aria-hidden="true">→</span></a>
-                                <a href="https://github.com/Incrementor-Project-Group/AI-Based-Autonomous-Agricultural-Irrigation-System" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">→</span></a>
-                            </p>
-                        </div>
-                    </li>
-                </ul>
-            </section>
-
-            <!-- 03 Experience -->
-            <section class="r-section" id="experience" aria-labelledby="h-experience" tabindex="-1">
-                <header class="r-head">
-                    <p class="r-kicker">03</p>
-                    <h2 id="h-experience">Experience</h2>
-                </header>
-
-                <ol class="timeline">
-                    <li class="job is-current">
-                        <p class="job-when">2025 – Present</p>
-                        <div class="job-what">
-                            <h3>Founder &amp; Lead Developer</h3>
-                            <p class="job-org"><a href="https://elevaresolutions.tech" target="_blank" rel="noopener noreferrer">Elevare Web Solutions</a></p>
-                            <ul>
-                                <li>Founded and operate a web development agency specializing in custom solutions for small to medium-sized businesses</li>
-                                <li>Manage the full project lifecycle, from client consultation and requirements gathering to deployment and ongoing maintenance</li>
-                                <li>Design and develop responsive websites, web applications, and automation tools tailored to client workflows</li>
-                                <li>Integrate third-party APIs, payment systems, and CRM platforms to enhance business operations</li>
-                                <li>Provide technical consulting on digital strategy, SEO optimization, and performance improvements</li>
-                            </ul>
-                        </div>
-                    </li>
-                    <li class="job">
-                        <p class="job-when">Sep 2024 – Sep 2025</p>
-                        <div class="job-what">
-                            <h3>Systems Developer</h3>
-                            <p class="job-org">Apex Imaging Services</p>
-                            <ul>
-                                <li>Built, refined, and maintained over 40 QuickBase applications for Fortune 500 clients and internal cross-departmental use</li>
-                                <li>Increased app automation speeds through pipeline updates, going from seconds to ~100ms (~17x faster)</li>
-                                <li>Automated processes with custom scripts: email automation, Excel generation, structured file/folder creation, and AI-powered survey processing</li>
-                                <li>Led efforts in cleaning and analyzing the 120,000-record database for forecasting</li>
-                            </ul>
-                        </div>
-                    </li>
-                    <li class="job">
-                        <p class="job-when">Aug 2023 – Aug 2024</p>
-                        <div class="job-what">
-                            <h3>IT Developer</h3>
-                            <p class="job-org">Apex Imaging Services</p>
-                            <ul>
-                                <li>Provided technical support and troubleshooting for company software systems (Windows 10/11)</li>
-                                <li>Created documentation and training materials for end users on new application features</li>
-                                <li>Collaborated with cross-functional teams to gather requirements and implement solutions</li>
-                                <li>Set up and maintained all team member stations</li>
-                            </ul>
-                        </div>
-                    </li>
-                    <li class="job">
-                        <p class="job-when">Feb 2023 – Aug 2023</p>
-                        <div class="job-what">
-                            <h3>Shift Lead</h3>
-                            <p class="job-org">Jersey Mike's Subs · San Diego, CA</p>
-                            <ul>
-                                <li>Developed strong multitasking skills in a fast-paced, high-pressure restaurant</li>
-                                <li>Often managed the team on my own, making sure tasks were completed correctly and on time</li>
-                            </ul>
-                        </div>
-                    </li>
-                    <li class="job">
-                        <p class="job-when">Feb 2022 – Apr 2023</p>
-                        <div class="job-what">
-                            <h3>Expo / Food Runner, Busser &amp; Host</h3>
-                            <p class="job-org">Cloak &amp; Petal · San Diego, CA</p>
-                            <ul>
-                                <li>Developed strong multitasking skills in a fast-paced, high-pressure environment, managing multiple tables and orders at once while staying in communication with the back-of-house team</li>
-                            </ul>
-                        </div>
-                    </li>
-                    <li class="job">
-                        <p class="job-when">Jun 2021 – Nov 2022</p>
-                        <div class="job-what">
-                            <h3>Trivia Host</h3>
-                            <p class="job-org">Trivia Goat</p>
-                            <ul>
-                                <li>Hosted weekly live trivia on the mic, working in stand-up-style comedy to keep the crowd entertained between questions</li>
-                                <li>Ran shows on my own for a remote company after a single training session, then trained my replacement before leaving</li>
-                            </ul>
-                        </div>
-                    </li>
-                    <li class="job">
-                        <p class="job-when">Jun 2021 – Nov 2022</p>
-                        <div class="job-what">
-                            <h3>Ocean Kayak Tour Guide</h3>
-                            <p class="job-org">La Jolla Kayak</p>
-                            <ul>
-                                <li>Guided 20–40 guests per tour across 2.5-mile routes while ensuring safety and engagement</li>
-                                <li>Adapted itineraries to weather conditions, guest capabilities, and fellow team members</li>
-                                <li>Gained experience presenting information creatively and effectively to diverse audiences</li>
-                            </ul>
-                        </div>
-                    </li>
-                </ol>
-            </section>
-
-            <!-- 04 Skills & Certifications -->
-            <section class="r-section" id="skills" aria-labelledby="h-skills" tabindex="-1">
-                <header class="r-head">
-                    <p class="r-kicker">04</p>
-                    <h2 id="h-skills">Skills &amp; Certifications</h2>
-                </header>
-
-                <div class="skills-grid">
-                    <div class="skill-group">
-                        <h3>Programming</h3>
-                        <ul class="chips"><li>Python</li><li>JavaScript</li><li>C++</li><li>PHP</li><li>HTML</li><li>CSS</li><li>SQL</li><li>REST &amp; GraphQL APIs</li><li>Palantir Ontology</li></ul>
-                    </div>
-                    <div class="skill-group">
-                        <h3>Frameworks &amp; Tools</h3>
-                        <ul class="chips"><li>Node.js</li><li>Next.js</li><li>Git</li><li>Vercel</li><li>Heroku</li><li>Google Cloud Console</li><li>Microsoft Suite Admin</li></ul>
-                    </div>
-                    <div class="skill-group">
-                        <h3>Databases</h3>
-                        <ul class="chips"><li>MongoDB</li><li>MySQL</li><li>PostgreSQL</li><li>QuickBase</li></ul>
-                    </div>
-                </div>
-
-                <h3 class="r-sub">Certifications</h3>
-                <ul class="certs">
-                    <li><svg class="ico" viewBox="0 0 512 512" aria-hidden="true"><use href="../images/icons.svg#certificate"/></svg><span>Palantir Foundry/AIP Certification</span></li>
-                    <li><svg class="ico" viewBox="0 0 512 512" aria-hidden="true"><use href="../images/icons.svg#certificate"/></svg><span>Celigo Builder Core</span></li>
-                    <li><svg class="ico" viewBox="0 0 576 512" aria-hidden="true"><use href="../images/icons.svg#newspaper"/></svg><span>As seen in the <a href="https://www.wsj.com/finance/stocks/microstrategy-growth-investor-community-7c6efd7c?pos=1&amp;page=1" target="_blank" rel="noopener noreferrer">Wall Street Journal</a></span></li>
-                </ul>
-            </section>
-
-            <!-- 05 Contact -->
-            <section class="r-section" id="contact" aria-labelledby="h-contact" tabindex="-1">
-                <header class="r-head">
-                    <p class="r-kicker">05</p>
-                    <h2 id="h-contact">Contact</h2>
-                </header>
-
-                <div class="contact-grid">
-                    <ul class="contact-list">
-                        <li><svg class="ico" viewBox="0 0 512 512" aria-hidden="true"><use href="../images/icons.svg#envelope"/></svg><a href="mailto:aidenperez@elevaresolutions.tech">aidenperez@elevaresolutions.tech</a></li>
-                        <li><svg class="ico" viewBox="0 0 512 512" aria-hidden="true"><use href="../images/icons.svg#phone"/></svg><a href="tel:562-746-5555">562-746-5555</a></li>
-                        <li><svg class="ico" viewBox="0 0 496 512" aria-hidden="true"><use href="../images/icons.svg#github"/></svg><a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer">github.com/aidenaap</a></li>
-                        <li><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="../images/icons.svg#linkedin"/></svg><a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer">linkedin.com/in/aiden-perez</a></li>
-                        <li><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="../images/icons.svg#instagram"/></svg><a href="https://www.instagram.com/aiden_perez11/" target="_blank" rel="noopener noreferrer">instagram.com/aiden_perez11</a></li>
-                        <li><svg class="ico" viewBox="0 0 384 512" aria-hidden="true"><use href="../images/icons.svg#map-marker-alt"/></svg><span>Huntington Beach, CA</span></li>
-                    </ul>
-                    <div class="services-note">
-                        <h3>Work With Elevare Web Solutions</h3>
-                        <ul class="services-list">
-                            <li>Web Development</li>
-                            <li>Process Automation</li>
-                            <li>Database Solutions</li>
-                            <li>API Integration</li>
-                            <li>Performance Optimization</li>
-                            <li>Technical Consulting</li>
-                        </ul>
-                        <a class="btn btn-primary" href="mailto:aidenperez@elevaresolutions.tech">Start a Project</a>
-                        <a class="services-site" href="https://elevaresolutions.tech" target="_blank" rel="noopener noreferrer">elevaresolutions.tech <span aria-hidden="true">→</span></a>
-                    </div>
-                </div>
-            </section>
-
-            <footer class="resume-foot"><p>© 2026 Aiden Perez</p></footer>
-        </main>
-    </div>
-
-    <script type="module" src="../js/nav.js"></script>
-    <script type="module" src="../js/sweep.js"></script>
-    <script type="module" src="../js/resume.js"></script>
+    <script type="module" src="js/nav.js"></script>
+    <script type="module" src="js/rink.js"></script>
 </body>
 </html>
