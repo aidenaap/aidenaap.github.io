@@ -183,6 +183,7 @@ List view: the order is the order of the articles in `portfolio/index.html` (the
 | RPi Plant Incrementor | Still image for its tile (has a YouTube demo) |
 | Elevare Tools | Real B2B CRM screenshot (placeholder now); generated text posts screenshot |
 | KENRYU | Live link |
+| Poverty Pirate | GitHub link |
 
 ## Phase 4: Content & visuals
 - [ ] Mixed tile sizes (1×1, 2×1, 1×2) for a masonry feel; picking and nav to match
@@ -215,5 +216,5 @@ List view: the order is the order of the articles in `portfolio/index.html` (the
 ## Fixes carried over from the old site
 - Stray text ("Index · HTML / Copy") at the very top of the old `index.html`
 - Email links pointed at Cloudflare `/cdn-cgi/l/email-protection` URLs, which don't work on GitHub Pages
-- Poverty Pirate's "View Project" link points to the RPi Plant Incrementor repo (**needs the right URL**)
-- About text says "12x" backend speed-up; Apex bullet says "~17x" (**pick one**)
+- Poverty Pirate's "View Project" link pointed to the RPi Plant Incrementor repo; removed until the GitHub link is ready (commented spot in `portfolio/index.html`)
+- Backend speed-up at Apex is 17x everywhere (the About text used to say 12x)
