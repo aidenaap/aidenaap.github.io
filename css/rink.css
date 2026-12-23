@@ -1,7 +1,7 @@
 /* Label colours: gold at rest, deep Asagi teal (pale text, 4.8:1) on hover/focus/puck. */
 :root { --spot-hover: #2F6F7A; }
 
-/* Center-ice landing page. Needs tokens.css and base.css first.
+/* Center-ice landing page. Needs base.css first.
    Without WebGL (or JS) the page is a centred name + list of links.
    html.rink-ready switches to the rink, with links pinned to the faceoff circles. */
 
@@ -40,9 +40,7 @@
     box-shadow: 0 4px 14px rgba(var(--deep-a), 0.25);
     white-space: nowrap;
 }
-.spot small { font-weight: 600; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.65; }
 html:not(.rink-ready) a.spot:hover { background: var(--spot-hover); color: var(--asagi-0); } /* plain-list fallback only */
-.spot.is-soon { background: #F2D27A; color: rgba(19, 41, 58, 0.8); }
 
 .rink-chip { display: none; }
 
@@ -134,9 +132,6 @@ html.rink-ready body { height: 100%; overflow: hidden; }
     color: var(--asagi-0);
     transform: scale(1.06);
 }
-.rink-ready .spot.is-soon .spot-label { background: #F2D27A; color: rgba(19, 41, 58, 0.8); }
-.rink-ready .spot.is-soon.has-puck .ring { fill: rgba(var(--pale-a), 0.12); stroke: rgba(var(--pale-a), 0.8); }
-.rink-ready .spot.is-soon.has-puck .spot-label { background: #F2D27A; color: rgba(19, 41, 58, 0.8); transform: none; }
 .rink-ready.reduced .spot-ring path,
 .rink-ready.reduced .spot-label { transition: none; }
 .rink-ready.reduced .spot-label { transform: none !important; }
@@ -176,9 +171,8 @@ html.rink-ready body { height: 100%; overflow: hidden; }
     transform: translateX(-50%);
     padding: 0.55rem 1.1rem;
     border-radius: 999px;
-    background: rgba(var(--deep-a), 0.82);
+    background: rgba(var(--deep-a), 0.88);
     border: 1px solid rgba(var(--pale-a), 0.16);
-    backdrop-filter: blur(8px);
     font-size: 0.85rem;
     width: max-content;
     max-width: calc(100vw - 2rem);
@@ -191,8 +185,6 @@ html.rink-ready body { height: 100%; overflow: hidden; }
 
 /* WebGL failed after the class was added */
 .no-rink .rink-canvas { display: none !important; }
-
-a.pill-btn { text-decoration: none; }
 
 /* nothing moves on the plain-links version, so no motion toggle */
 html:not(.js) #motion-toggle,

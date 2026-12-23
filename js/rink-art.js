@@ -35,7 +35,7 @@ export const SPOT_R = 15;
 // Left to right as you look at the rink. The first and last are the ends of what you can see.
 const LEFT_AD = 'ZAMBONI BY CSS';
 const RIGHT_AD = 'POWERED BY CAFFEINE';
-export const TECH = [
+const TECH = [
     'NODE.JS', 'REACT', 'MONGODB', 'QUICKBASE', 'PYTHON', 'REDIS', 'OPENAI API', 'PALANTIR',
     'CLAUDE API', 'VERCEL', 'JAVASCRIPT', 'SQLITE', 'TAILWIND', 'NEXT.JS', 'POSTGRESQL',
 ];
@@ -108,7 +108,7 @@ export function drawIce(pxPerFt = 10.24) {
     line(-GOAL.x, COLORS.red, 0.17 * 1.4);
     line(GOAL.x, COLORS.red, 0.17 * 1.4);
 
-    // creases (nets are 3D meshes now)
+    // creases (the nets are built in rink-scene.js)
     for (const side of [-1, 1]) {
         const gx = side * GOAL.x;
         ctx.beginPath();
@@ -151,7 +151,6 @@ export function drawIce(pxPerFt = 10.24) {
 }
 
 // ---------- dasher boards ----------
-// One strip that wraps the rink; returns the canvas and how many feet of board it covers.
 // One strip of ads exactly `lengthFt` long. Each panel is as wide as its words need, and the
 // leftover space is shared out evenly. An empty name makes a blank panel.
 export function drawAds(names, lengthFt, maxPx = 8192) {

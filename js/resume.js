@@ -1,31 +1,7 @@
 // Resume page: motion toggle (shared setting), solid top bar on scroll, the left-column
 // section buttons (highlight the section you're reading), and the About photo deck.
 
-const root = document.documentElement;
-
-// ---------- reduced motion (same setting as the rink and portfolio) ----------
-const mq = matchMedia('(prefers-reduced-motion: reduce)');
-const store = {
-    get() { try { return localStorage.getItem('wall-motion'); } catch { return null; } },
-    set(v) { try { v ? localStorage.setItem('wall-motion', v) : localStorage.removeItem('wall-motion'); } catch { /* private mode */ } },
-};
-let reduced = false;
-function applyMotion() {
-    const pref = store.get();
-    reduced = pref ? pref === 'reduced' : mq.matches;
-    root.classList.toggle('reduced', reduced);
-    const btn = document.querySelector('#motion-toggle');
-    btn?.setAttribute('aria-pressed', String(reduced));
-    const label = document.querySelector('.motion-label');
-    if (label) label.textContent = reduced ? 'Motion reduced' : 'Reduce motion';
-    if (typeof setupDeck === 'function') setupDeck();
-}
-mq.addEventListener('change', applyMotion);
-document.querySelector('#motion-toggle')?.addEventListener('click', () => {
-    const next = !reduced;
-    store.set(next === mq.matches ? null : next ? 'reduced' : 'full');
-    applyMotion();
-});
+import { motion, onMotion } from './motion.js';
 
 // ---------- About photo deck ----------
 // Photos sit in a fanned stack. Every few seconds the photo at the back slides out to the right
@@ -38,25 +14,28 @@ let cards = deck ? [...deck.querySelectorAll('.deck-card')] : []; // [front, ...
 let deckTimer = null;
 let deckPaused = false;
 let deckHeld = false; // hover or focus inside
+let deckSeen = true;  // on screen
 
-const fanStep = () => parseFloat(getComputedStyle(deck).getPropertyValue('--fan')) || 40;
+let fan = 40; // sideways step between photos, from the CSS
 function pose(card, i) {
-    const fan = fanStep();
     card.style.zIndex = String(cards.length - i);
     card.style.transform = `translateX(${i * fan}px) rotate(${i * 3.5}deg) scale(${1 - i * 0.05})`;
     card.style.filter = `brightness(${1 - i * 0.16})`;
 }
-function layoutDeck() { cards.forEach(pose); }
+function layoutDeck() {
+    fan = parseFloat(getComputedStyle(deck).getPropertyValue('--fan')) || 40;
+    cards.forEach(pose);
+}
 function cycleDeck() {
     if (cards.length < 2) return;
     const back = cards[cards.length - 1];
     // 1) out from behind the stack, to the right (still underneath)
-    back.style.transform = `translateX(${back.offsetWidth * 0.8 + fanStep()}px) rotate(9deg) scale(0.96)`;
+    back.style.transform = `translateX(${back.offsetWidth * 0.8 + fan}px) rotate(9deg) scale(0.96)`;
     back.style.filter = 'brightness(0.92)';
     // 2) then in on top as the new front photo
     setTimeout(() => {
         cards = [back, ...cards.slice(0, -1)];
-        layoutDeck();
+        cards.forEach(pose);
     }, MOVE_MS);
 }
 function setupDeck() {
@@ -64,8 +43,8 @@ function setupDeck() {
     layoutDeck();
     clearInterval(deckTimer);
     deckTimer = null;
-    if (reduced || deckPaused) return;
-    deckTimer = setInterval(() => { if (!deckHeld && !document.hidden) cycleDeck(); }, CYCLE_MS);
+    if (motion.reduced || deckPaused) return;
+    deckTimer = setInterval(() => { if (!deckHeld && deckSeen && !document.hidden) cycleDeck(); }, CYCLE_MS);
 }
 if (deck) {
     deck.addEventListener('mouseenter', () => { deckHeld = true; });
@@ -77,13 +56,15 @@ if (deck) {
         deckPaused = !deckPaused;
         btn.setAttribute('aria-pressed', String(deckPaused));
         btn.querySelector('span').textContent = deckPaused ? 'Play photos' : 'Pause photos';
-        btn.querySelector('i').className = deckPaused ? 'fas fa-play' : 'fas fa-pause';
+        btn.querySelector('use').setAttribute('href', `../images/icons.svg#${deckPaused ? 'play' : 'pause'}`);
         setupDeck();
     });
+    new IntersectionObserver(([e]) => { deckSeen = e.isIntersecting; }).observe(deck);
     window.addEventListener('resize', layoutDeck);
 }
 
-applyMotion();
+onMotion(setupDeck);
+setupDeck();
 
 // ---------- top bar: solid once the page scrolls ----------
 const topbar = document.querySelector('.topbar');
@@ -104,7 +85,7 @@ function setActive(id) {
         else a.removeAttribute('aria-current');
         // on phones the buttons are a swipeable row: keep the active one in view
         if (on && nav.scrollWidth > nav.clientWidth) {
-            nav.scrollTo({ left: a.offsetLeft - 20, behavior: reduced ? 'auto' : 'smooth' });
+            nav.scrollTo({ left: a.offsetLeft - 20, behavior: motion.reduced ? 'auto' : 'smooth' });
         }
     }
 }
@@ -125,7 +106,7 @@ for (const a of links) {
         const target = document.querySelector(a.hash);
         if (!target) return;
         e.preventDefault();
-        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        target.scrollIntoView({ behavior: motion.reduced ? 'auto' : 'smooth', block: 'start' });
         target.focus({ preventScroll: true });
         history.replaceState(null, '', a.hash);
         setActive(target.id);
@@ -136,7 +117,7 @@ let ticking = false;
 window.addEventListener('scroll', () => {
     if (ticking) return;
     ticking = true;
-    requestAnimationFrame(() => { onScroll(); spy(); ticking = false; });
+    requestAnimationFrame(() => { spy(); onScroll(); ticking = false; }); // measure first, then change
 }, { passive: true });
 window.addEventListener('resize', spy);
 onScroll();

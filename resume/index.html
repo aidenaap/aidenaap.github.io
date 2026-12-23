@@ -7,10 +7,13 @@
     <meta name="description" content="Resume of Aiden Perez, software developer and solutions architect: experience, featured projects, skills and certifications." />
     <meta name="theme-color" content="#284A5C" />
     <title>Resume | Aiden Perez</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.14.0/css/all.min.css" />
-    <link rel="stylesheet" href="../css/tokens.css" />
     <link rel="stylesheet" href="../css/base.css" />
     <link rel="stylesheet" href="../css/resume.css" />
+    <link rel="modulepreload" href="../js/resume.js" />
+    <link rel="modulepreload" href="../js/sweep.js" />
+    <link rel="modulepreload" href="../js/motion.js" />
+    <link rel="modulepreload" href="../js/nav.js" />
+    <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":"a[data-sweep]"},"eagerness":"moderate"}]}</script>
     <script>
         document.documentElement.classList.add('js');
         // A page transition is arriving: cover the page with fresh ice from the very first frame,
@@ -46,10 +49,10 @@
                 <span class="motion-label">Reduce motion</span>
             </button>
             <nav class="social" aria-label="Social links">
-                <a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
-                <a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
-                <a href="https://www.instagram.com/aiden_perez11/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-                <a href="mailto:aidenperez@elevaresolutions.tech" aria-label="Email"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+                <a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg class="ico" viewBox="0 0 496 512" aria-hidden="true"><use href="../images/icons.svg#github"/></svg></a>
+                <a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="../images/icons.svg#linkedin"/></svg></a>
+                <a href="https://www.instagram.com/aiden_perez11/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="../images/icons.svg#instagram"/></svg></a>
+                <a href="mailto:aidenperez@elevaresolutions.tech" aria-label="Email"><svg class="ico" viewBox="0 0 512 512" aria-hidden="true"><use href="../images/icons.svg#envelope"/></svg></a>
             </nav>
         </div>
     </header>
@@ -72,12 +75,12 @@
 
             <div class="side-foot">
                 <ul class="side-social" aria-label="Social links">
-                    <li><a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a></li>
-                    <li><a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer"><i class="fab fa-linkedin" aria-hidden="true"></i> LinkedIn</a></li>
-                    <li><a href="https://www.instagram.com/aiden_perez11/" target="_blank" rel="noopener noreferrer"><i class="fab fa-instagram" aria-hidden="true"></i> Instagram</a></li>
+                    <li><a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 496 512" aria-hidden="true"><use href="../images/icons.svg#github"/></svg> GitHub</a></li>
+                    <li><a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="../images/icons.svg#linkedin"/></svg> LinkedIn</a></li>
+                    <li><a href="https://www.instagram.com/aiden_perez11/" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="../images/icons.svg#instagram"/></svg> Instagram</a></li>
                 </ul>
                 <a class="btn btn-primary btn-lg side-cta" href="mailto:aidenperez@elevaresolutions.tech">
-                    <i class="fas fa-envelope" aria-hidden="true"></i> Email Me
+                    <svg class="ico" viewBox="0 0 512 512" aria-hidden="true"><use href="../images/icons.svg#envelope"/></svg> Email Me
                 </a>
             </div>
         </aside>
@@ -104,12 +107,12 @@
                          To add a photo, add another <li>. -->
                     <div class="photo-deck" role="region" aria-roledescription="carousel" aria-label="Photos of Aiden">
                         <ul class="deck">
-                            <li class="deck-card"><img src="../images/about/hockey.jpg" alt="Aiden playing ice hockey for SDSU" style="object-position: 62% 35%" /></li>
-                            <li class="deck-card"><img src="../images/about/kayak.jpg" alt="Aiden jumping off a kayak in La Jolla" style="object-position: 46% 50%" /></li>
-                            <li class="deck-card"><img src="../images/about/headshot.jpg" alt="Headshot of Aiden" style="object-position: 50% 20%" /></li>
+                            <li class="deck-card"><img src="../images/about/hockey.webp" alt="Aiden playing ice hockey for SDSU" style="object-position: 62% 35%" decoding="async" /></li>
+                            <li class="deck-card"><img src="../images/about/kayak.webp" alt="Aiden jumping off a kayak in La Jolla" style="object-position: 46% 50%" decoding="async" /></li>
+                            <li class="deck-card"><img src="../images/about/headshot.webp" alt="Headshot of Aiden" style="object-position: 50% 20%" decoding="async" /></li>
                         </ul>
                         <button type="button" class="deck-toggle" aria-pressed="false">
-                            <i class="fas fa-pause" aria-hidden="true"></i><span>Pause photos</span>
+                            <svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="../images/icons.svg#pause"/></svg><span>Pause photos</span>
                         </button>
                     </div>
                 </div>
@@ -149,7 +152,7 @@
 
                 <ul class="projects">
                     <li class="project">
-                        <div class="project-media"><img src="../images/projects/stonkhub/landing.jpg" alt="StonkHub landing page: Real-Time Intelligence for Retail Investors" loading="lazy" /></div>
+                        <div class="project-media"><img src="../images/projects/stonkhub/landing-800.webp" srcset="../images/projects/stonkhub/landing-800.webp 800w, ../images/projects/stonkhub/landing.webp 1600w" sizes="(max-width: 1100px) 92vw, 420px" alt="StonkHub landing page: Real-Time Intelligence for Retail Investors" loading="lazy" decoding="async" /></div>
                         <div class="project-body">
                             <p class="project-meta">Web App · October 2025</p>
                             <h3>StonkHub</h3>
@@ -159,7 +162,7 @@
                         </div>
                     </li>
                     <li class="project">
-                        <div class="project-media"><img src="../images/projects/kenryu.jpg" alt="KENRYU home page: a neon Tokyo street beside a desert mesa" loading="lazy" /></div>
+                        <div class="project-media"><img src="../images/projects/kenryu-800.webp" srcset="../images/projects/kenryu-800.webp 800w, ../images/projects/kenryu.webp 1600w" sizes="(max-width: 1100px) 92vw, 420px" alt="KENRYU home page: a neon Tokyo street beside a desert mesa" loading="lazy" decoding="async" /></div>
                         <div class="project-body">
                             <p class="project-meta">E-Commerce Website</p>
                             <h3>KENRYU</h3>
@@ -170,8 +173,8 @@
                     </li>
                     <li class="project">
                         <div class="project-media project-media-video">
-                            <img src="https://i.ytimg.com/vi/WxvX3ORjaEY/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()" />
-                            <span class="play" aria-hidden="true"><i class="fas fa-play"></i></span>
+                            <img src="https://i.ytimg.com/vi/WxvX3ORjaEY/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()" decoding="async" />
+                            <span class="play" aria-hidden="true"><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="../images/icons.svg#play"/></svg></span>
                         </div>
                         <div class="project-body">
                             <p class="project-meta">Hardware · August 2022</p>
@@ -306,9 +309,9 @@
 
                 <h3 class="r-sub">Certifications</h3>
                 <ul class="certs">
-                    <li><i class="fas fa-certificate" aria-hidden="true"></i><span>Palantir Foundry/AIP Certification</span></li>
-                    <li><i class="fas fa-certificate" aria-hidden="true"></i><span>Celigo Builder Core</span></li>
-                    <li><i class="fas fa-newspaper" aria-hidden="true"></i><span>As seen in the <a href="https://www.wsj.com/finance/stocks/microstrategy-growth-investor-community-7c6efd7c?pos=1&amp;page=1" target="_blank" rel="noopener noreferrer">Wall Street Journal</a></span></li>
+                    <li><svg class="ico" viewBox="0 0 512 512" aria-hidden="true"><use href="../images/icons.svg#certificate"/></svg><span>Palantir Foundry/AIP Certification</span></li>
+                    <li><svg class="ico" viewBox="0 0 512 512" aria-hidden="true"><use href="../images/icons.svg#certificate"/></svg><span>Celigo Builder Core</span></li>
+                    <li><svg class="ico" viewBox="0 0 576 512" aria-hidden="true"><use href="../images/icons.svg#newspaper"/></svg><span>As seen in the <a href="https://www.wsj.com/finance/stocks/microstrategy-growth-investor-community-7c6efd7c?pos=1&amp;page=1" target="_blank" rel="noopener noreferrer">Wall Street Journal</a></span></li>
                 </ul>
             </section>
 
@@ -321,12 +324,12 @@
 
                 <div class="contact-grid">
                     <ul class="contact-list">
-                        <li><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:aidenperez@elevaresolutions.tech">aidenperez@elevaresolutions.tech</a></li>
-                        <li><i class="fas fa-phone" aria-hidden="true"></i><a href="tel:562-746-5555">562-746-5555</a></li>
-                        <li><i class="fab fa-github" aria-hidden="true"></i><a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer">github.com/aidenaap</a></li>
-                        <li><i class="fab fa-linkedin" aria-hidden="true"></i><a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer">linkedin.com/in/aiden-perez</a></li>
-                        <li><i class="fab fa-instagram" aria-hidden="true"></i><a href="https://www.instagram.com/aiden_perez11/" target="_blank" rel="noopener noreferrer">instagram.com/aiden_perez11</a></li>
-                        <li><i class="fas fa-map-marker-alt" aria-hidden="true"></i><span>Huntington Beach, CA</span></li>
+                        <li><svg class="ico" viewBox="0 0 512 512" aria-hidden="true"><use href="../images/icons.svg#envelope"/></svg><a href="mailto:aidenperez@elevaresolutions.tech">aidenperez@elevaresolutions.tech</a></li>
+                        <li><svg class="ico" viewBox="0 0 512 512" aria-hidden="true"><use href="../images/icons.svg#phone"/></svg><a href="tel:562-746-5555">562-746-5555</a></li>
+                        <li><svg class="ico" viewBox="0 0 496 512" aria-hidden="true"><use href="../images/icons.svg#github"/></svg><a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer">github.com/aidenaap</a></li>
+                        <li><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="../images/icons.svg#linkedin"/></svg><a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer">linkedin.com/in/aiden-perez</a></li>
+                        <li><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="../images/icons.svg#instagram"/></svg><a href="https://www.instagram.com/aiden_perez11/" target="_blank" rel="noopener noreferrer">instagram.com/aiden_perez11</a></li>
+                        <li><svg class="ico" viewBox="0 0 384 512" aria-hidden="true"><use href="../images/icons.svg#map-marker-alt"/></svg><span>Huntington Beach, CA</span></li>
                     </ul>
                     <div class="services-note">
                         <h3>Work With Elevare Web Solutions</h3>

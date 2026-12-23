@@ -1,7 +1,8 @@
 // Portfolio wall: shared state, input, accessibility layer, panel, motion levels.
 // The renderer only reads `state`; everything here writes it.
 
-import { createAtlas } from './tiles.js';
+import { motion, onMotion } from './motion.js';
+import { Wall, K_BASE, K_MAX, TILT_MAX } from './renderer.js';
 
 // ---------- wall layout (ids of <article>s) ----------
 // Each row of the wall runs through this whole list, and every row down starts ROW_STEP further
@@ -25,8 +26,6 @@ const els = {
     list: $('#list'),
     panel: $('#panel'),
     panelBody: $('.panel-body'),
-    motionBtn: $('#motion-toggle'),
-    motionLabel: $('.motion-label'),
 };
 
 const tiles = WALL_ORDER.map((id, index) => {
@@ -44,7 +43,7 @@ const state = {
     offset: { x: 0, y: 0 },
     velocity: { x: 0, y: 0 }, // px per ms
     target: null,
-    k: 0.42, kTarget: 0.42,
+    k: K_BASE, kTarget: K_BASE,
     tilt: { x: 0, y: 0 }, tiltTarget: { x: 0, y: 0 },
     dim: 1, dimTarget: 1,
     focusCell: null, focusVisible: false, focusedIndex: 0,
@@ -55,47 +54,34 @@ const state = {
 };
 
 let wall = null;
-let K_BASE = 0.42, K_MAX = 0.72, TILT_MAX = 0.025;
-let dirty = true;
-const invalidate = () => { dirty = true; };
+let raf = 0, last = 0; // the wall draws only while something changes, then the loop stops
+function invalidate() {
+    if (raf) return;
+    last = performance.now();
+    raf = requestAnimationFrame(frame);
+}
 
 // ---------- motion preference ----------
-const mq = matchMedia('(prefers-reduced-motion: reduce)');
-const saved = {
-    get() { try { return localStorage.getItem('wall-motion'); } catch { return null; } },
-    set(v) { try { v ? localStorage.setItem('wall-motion', v) : localStorage.removeItem('wall-motion'); } catch { /* private mode */ } },
-};
-
 function applyMotion() {
-    const pref = saved.get();
-    state.reduced = pref ? pref === 'reduced' : mq.matches;
-    root.classList.toggle('reduced', state.reduced);
-    els.motionBtn.setAttribute('aria-pressed', String(state.reduced));
-    els.motionLabel.textContent = state.reduced ? 'Motion reduced' : 'Reduce motion';
+    state.reduced = motion.reduced;
     if (state.reduced) {
         state.velocity.x = state.velocity.y = 0;
         state.tiltTarget.x = state.tiltTarget.y = 0;
     }
     invalidate();
 }
-mq.addEventListener('change', applyMotion);
-els.motionBtn.addEventListener('click', () => {
-    const next = !state.reduced;
-    // only remember a choice that differs from the OS setting
-    saved.set(next === mq.matches ? null : next ? 'reduced' : 'full');
-    applyMotion();
-});
+onMotion(applyMotion);
 
 // ---------- view (wall / list) ----------
 function setView(view, { focus = false } = {}) {
-    if (view === 'wall' && !wall) view = 'list';
+    if (view === 'wall' && !wall && !startWall()) view = 'list';
     state.view = view;
     root.dataset.view = view;
     document.querySelectorAll('[data-view]').forEach((b) => {
         if (b.matches('button')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
     });
     if (view === 'list' && focus) els.list.focus();
-    if (view === 'wall') { onResize(); invalidate(); }
+    if (view === 'wall') invalidate();
 }
 document.querySelectorAll('button[data-view]').forEach((b) =>
     b.addEventListener('click', () => setView(b.dataset.view, { focus: b.dataset.view === 'list' })));
@@ -228,10 +214,6 @@ function panTo(cell) {
 // ---------- pointer + wheel ----------
 let drag = null;
 
-function canvasPoint(e) {
-    return { x: e.clientX, y: e.clientY }; // canvas covers the viewport
-}
-
 function onPointerDown(e) {
     if (e.button !== 0) return;
     els.canvas.setPointerCapture(e.pointerId);
@@ -262,15 +244,14 @@ function onPointerMove(e) {
         return;
     }
     if (e.pointerType === 'mouse') {
-        const p = canvasPoint(e);
-        const hit = wall.pick(p.x, p.y, state);
+        const hit = wall.pick(e.clientX, e.clientY, state);
         const same = hit && state.hoverCell && hit.cx === state.hoverCell.cx && hit.cy === state.hoverCell.cy;
         if (!same) { state.hoverCell = hit; state.hover = 0; invalidate(); }
         els.canvas.classList.toggle('is-over-tile', !!hit);
         if (!state.reduced) {
             const L = wall.layout;
-            state.tiltTarget.x = ((p.x - L.w / 2) / (L.w / 2)) * L.w * TILT_MAX;
-            state.tiltTarget.y = ((p.y - L.h / 2) / (L.h / 2)) * L.w * TILT_MAX * 0.6;
+            state.tiltTarget.x = ((e.clientX - L.w / 2) / (L.w / 2)) * L.w * TILT_MAX;
+            state.tiltTarget.y = ((e.clientY - L.h / 2) / (L.h / 2)) * L.w * TILT_MAX * 0.6;
             invalidate();
         }
     }
@@ -286,8 +267,7 @@ function onPointerUp(e) {
     if (idle || state.reduced) state.velocity.x = state.velocity.y = 0;
     if (wasClick) {
         state.velocity.x = state.velocity.y = 0;
-        const p = canvasPoint(e);
-        const hit = wall.pick(p.x, p.y, state);
+        const hit = wall.pick(e.clientX, e.clientY, state);
         if (hit) openTile(hit.index, { cell: hit });
     }
     invalidate();
@@ -379,8 +359,10 @@ function fillPanel(el) {
     h2.innerHTML = h3.innerHTML;
     h3.replaceWith(h2);
 
-    // the main picture goes under the title: a demo video, or the tile's own image. Projects with
-    // their own <a class="hero"> or a screenshot gallery already have what they need.
+    clone.querySelectorAll('img[srcset]').forEach((img) => { img.sizes = '(max-width: 760px) 92vw, 735px'; }); // bigger here than in the list
+
+    // the main picture goes under the title: a demo video, or data-image. Projects with their own
+    // <a class="hero"> or a screenshot gallery have neither.
     if (el.dataset.video) {
         const f = document.createElement('iframe');
         f.className = 'hero-video';
@@ -390,7 +372,7 @@ function fillPanel(el) {
         f.allowFullscreen = true;
         f.loading = 'lazy';
         h2.after(f);
-    } else if (el.dataset.image && !clone.querySelector('.hero, .gallery')) {
+    } else if (el.dataset.image) {
         const a = document.createElement('a');
         a.className = 'hero';
         a.href = el.dataset.image;
@@ -400,6 +382,7 @@ function fillPanel(el) {
         const img = document.createElement('img');
         img.src = el.dataset.image;
         img.alt = '';
+        img.style.aspectRatio = el.dataset.ratio; // holds its place while it loads
         a.append(img);
         h2.after(a);
     }
@@ -447,54 +430,52 @@ addEventListener('popstate', () => {
 });
 
 // ---------- frame loop (draws only when something changed) ----------
-let last = performance.now();
 const ease = (dt, ms) => 1 - Math.exp(-dt / ms);
 
 function frame(now) {
-    const dt = Math.min(now - last, 50);
+    raf = 0;
+    if (state.view !== 'wall' || !wall) return;
+    const dt = Math.max(0, Math.min(now - last, 50));
     last = now;
     let active = false;
 
-    if (state.view === 'wall' && wall) {
-        const v = state.velocity;
-        const speed = Math.hypot(v.x, v.y);
+    const v = state.velocity;
+    const speed = Math.hypot(v.x, v.y);
 
-        if (!state.dragging && !state.reduced && speed > 0.005) {
-            state.offset.x += v.x * dt;
-            state.offset.y += v.y * dt;
-            const decay = Math.exp(-dt / 325);
-            v.x *= decay; v.y *= decay;
-            active = true;
-        } else if (!state.dragging) {
-            v.x = v.y = 0;
-        }
-
-        if (state.target) {
-            const a = state.reduced ? 1 : ease(dt, 110);
-            state.offset.x += (state.target.x - state.offset.x) * a;
-            state.offset.y += (state.target.y - state.offset.y) * a;
-            if (Math.hypot(state.target.x - state.offset.x, state.target.y - state.offset.y) < 0.3) {
-                state.offset = { ...state.target };
-                state.target = null;
-            }
-            active = true;
-        }
-
-        state.kTarget = state.reduced ? K_BASE : Math.min(K_BASE + speed * 0.18, K_MAX);
-        active = approach('k', 'kTarget', state.reduced ? 1 : ease(dt, 180), 1e-4) || active;
-        active = approach2(state.tilt, state.tiltTarget, state.reduced ? 1 : ease(dt, 220)) || active;
-        if (state.hoverCell && state.hover < 1) {
-            state.hover = state.reduced ? 1 : Math.min(1, state.hover + dt / 180);
-            active = true;
-        }
-        active = approach('dim', 'dimTarget', ease(dt, 60), 1e-3) || active;
-
-        if (active || dirty) {
-            wall.draw(state);
-            dirty = false;
-        }
+    if (!state.dragging && !state.reduced && speed > 0.005) {
+        state.offset.x += v.x * dt;
+        state.offset.y += v.y * dt;
+        const decay = Math.exp(-dt / 325);
+        v.x *= decay; v.y *= decay;
+        active = true;
+    } else if (!state.dragging) {
+        v.x = v.y = 0;
     }
-    requestAnimationFrame(frame);
+
+    if (state.target) {
+        const a = state.reduced ? 1 : ease(dt, 110);
+        state.offset.x += (state.target.x - state.offset.x) * a;
+        state.offset.y += (state.target.y - state.offset.y) * a;
+        if (Math.hypot(state.target.x - state.offset.x, state.target.y - state.offset.y) < 0.3) {
+            state.offset = { ...state.target };
+            state.target = null;
+        }
+        active = true;
+    }
+
+    state.kTarget = state.reduced ? K_BASE : Math.min(K_BASE + speed * 0.18, K_MAX);
+    active = approach('k', 'kTarget', state.reduced ? 1 : ease(dt, 180), 1e-4) || active;
+    active = approach2(state.tilt, state.tiltTarget, state.reduced ? 1 : ease(dt, 220)) || active;
+    if (state.hoverCell && state.hover < 1) {
+        state.hover = state.reduced ? 1 : Math.min(1, state.hover + dt / 180);
+        active = true;
+    }
+    active = approach('dim', 'dimTarget', ease(dt, 60), 1e-3) || active;
+
+    active = wall.fadeIn(now, state) || active;
+
+    wall.draw(state);
+    if (active && !raf) raf = requestAnimationFrame(frame);
 }
 
 function approach(key, targetKey, a, eps) {
@@ -510,49 +491,47 @@ function approach2(v, t, a) {
     return true;
 }
 
+let resizing = 0;
 function onResize() {
-    if (!wall) return;
-    wall.resize(state);
-    invalidate();
+    resizing ||= requestAnimationFrame(() => {
+        resizing = 0;
+        wall.resize(state);
+        invalidate();
+    });
 }
 
 // ---------- boot ----------
-async function boot() {
-    applyMotion();
-    buildMore();
+// Made the first time the wall is shown, so a visit to the list never loads its pictures.
+let wallFailed = false;
+function startWall() {
+    if (wallFailed) return false;
     try {
-        const { Wall, K_BASE: kb, K_MAX: km, TILT_MAX: tm } = await import('./renderer.js');
-        K_BASE = kb; K_MAX = km; TILT_MAX = tm;
-        state.k = state.kTarget = K_BASE;
-        const atlas = createAtlas(tiles.map((t) => t.el));
-        wall = new Wall(els.canvas, { atlas, count: tiles.length, step: ROW_STEP });
-        wall.onTextureChange = invalidate;
+        wall = new Wall(els.canvas, { entries: tiles.map((t) => t.el), step: ROW_STEP, onChange: invalidate });
         wall.resize(state);
-        buildButtons();
-        // start centred on the first project in the list
-        const c = wall.cellCenter(0, 0);
-        state.offset = { x: -c.x, y: -c.y };
     } catch (err) {
         console.warn('Wall unavailable, showing list view:', err);
         wall = null;
+        wallFailed = true;
         root.classList.add('no-wall');
+        return false;
     }
+    buildButtons();
+    // start centred on the first project in the list
+    const c = wall.cellCenter(0, 0);
+    state.offset = { x: -c.x, y: -c.y };
 
-    if (wall) {
-        els.canvas.addEventListener('pointerdown', onPointerDown);
-        els.canvas.addEventListener('pointermove', onPointerMove);
-        els.canvas.addEventListener('pointerup', onPointerUp);
-        els.canvas.addEventListener('pointercancel', onPointerCancel);
-        els.canvas.addEventListener('pointerleave', onPointerLeave);
-        els.canvas.addEventListener('wheel', onWheel, { passive: false });
-        addEventListener('resize', onResize);
-    }
-
-    const hash = location.hash.slice(1);
-    setView(hash === 'list' ? 'list' : 'wall');
-    const t = byId.get(hash);
-    if (t) openTile(t.index, { fromHistory: true });
-    requestAnimationFrame(frame);
+    els.canvas.addEventListener('pointerdown', onPointerDown);
+    els.canvas.addEventListener('pointermove', onPointerMove);
+    els.canvas.addEventListener('pointerup', onPointerUp);
+    els.canvas.addEventListener('pointercancel', onPointerCancel);
+    els.canvas.addEventListener('pointerleave', onPointerLeave);
+    els.canvas.addEventListener('wheel', onWheel, { passive: false });
+    addEventListener('resize', onResize);
+    return true;
 }
 
-boot();
+applyMotion();
+buildMore();
+const hash = location.hash.slice(1);
+setView(hash === 'list' ? 'list' : 'wall');
+if (byId.has(hash)) openTile(byId.get(hash).index, { fromHistory: true });

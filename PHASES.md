@@ -3,14 +3,20 @@
 ## Site structure
 
 ```
-/            → Center-ice landing (Three.js)       index.html, css/rink.css, js/rink*.js
-/portfolio/  → Infinite Asagi portfolio wall (OGL) portfolio/index.html, css/wall.css, js/main.js …
+/            → Center-ice landing (WebGL2)         index.html, css/rink.css, js/rink*.js
+/portfolio/  → Infinite Asagi portfolio wall (WebGL2) portfolio/index.html, css/wall.css, js/main.js …
 /resume/     → Resume page                          resume/index.html, css/resume.css, js/resume.js
 /music/      → Music page (sleeve + spinning record, one track per scroll)
 ```
-Shared by every page: `css/tokens.css` (Asagi palette), `css/base.css` (reset, top bar, buttons, page transition), `js/sweep.js` (page transition), `js/nav.js` (small-screen menu).
+Shared by every page: `css/base.css` (Asagi palette, reset, top bar, buttons, page transition), `js/motion.js` (reduced-motion choice), `js/sweep.js` (page transition), `js/nav.js` (small-screen menu), `images/icons.svg` (icon sprite).
 The reduced-motion choice is stored once (`wall-motion` in localStorage) and applies to every page.
-Libraries are vendored in `vendor/`: OGL (~48 KB) and a Three.js r188 subset (~137 KB gzipped).
+No libraries and no build step. Both canvases run on `js/gl.js` (~50 lines of WebGL2 helpers): `js/rink-scene.js` draws the rink, `js/renderer.js` the wall.
+
+### Performance rules
+- Both canvases draw only while something moves, then the loop stops. Call `invalidate()` after changing anything they show.
+- Page transition: transforms only (runs off the main thread). Don't animate a CSS variable on `<html>`: it restyles the whole page every frame.
+- No `backdrop-filter` or live `blur()` over anything that moves.
+- Images are WebP. A 1600px screenshot `x.webp` has an 800px twin `x-800.webp` for `srcset`. Each wall tile has its own 960×600 `images/tiles/<id>.webp` (`data-tile`); `data-image` + `data-ratio` is only for projects whose pop-up shows one plain picture.
 
 ---
 
@@ -92,8 +98,7 @@ Goal: replace the scrolling one-page site with an infinite, curved WebGL "portfo
 You drag or scroll across tiles, click one, and it opens a detail panel. The site keeps a
 calmer reduced-motion version, full keyboard access, and a plain HTML list view as fallback.
 
-**Stack:** static HTML/CSS/JS on GitHub Pages, no build step. WebGL via a vendored copy
-of [OGL](https://github.com/oframe/ogl) (`vendor/ogl.min.js`, Unlicense, ~48 KB).
+**Stack:** static HTML/CSS/JS on GitHub Pages, no build step, plain WebGL2 (no library).
 
 ---
 
@@ -103,8 +108,8 @@ of [OGL](https://github.com/oframe/ogl) (`vendor/ogl.min.js`, Unlicense, ~48 KB)
 index.html  ── <article> per tile (all content lives here, readable without JS)
    │
    ├─ js/main.js      state, input (drag/wheel/inertia), a11y buttons, dialog, history, modes
-   ├─ js/renderer.js  OGL instanced wall, curve shader, CPU picking (exact inverse of the curve)
-   └─ js/tiles.js     draws each article's tile face into one texture atlas (2D canvas)
+   ├─ js/renderer.js  instanced wall, curve shader, CPU picking (exact inverse of the curve)
+   └─ js/tiles.js     draws each article's tile face into its own texture layer (2D canvas)
 ```
 
 - The **articles are the content.** The wall, the hidden buttons, the dialog and the list view all read from them.
@@ -125,12 +130,13 @@ The Motion toggle is saved in `localStorage`. It overrides the OS setting until 
 
 ## Phase 1: Wall core ✅ *(draft v1)*
 - [x] Content moved into semantic `<article>` elements, grouped by section (doubles as list view and SEO)
-- [x] OGL instanced grid: one draw call; only tiles near the viewport are drawn, and tiles wrap forever
+- [x] Instanced grid: one draw call; only tiles near the viewport are drawn, and tiles wrap forever
 - [x] Curved "dome" projection in the vertex shader (subdivided quads so edges bend)
 - [x] Flush grid: tiles touch (no gaps or stagger), 16:10, hairline between them; the curve is unchanged
 - [x] Each row runs through all 15 projects and starts 4 further along than the row above (`ROW_STEP` in `js/main.js`), so a project never repeats in its own row or column within 15 tiles
 - [x] Hover: gold edge and a slight picture zoom inside the tile
-- [x] Texture atlas built from articles (project screenshots, or initials until there is one)
+- [x] One texture layer per tile, painted from its article (project screenshot, or initials until there is one)
+- [x] First load: each tile starts as its card (title + tools); pictures fade in one after another from the middle of the screen (`FADE_MS`, `FADE_GAP` in `js/renderer.js`)
 - [x] Drag (pointer events, works on touch), wheel/trackpad pan, inertia
 - [x] CPU picking using the closed-form inverse of the curve
 - [x] Redraw only when something changes (idle wall = 0 GPU work)
@@ -155,10 +161,9 @@ The wall is projects only: 15 tiles. About, education, stats, skills, certificat
 Screenshots always show their full width on the tile and in the pop-up; the title sits on a solid strip below (`drawScreenshot` in `js/tiles.js`).
 Every pop-up shows the tools (`.tags`) as a ruled "Built With" list to the right of the description, links underneath; no pills anywhere (KENRYU spec: small radii, hairlines, Title Case).
 Pipeline (DJ Toolkit, Remotion, PrepSwift, Google Business Scraper, Movie Reel AI): an optional `<ol class="pipeline">` right after the `<h3>`, above the hero image, shows how data moves through the project as connected arrows, above the description.
-The main picture always sits under the title. Projects with one image or a video get that automatically from `data-image` / `data-video`; projects with a gallery opt in (StonkHub, Hal Hargrave Speaking, 10-Team, Movie Reel AI): `<a class="hero">` right after the `<h3>` puts one big image under the title, then description, tools and links, then the remaining screenshots.
+The main picture always sits under the title. Projects with one image or a video get that from `data-image` / `data-video`; projects with a gallery opt in (StonkHub, Hal Hargrave Speaking, 10-Team, Movie Reel AI): `<a class="hero">` right after the `<h3>` puts one big image under the title, then description, tools and links, then the remaining screenshots.
 A project with several screenshots gets a `.gallery` in its article: the pop-up shows one per row with a caption beside it (see DJ Toolkit). `.gallery.clips` puts vertical videos side by side (see Remotion Ad Generator).
 List view: the order is the order of the articles in `portfolio/index.html` (the wall uses `WALL_ORDER` in `js/main.js`). Hero images are centred. Screenshots fold behind a "View more" button at the right of the links row (`buildMore` in `js/main.js`); without JavaScript they are simply visible, and the pop-up always shows them. Small cards sit three to a row, `.entry-half` cards two to a row.
-Placeholder copy shows in orange italics (`.todo`) until replaced.
 
 | Tile | Still needed |
 |---|---|
@@ -168,10 +173,10 @@ Placeholder copy shows in orange italics (`.todo`) until replaced.
 
 ## Phase 4: Content & visuals
 - [ ] Mixed tile sizes (1×1, 2×1, 1×2) for a masonry feel; picking and nav to match
-- [ ] Self-hosted web font; draw the atlas after `document.fonts.ready`
+- [ ] Self-hosted web font; paint the tiles after `document.fonts.ready`
 - [ ] Add Elevare client projects as their own tiles (screenshots + short case notes)
 - [ ] Resume PDF tile and header link
-- [ ] Smaller images: ~700px WebP versions for the atlas, full size only in the panel
+- [x] Smaller images: 960px WebP tiles, 800px / 1600px screenshots picked by screen size
 - [ ] Favicon, Open Graph image, page `<title>` per open tile
 
 ## Phase 5: Reveal polish
@@ -182,14 +187,15 @@ Placeholder copy shows in orange italics (`.todo`) until replaced.
 ## Phase 6: Mobile & performance
 - [ ] Tune tile size, drag speed and inertia on phones
 - [ ] Handle WebGL context loss and restore
-- [ ] Cap atlas size on low-memory devices; check frame time on a mid-range Android phone
+- [x] Tiles upload one at a time (no 38 MB atlas)
+- [ ] Check frame time on a mid-range Android phone
 - [ ] Lighthouse pass (performance, accessibility, SEO)
 
 ## Phase 7: QA & launch
 - [ ] Screen reader pass: VoiceOver (macOS + iOS), NVDA (Windows)
 - [ ] Keyboard-only pass; reduced-motion pass; Safari, Firefox, Chrome, Edge
 - [ ] Merge `wall-redesign` → `main`; confirm GitHub Pages deploy
-- [ ] Remove unused `styles.css` / `script.js` from the old site
+- [x] Remove unused `styles.css` / `script.js` / images from the old site
 
 ---
 

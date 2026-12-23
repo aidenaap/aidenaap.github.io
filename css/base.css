@@ -1,17 +1,36 @@
-/* Shared by every page: reset, base type, skip link, top bar. Needs tokens.css first. */
+/* Shared by every page: colours, reset, base type, skip link, top bar, menu, page transition. */
+:root {
+    /* Asagi (浅葱), pale blue-green: 0% → 29% → 60% → 100% */
+    --asagi-0: #E3EEE4;
+    --asagi-29: #97D2CE;
+    --asagi-60: #4F959E;
+    --asagi-100: #284A5C;
+
+    --bg-dark: #1B3644;      /* page / deepest surface */
+    --bg-medium: var(--asagi-100);
+    --bg-panel: #203F4F;
+    --accent-tan: var(--asagi-29);   /* accent text, kickers */
+    --accent-cream: var(--asagi-0);  /* main text */
+    --ink: #13293A;                  /* text on light surfaces */
+    --pale-a: 227, 238, 228;         /* rgb of --asagi-0 for alpha use */
+    --deep-a: 27, 54, 68;            /* rgb of --bg-dark */
+    /* Accent: Yamabuki (山吹), golden yellow. Use sparingly: actions, highlights, goal light. */
+    --accent: #F8B500;
+    --accent-hover: #FFC93A;
+    --accent-a: 248, 181, 0;
+    --font-main: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+
+    --topbar-h: 72px;
+    --radius: 14px;
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 /* ===================================
    Base
    =================================== */
 *,
 *::before,
 *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-:root {
-    --font-main: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
-    --topbar-h: 72px;
-    --radius: 14px;
-    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
 
 body {
     font-family: var(--font-main);
@@ -23,6 +42,7 @@ body {
 
 a { color: var(--accent-cream); }
 img { max-width: 100%; display: block; }
+.ico { height: 1em; width: auto; fill: currentColor; vertical-align: -0.125em; } /* images/icons.svg */
 
 :focus-visible {
     outline: 3px solid var(--accent-cream);
@@ -221,25 +241,17 @@ html:has(.menu[open]) { overflow: hidden; }
 .menu-social a { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; font-size: 1.35rem; text-decoration: none; }
 .menu-social a:hover { background: rgba(var(--pale-a), 0.12); color: var(--accent); }
 
-
 /* ===================================
    Page transition (js/sweep.js)
    =================================== */
-.sweep { position: fixed; inset: 0; z-index: 10000; pointer-events: all; overflow: hidden; }
-.sweep-car { position: absolute; top: 50%; left: -300vw; transform: translateY(-50%); filter: drop-shadow(0 18px 40px rgba(10, 25, 34, 0.45)); }
-.sweep-car svg { display: block; width: 100%; height: 100%; }
-.sweep-sheen {
-    position: absolute; top: 0; bottom: 0; left: -300px; width: 170px;
-    background: linear-gradient(90deg, rgba(227, 238, 228, 0), rgba(227, 238, 228, 0.28));
-}
-.sweep-fade { position: fixed; inset: 0; z-index: 10000; opacity: 0; background: radial-gradient(circle at 50% 50%, #F3F8F3 0, #E3EEE4 60%, #D4E8E2 100%); }
+.sweep { position: fixed; inset: 0; z-index: 10000; overflow: hidden; }
+.sweep > *, .sweep-ice > div { position: absolute; top: 0; left: 0; height: 100%; will-change: transform; } /* moved by js/sweep.js */
+.sweep-ice { overflow: hidden; }
+.sweep-sheen { width: 170px; background: linear-gradient(90deg, rgba(227, 238, 228, 0), rgba(227, 238, 228, 0.28)); }
+.sweep > .sweep-car { top: 50%; }
+.sweep-car svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 18px 40px rgba(10, 25, 34, 0.45)); }
+.sweep-fade { position: fixed; inset: 0; z-index: 10000; opacity: 0; }
 
-/* The ice that covers an arriving page from its first frame. sweep.js moves --reveal. */
-html.arriving::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 9998;
-    background: radial-gradient(circle at 50% 50%, #F3F8F3 0, #E3EEE4 60%, #D4E8E2 100%);
-    clip-path: inset(0 0 0 var(--reveal, 0px));
-}
+/* The ice: fades in on leaving, covers an arriving page from its first frame until sweep.js takes over. */
+html.arriving:not(.sweeping)::before { content: ''; position: fixed; inset: 0; z-index: 9998; }
+.sweep-fade, .sweep-ice > div, html.arriving::before { background: radial-gradient(circle at 50% 50%, #F3F8F3 0, #E3EEE4 60%, #D4E8E2 100%); }

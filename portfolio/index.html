@@ -7,10 +7,16 @@
     <meta name="description" content="Portfolio of Aiden Perez, software developer and solutions architect: web apps, automation, QuickBase systems and APIs." />
     <meta name="theme-color" content="#284A5C" />
     <title>Portfolio | Aiden Perez</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.14.0/css/all.min.css" />
-    <link rel="stylesheet" href="../css/tokens.css" />
     <link rel="stylesheet" href="../css/base.css" />
     <link rel="stylesheet" href="../css/wall.css" />
+    <link rel="modulepreload" href="../js/main.js" />
+    <link rel="modulepreload" href="../js/renderer.js" />
+    <link rel="modulepreload" href="../js/tiles.js" />
+    <link rel="modulepreload" href="../js/gl.js" />
+    <link rel="modulepreload" href="../js/sweep.js" />
+    <link rel="modulepreload" href="../js/motion.js" />
+    <link rel="modulepreload" href="../js/nav.js" />
+    <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":"a[data-sweep]"},"eagerness":"moderate"}]}</script>
     <!-- Pick the view before first paint: wall if JS runs, list otherwise -->
     <script>
         document.documentElement.classList.add('js');
@@ -56,10 +62,10 @@
                 <span class="motion-label">Reduce motion</span>
             </button>
             <nav class="social" aria-label="Contact links">
-                <a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
-                <a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
-                <a href="https://www.instagram.com/aiden_perez11/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-                <a href="mailto:aidenperez@elevaresolutions.tech" aria-label="Email"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+                <a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg class="ico" viewBox="0 0 496 512" aria-hidden="true"><use href="../images/icons.svg#github"/></svg></a>
+                <a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="../images/icons.svg#linkedin"/></svg></a>
+                <a href="https://www.instagram.com/aiden_perez11/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="../images/icons.svg#instagram"/></svg></a>
+                <a href="mailto:aidenperez@elevaresolutions.tech" aria-label="Email"><svg class="ico" viewBox="0 0 512 512" aria-hidden="true"><use href="../images/icons.svg#envelope"/></svg></a>
             </nav>
         </div>
     </header>
@@ -85,32 +91,32 @@
                 <section class="list-group" aria-labelledby="h-projects">
                     <!-- The list view shows these in this order. The wall has its own order: WALL_ORDER in js/main.js. -->
 
-                    <article class="entry" id="stonkhub" data-kind="project" data-image="../images/projects/stonkhub/landing.jpg"
+                    <article class="entry" id="stonkhub" data-tile="../images/tiles/stonkhub.webp"
                              data-kicker="Market research platform">
                         <p class="entry-kicker">Market research platform</p>
                         <h3>StonkHub</h3>
-                        <a class="hero" href="../images/projects/stonkhub/landing.jpg" target="_blank" rel="noopener" aria-label="Open the Landing page screenshot full size"><img src="../images/projects/stonkhub/landing.jpg" width="1600" height="790" alt="StonkHub landing page with the headline Real-Time Intelligence for Retail Investors" loading="lazy" /></a>
+                        <a class="hero" href="../images/projects/stonkhub/landing.webp" target="_blank" rel="noopener" aria-label="Open the Landing page screenshot full size"><img src="../images/projects/stonkhub/landing-800.webp" srcset="../images/projects/stonkhub/landing-800.webp 800w, ../images/projects/stonkhub/landing.webp 1600w" sizes="(max-width: 760px) 92vw, 640px" width="1600" height="790" alt="StonkHub landing page with the headline Real-Time Intelligence for Retail Investors" loading="lazy" decoding="async" /></a>
                         <p>StonkHub is a market research platform for everyday investors. It brings congressional trades, lobbying, government contracts, insider filings, options positioning and technical screens into one dashboard, turning scattered public data into something usable.</p>
                         <p>I built StonkHub solo, from design to infrastructure. It's a vanilla JavaScript and Tailwind front end on a Node.js/Express API, deployed on Vercel. Scheduled data pipelines feed an Upstash Redis cache, MongoDB handles user data, and JWT authentication and Stripe subscriptions manage access. External data sources have fallbacks, so the dashboard degrades gracefully when one fails.</p>
                         <ul class="tags"><li>JavaScript</li><li>Node.js</li><li>MongoDB</li><li>Express</li><li>Tailwind CSS</li><li>Redis</li><li>Stripe</li><li>Vercel</li></ul>
                         <p class="entry-links"><a href="https://stonkhub.net" target="_blank" rel="noopener noreferrer">Visit site <span aria-hidden="true">→</span></a></p>
                         <div class="gallery">
                             <figure class="shot">
-                                <a href="../images/projects/stonkhub/dashboard.jpg" target="_blank" rel="noopener" aria-label="Open the Market dashboard screenshot full size"><img src="../images/projects/stonkhub/dashboard.jpg" width="1600" height="790" alt="Dashboard with market overview tiles, sector performance and an economic calendar" loading="lazy" /></a>
+                                <a href="../images/projects/stonkhub/dashboard.webp" target="_blank" rel="noopener" aria-label="Open the Market dashboard screenshot full size"><img src="../images/projects/stonkhub/dashboard-800.webp" srcset="../images/projects/stonkhub/dashboard-800.webp 800w, ../images/projects/stonkhub/dashboard.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="790" alt="Dashboard with market overview tiles, sector performance and an economic calendar" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Market dashboard</strong> Indices, currencies, rates, commodities and crypto at a glance, with sector and industry performance and an economic calendar.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/stonkhub/watchlist.jpg" target="_blank" rel="noopener" aria-label="Open the Watchlist screenshot full size"><img src="../images/projects/stonkhub/watchlist.jpg" width="1600" height="790" alt="Stock watchlist table with small charts, above a politician watchlist" loading="lazy" /></a>
+                                <a href="../images/projects/stonkhub/watchlist.webp" target="_blank" rel="noopener" aria-label="Open the Watchlist screenshot full size"><img src="../images/projects/stonkhub/watchlist-800.webp" srcset="../images/projects/stonkhub/watchlist-800.webp 800w, ../images/projects/stonkhub/watchlist.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="790" alt="Stock watchlist table with small charts, above a politician watchlist" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Watchlist</strong> Each stock shows its daily chart and price change beside government activity, SEC filings, net insider trading and its position against moving averages. Politicians can be followed too.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/stonkhub/gex.jpg" target="_blank" rel="noopener" aria-label="Open the Options positioning screenshot full size"><img src="../images/projects/stonkhub/gex.jpg" width="1600" height="790" alt="SPY price chart with moving averages and gamma exposure bars by strike price" loading="lazy" /></a>
+                                <a href="../images/projects/stonkhub/gex.webp" target="_blank" rel="noopener" aria-label="Open the Options positioning screenshot full size"><img src="../images/projects/stonkhub/gex-800.webp" srcset="../images/projects/stonkhub/gex-800.webp 800w, ../images/projects/stonkhub/gex.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="790" alt="SPY price chart with moving averages and gamma exposure bars by strike price" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Options positioning</strong> Gamma exposure (GEX) at each strike sits beside the price chart, with the call and put walls marked. A time slider steps back through the session.</figcaption>
                             </figure>
                         </div>
                     </article>
 
-                    <article class="entry" id="elevare-tools" data-kind="project" data-image="../images/projects/elevare-tools.jpg"
+                    <article class="entry" id="elevare-tools" data-tile="../images/tiles/elevare-tools.webp"
                              data-kicker="Web platform">
                         <p class="entry-kicker">Web platform</p>
                         <h3>Elevare Tools</h3>
@@ -121,31 +127,31 @@
                         <p class="entry-links"><a href="https://elevaresolutions.tech/elevare-tools" target="_blank" rel="noopener noreferrer">Visit site <span aria-hidden="true">→</span></a></p>
                         <div class="gallery">
                             <figure class="shot">
-                                <a href="../images/projects/elevare-tools.jpg" target="_blank" rel="noopener" aria-label="Open the Overview image full size"><img src="../images/projects/elevare-tools.jpg" width="1600" height="787" alt="Elevare Tools overview with credits, team seats, leads and activity" loading="lazy" /></a>
+                                <a href="../images/projects/elevare-tools.webp" target="_blank" rel="noopener" aria-label="Open the Overview image full size"><img src="../images/projects/elevare-tools-800.webp" srcset="../images/projects/elevare-tools-800.webp 800w, ../images/projects/elevare-tools.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="787" alt="Elevare Tools overview with credits, team seats, leads and activity" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Overview</strong> Credits, team seats, leads by status and recent activity in one place.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/elevare-tools/themes.jpg" target="_blank" rel="noopener" aria-label="Open the Themes image full size"><img src="../images/projects/elevare-tools/themes.jpg" width="1600" height="798" alt="Theme editor with color, font and logo settings beside a live slide preview" loading="lazy" /></a>
+                                <a href="../images/projects/elevare-tools/themes.webp" target="_blank" rel="noopener" aria-label="Open the Themes image full size"><img src="../images/projects/elevare-tools/themes-800.webp" srcset="../images/projects/elevare-tools/themes-800.webp 800w, ../images/projects/elevare-tools/themes.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="798" alt="Theme editor with color, font and logo settings beside a live slide preview" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Themes</strong> Colors, a font and a logo for carousel slides, with a live preview beside the form. A theme can also start from a reference image.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/elevare-tools/brand-guidelines.jpg" target="_blank" rel="noopener" aria-label="Open the Brand guidelines image full size"><img src="../images/projects/elevare-tools/brand-guidelines.jpg" width="1600" height="795" alt="Brand guidelines form with business details and a choice of voices" loading="lazy" /></a>
+                                <a href="../images/projects/elevare-tools/brand-guidelines.webp" target="_blank" rel="noopener" aria-label="Open the Brand guidelines image full size"><img src="../images/projects/elevare-tools/brand-guidelines-800.webp" srcset="../images/projects/elevare-tools/brand-guidelines-800.webp 800w, ../images/projects/elevare-tools/brand-guidelines.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="795" alt="Brand guidelines form with business details and a choice of voices" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Brand guidelines</strong> Each team records what it sells, who it serves and how it sounds. Every draft and idea search follows these guidelines.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/elevare-tools/topic-ideas.jpg" target="_blank" rel="noopener" aria-label="Open the Topic ideas image full size"><img src="../images/projects/elevare-tools/topic-ideas.jpg" width="1600" height="797" alt="Google Trends list with a button to use each search as a topic" loading="lazy" /></a>
+                                <a href="../images/projects/elevare-tools/topic-ideas.webp" target="_blank" rel="noopener" aria-label="Open the Topic ideas image full size"><img src="../images/projects/elevare-tools/topic-ideas-800.webp" srcset="../images/projects/elevare-tools/topic-ideas-800.webp 800w, ../images/projects/elevare-tools/topic-ideas.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="797" alt="Google Trends list with a button to use each search as a topic" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Topic ideas</strong> Picks out which of the week’s trending US searches fit the business, each with a topic to post about.</figcaption>
                             </figure>
                             <!-- TODO: add the generated text posts screenshot here (copy a <figure class="shot">) -->
-                            <!-- TODO: placeholder image: swap b2b-crm-placeholder.jpg for a real B2B CRM screenshot -->
+                            <!-- TODO: placeholder image: swap b2b-crm-placeholder.webp for a real B2B CRM screenshot -->
                             <figure class="shot">
-                                <a href="../images/projects/elevare-tools/b2b-crm-placeholder.jpg" target="_blank" rel="noopener" aria-label="Open the B2B CRM image full size"><img src="../images/projects/elevare-tools/b2b-crm-placeholder.jpg" width="1600" height="790" alt="Placeholder for the B2B CRM screenshot" loading="lazy" /></a>
+                                <a href="../images/projects/elevare-tools/b2b-crm-placeholder.webp" target="_blank" rel="noopener" aria-label="Open the B2B CRM image full size"><img src="../images/projects/elevare-tools/b2b-crm-placeholder-800.webp" srcset="../images/projects/elevare-tools/b2b-crm-placeholder-800.webp 800w, ../images/projects/elevare-tools/b2b-crm-placeholder.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="790" alt="Placeholder for the B2B CRM screenshot" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>B2B CRM</strong> Search for local businesses to contact, then follow each lead from first outreach to closed sale.</figcaption>
                             </figure>
                         </div>
                     </article>
 
-                    <article class="entry" id="movie-reel-ai" data-kind="project" data-image="../images/projects/movie-reel-ai/tile.jpg"
+                    <article class="entry" id="movie-reel-ai" data-tile="../images/tiles/movie-reel-ai.webp"
                              data-kicker="Local web app">
                         <p class="entry-kicker">Local web app</p>
                         <h3>Movie Reel AI</h3>
@@ -156,24 +162,24 @@
                             <li><strong>Vertical Render</strong> <span>9:16 with FFmpeg</span></li>
                             <li><strong>Your Review</strong> <span>Trim, reframe, approve</span></li>
                         </ol>
-                        <a class="hero" href="../images/projects/movie-reel-ai/review.jpg" target="_blank" rel="noopener" aria-label="Open the clip review screenshot full size"><img src="../images/projects/movie-reel-ai/review.jpg" width="1600" height="790" alt="Clip review screen with four suggested clips, a vertical preview, trim and crop controls, and a timeline" loading="lazy" /></a>
+                        <a class="hero" href="../images/projects/movie-reel-ai/review.webp" target="_blank" rel="noopener" aria-label="Open the clip review screenshot full size"><img src="../images/projects/movie-reel-ai/review-800.webp" srcset="../images/projects/movie-reel-ai/review-800.webp 800w, ../images/projects/movie-reel-ai/review.webp 1600w" sizes="(max-width: 760px) 92vw, 640px" width="1600" height="790" alt="Clip review screen with four suggested clips, a vertical preview, trim and crop controls, and a timeline" loading="lazy" decoding="async" /></a>
                         <p>Movie Reel AI turns 2–3 minute movie clips into vertical reels for Instagram, YouTube Shorts and Facebook. Paste a video URL and it transcribes the audio, uses AI to pick the 3–5 best moments, and renders each as a short 9:16 video. You can then trim, reframe and approve every clip in the browser before posting.</p>
                         <p>It’s a local-first Node.js app with an Express API, a SQLite-backed job queue, and a React and Tailwind CSS front end. The pipeline uses yt-dlp for ingestion, FFmpeg for shot detection and rendering, faster-whisper or whisper.cpp for word-level transcription, and the Claude API for selecting moments. Cuts follow silences, audio loudness is evened out, and failed jobs resume from the step that failed. An optional Canva integration handles the handoff for captions.</p>
                         <ul class="tags"><li>Node.js</li><li>React</li><li>Claude API</li><li>FFmpeg</li><li>Express</li><li>SQLite</li><li>Whisper</li><li>Tailwind CSS</li></ul>
                         <p class="entry-links"><a href="https://github.com/aidenaap/MovieReelAI" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">→</span></a></p>
                         <div class="gallery">
                             <figure class="shot">
-                                <a href="../images/projects/movie-reel-ai/jobs.jpg" target="_blank" rel="noopener" aria-label="Open the Every job in one list screenshot full size"><img src="../images/projects/movie-reel-ai/jobs.jpg" width="1600" height="568" alt="Job list with a video link field and four movie clips at different stages" loading="lazy" /></a>
+                                <a href="../images/projects/movie-reel-ai/jobs.webp" target="_blank" rel="noopener" aria-label="Open the Every job in one list screenshot full size"><img src="../images/projects/movie-reel-ai/jobs-800.webp" srcset="../images/projects/movie-reel-ai/jobs-800.webp 800w, ../images/projects/movie-reel-ai/jobs.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="568" alt="Job list with a video link field and four movie clips at different stages" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Every job in one list</strong> Paste a link to start a job. Each one shows how far it has got and what it needs from you, and a failed job can be retried from the step where it stopped.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/movie-reel-ai/reframe.jpg" target="_blank" rel="noopener" aria-label="Open the Reframe each shot screenshot full size"><img src="../images/projects/movie-reel-ai/reframe.jpg" width="1600" height="791" alt="Clip editor with the vertical crop moved to keep the speaker in frame" loading="lazy" /></a>
+                                <a href="../images/projects/movie-reel-ai/reframe.webp" target="_blank" rel="noopener" aria-label="Open the Reframe each shot screenshot full size"><img src="../images/projects/movie-reel-ai/reframe-800.webp" srcset="../images/projects/movie-reel-ai/reframe-800.webp 800w, ../images/projects/movie-reel-ai/reframe.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="791" alt="Clip editor with the vertical crop moved to keep the speaker in frame" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Reframe each shot</strong> Drag the preview to keep the speaker in the vertical frame, or fill the space with blur. Every suggested clip comes with a score and the reason it was picked.</figcaption>
                             </figure>
                         </div>
                     </article>
 
-                    <article class="entry" id="remotion-ad-generator" data-kind="project" data-image="../images/projects/remotion/tile.jpg"
+                    <article class="entry" id="remotion-ad-generator" data-tile="../images/tiles/remotion-ad-generator.webp"
                              data-kicker="Video toolkit">
                         <p class="entry-kicker">Video toolkit</p>
                         <h3>Remotion Ad Generator</h3>
@@ -190,21 +196,21 @@
                         <!-- .clips: vertical videos side by side. Each opens its full Remotion Studio screenshot. -->
                         <div class="gallery clips">
                             <figure class="shot">
-                                <a href="../images/projects/remotion/market-recap-studio.jpg" target="_blank" rel="noopener" aria-label="Open the Market recap template in Remotion Studio, full size"><img src="../images/projects/remotion/market-recap.jpg" width="680" height="1210" alt="Vertical video frame: a price chart with trade markers and the headline Short 733.57 into the 13 EMA rejection" loading="lazy" /></a>
+                                <a href="../images/projects/remotion/market-recap-studio.webp" target="_blank" rel="noopener" aria-label="Open the Market recap template in Remotion Studio, full size"><img src="../images/projects/remotion/market-recap.webp" width="680" height="1210" alt="Vertical video frame: a price chart with trade markers and the headline Short 733.57 into the 13 EMA rejection" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Market recap</strong> Replays a trading session with price, moving averages, key levels, and each entry and exit called out as it happens.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/remotion/flow-diagram-studio.jpg" target="_blank" rel="noopener" aria-label="Open the Flow diagram template in Remotion Studio, full size"><img src="../images/projects/remotion/flow-diagram.jpg" width="680" height="1210" alt="Vertical video frame: a flow diagram titled China buys 1 in 4 exported barrels" loading="lazy" /></a>
+                                <a href="../images/projects/remotion/flow-diagram-studio.webp" target="_blank" rel="noopener" aria-label="Open the Flow diagram template in Remotion Studio, full size"><img src="../images/projects/remotion/flow-diagram.webp" width="680" height="1210" alt="Vertical video frame: a flow diagram titled China buys 1 in 4 exported barrels" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Flow diagram</strong> Splits a total into its parts as the stream runs down the screen. This one follows Saudi crude oil to its buyers.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/remotion/world-map-studio.jpg" target="_blank" rel="noopener" aria-label="Open the World map template in Remotion Studio, full size"><img src="../images/projects/remotion/world-map.jpg" width="680" height="1210" alt="Vertical video frame: a shaded world map titled Where money is worth less than a Clash of Clans gem" loading="lazy" /></a>
+                                <a href="../images/projects/remotion/world-map-studio.webp" target="_blank" rel="noopener" aria-label="Open the World map template in Remotion Studio, full size"><img src="../images/projects/remotion/world-map.webp" width="680" height="1210" alt="Vertical video frame: a shaded world map titled Where money is worth less than a Clash of Clans gem" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>World map</strong> Colors countries by value. This one compares currencies with the price of a single game gem.</figcaption>
                             </figure>
                         </div>
                     </article>
 
-                    <article class="entry" id="dj-toolkit" data-kind="project" data-image="../images/projects/dj-toolkit/cue-editor.jpg"
+                    <article class="entry" id="dj-toolkit" data-tile="../images/tiles/dj-toolkit.webp"
                              data-kicker="Desktop app">
                         <p class="entry-kicker">Desktop app</p>
                         <h3>DJ Toolkit</h3>
@@ -222,25 +228,25 @@
                         <!-- Screenshots with captions: shown one per row in the pop-up. Copy a <figure> to add more. -->
                         <div class="gallery">
                             <figure class="shot">
-                                <a href="../images/projects/dj-toolkit/projects.jpg" target="_blank" rel="noopener" aria-label="Open the One project per playlist screenshot full size"><img src="../images/projects/dj-toolkit/projects.jpg" width="1600" height="840" alt="Projects page with a create form and a list of recent projects" loading="lazy" /></a>
+                                <a href="../images/projects/dj-toolkit/projects.webp" target="_blank" rel="noopener" aria-label="Open the One project per playlist screenshot full size"><img src="../images/projects/dj-toolkit/projects-800.webp" srcset="../images/projects/dj-toolkit/projects-800.webp 800w, ../images/projects/dj-toolkit/projects.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="840" alt="Projects page with a create form and a list of recent projects" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>One project per playlist</strong> Name a project and import a CSV or JSON playlist export. Projects and their matching history stay on your PC.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/dj-toolkit/clean-titles.jpg" target="_blank" rel="noopener" aria-label="Open the Clean titles screenshot full size"><img src="../images/projects/dj-toolkit/clean-titles.jpg" width="1600" height="840" alt="Track list showing BPM, key, match confidence and score for each song" loading="lazy" /></a>
+                                <a href="../images/projects/dj-toolkit/clean-titles.webp" target="_blank" rel="noopener" aria-label="Open the Clean titles screenshot full size"><img src="../images/projects/dj-toolkit/clean-titles-800.webp" srcset="../images/projects/dj-toolkit/clean-titles-800.webp 800w, ../images/projects/dj-toolkit/clean-titles.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="840" alt="Track list showing BPM, key, match confidence and score for each song" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Clean titles</strong> Each track’s title, artist and ISRC is checked on MusicBrainz to find the right version. Every match gets a score, and your own choices are kept when you run it again.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/dj-toolkit/cue-editor.jpg" target="_blank" rel="noopener" aria-label="Open the Cue editor screenshot full size"><img src="../images/projects/dj-toolkit/cue-editor.jpg" width="1600" height="840" alt="Waveform with colored cue points above an editable list of cues" loading="lazy" /></a>
+                                <a href="../images/projects/dj-toolkit/cue-editor.webp" target="_blank" rel="noopener" aria-label="Open the Cue editor screenshot full size"><img src="../images/projects/dj-toolkit/cue-editor-800.webp" srcset="../images/projects/dj-toolkit/cue-editor-800.webp 800w, ../images/projects/dj-toolkit/cue-editor.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="840" alt="Waveform with colored cue points above an editable list of cues" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Cue editor</strong> Cues mark the intro, main section, breakdowns, drops and outro on the waveform. Drag one and it snaps to the nearest beat, or give it a new name and color.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/dj-toolkit/set-creator.jpg" target="_blank" rel="noopener" aria-label="Open the DJ set creator screenshot full size"><img src="../images/projects/dj-toolkit/set-creator.jpg" width="1600" height="840" alt="Set options for length, energy, harmonic mixing and BPM flexibility" loading="lazy" /></a>
+                                <a href="../images/projects/dj-toolkit/set-creator.webp" target="_blank" rel="noopener" aria-label="Open the DJ set creator screenshot full size"><img src="../images/projects/dj-toolkit/set-creator-800.webp" srcset="../images/projects/dj-toolkit/set-creator-800.webp 800w, ../images/projects/dj-toolkit/set-creator.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="840" alt="Set options for length, energy, harmonic mixing and BPM flexibility" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>DJ set creator</strong> Builds a set from your analyzed tracks with smooth tempo and key changes. You pick the length, how the energy moves, and how strict the key and BPM matching should be.</figcaption>
                             </figure>
                         </div>
                     </article>
 
-                    <article class="entry" id="imagegpt" data-kind="project" data-image="../images/imageGPT.png"
+                    <article class="entry" id="imagegpt" data-tile="../images/tiles/imagegpt.webp" data-image="../images/projects/imagegpt.webp" data-ratio="1553 / 924"
                              data-kicker="Project · Aug 2025">
                         <p class="entry-kicker">Project · August 2025</p>
                         <h3>ImageGPT Automation</h3>
@@ -249,7 +255,7 @@
                         <p class="entry-links"><a href="https://github.com/aidenaap/imageGPT" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">→</span></a></p>
                     </article>
 
-                    <article class="entry" id="poverty-pirate" data-kind="project" data-image="../images/poverty_lifter.png"
+                    <article class="entry" id="poverty-pirate" data-tile="../images/tiles/poverty-pirate.webp" data-image="../images/projects/poverty-pirate.webp" data-ratio="1600 / 799"
                              data-kicker="Project · Feb 2026">
                         <p class="entry-kicker">Project · February 2026</p>
                         <h3>Poverty Pirate</h3>
@@ -259,14 +265,14 @@
                         <p class="entry-links"><a href="https://github.com/Incrementor-Project-Group/AI-Based-Autonomous-Agricultural-Irrigation-System" target="_blank" rel="noopener noreferrer">View project <span aria-hidden="true">→</span></a></p>
                     </article>
 
-                    <article class="entry" id="ken-ryu" data-kind="project" data-image="../images/projects/kenryu.jpg" data-kicker="E-commerce website" data-title="KENRYU">
+                    <article class="entry" id="ken-ryu" data-tile="../images/tiles/ken-ryu.webp" data-image="../images/projects/kenryu.webp" data-ratio="1600 / 795" data-kicker="E-commerce website">
                         <p class="entry-kicker">E-commerce website</p>
                         <h3>KENRYU</h3>
                         <p>E-commerce site for a Western clothing brand shaped by Japanese culture. Features a draggable before/after landscape hero, a dual-column scrolling lookbook, and a shop with combinable filters kept in the address bar so results can be shared.</p>
                         <ul class="tags"><li>Next.js</li><li>TypeScript</li><li>Tailwind CSS</li></ul>
                     </article>
 
-                    <article class="entry entry-half" id="ipad-dashboard" data-kind="project" data-image="../images/morning_dashboard_screenshot.png"
+                    <article class="entry entry-half" id="ipad-dashboard" data-tile="../images/tiles/ipad-dashboard.webp" data-image="../images/projects/ipad-dashboard.webp" data-ratio="1182 / 822"
                              data-kicker="Project · May 2025">
                         <p class="entry-kicker">Project · May 2025</p>
                         <h3>iPad Dashboard</h3>
@@ -275,7 +281,7 @@
                         <p class="entry-links"><a href="https://github.com/aidenaap/Morning-Dashboard" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">→</span></a></p>
                     </article>
 
-                    <article class="entry entry-half" id="plant-incrementor" data-kind="project" data-video="WxvX3ORjaEY"
+                    <article class="entry entry-half" id="plant-incrementor" data-video="WxvX3ORjaEY"
                              data-title="RPi Plant Incrementor" data-kicker="Project · Aug 2022" data-face="deep">
                         <p class="entry-kicker">Project · August 2022</p>
                         <h3>RPi Plant Incrementor</h3>
@@ -287,7 +293,7 @@
                         </p>
                     </article>
 
-                    <article class="entry" id="google-business-scraper" data-kind="project" data-image="../images/projects/lead-generator/tile.jpg"
+                    <article class="entry" id="google-business-scraper" data-tile="../images/tiles/google-business-scraper.webp"
                              data-kicker="Internal sales tool">
                         <p class="entry-kicker">Internal sales tool</p>
                         <h3>Google Business Scraper</h3>
@@ -303,21 +309,21 @@
                         <p class="entry-links"><a href="https://github.com/aidenaap/GoogleBusinessScraper" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">→</span></a></p>
                         <div class="gallery">
                             <figure class="shot">
-                                <a href="../images/projects/lead-generator/find-leads.jpg" target="_blank" rel="noopener" aria-label="Open the Find leads screenshot full size"><img src="../images/projects/lead-generator/find-leads.jpg" width="1600" height="796" alt="Lead search form, email templates and a list of leads with the business details blurred" loading="lazy" /></a>
+                                <a href="../images/projects/lead-generator/find-leads.webp" target="_blank" rel="noopener" aria-label="Open the Find leads screenshot full size"><img src="../images/projects/lead-generator/find-leads-800.webp" srcset="../images/projects/lead-generator/find-leads-800.webp 800w, ../images/projects/lead-generator/find-leads.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="796" alt="Lead search form, email templates and a list of leads with the business details blurred" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Find leads</strong> Search by business type, city and state. Results land in one list with contact details and whether each business already has a website.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/lead-generator/track-leads.jpg" target="_blank" rel="noopener" aria-label="Open the Track every lead screenshot full size"><img src="../images/projects/lead-generator/track-leads.jpg" width="1600" height="796" alt="Filtered table of leads with status menus, business details blurred" loading="lazy" /></a>
+                                <a href="../images/projects/lead-generator/track-leads.webp" target="_blank" rel="noopener" aria-label="Open the Track every lead screenshot full size"><img src="../images/projects/lead-generator/track-leads-800.webp" srcset="../images/projects/lead-generator/track-leads-800.webp 800w, ../images/projects/lead-generator/track-leads.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="796" alt="Filtered table of leads with status menus, business details blurred" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Track every lead</strong> Filter by status or by who has no website, move each lead along as you work it, and export the list to CSV.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/lead-generator/email-templates.jpg" target="_blank" rel="noopener" aria-label="Open the Follow up faster screenshot full size"><img src="../images/projects/lead-generator/email-templates.jpg" width="1600" height="796" alt="Email template editor with a subject line, message body and available variables" loading="lazy" /></a>
+                                <a href="../images/projects/lead-generator/email-templates.webp" target="_blank" rel="noopener" aria-label="Open the Follow up faster screenshot full size"><img src="../images/projects/lead-generator/email-templates-800.webp" srcset="../images/projects/lead-generator/email-templates-800.webp 800w, ../images/projects/lead-generator/email-templates.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="796" alt="Email template editor with a subject line, message body and available variables" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Follow up faster</strong> Email templates are split by whether a business has a website. Variables such as business name, niche and city make each message specific to the lead.</figcaption>
                             </figure>
                         </div>
                     </article>
 
-                    <article class="entry" id="train-tycoon" data-kind="project" data-image="../images/projects/train-tycoon/tile.jpg"
+                    <article class="entry" id="train-tycoon" data-tile="../images/tiles/train-tycoon.webp"
                              data-kicker="Browser game">
                         <p class="entry-kicker">Browser game</p>
                         <h3>Train Tycoon</h3>
@@ -327,21 +333,21 @@
                         <p class="entry-links"><a href="https://github.com/aidenaap/TrainCorp" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">→</span></a></p>
                         <div class="gallery">
                             <figure class="shot">
-                                <a href="../images/projects/train-tycoon/opening-day.jpg" target="_blank" rel="noopener" aria-label="Open the Opening day screenshot full size"><img src="../images/projects/train-tycoon/opening-day.jpg" width="1600" height="790" alt="World map with European cities open and five continents locked" loading="lazy" /></a>
+                                <a href="../images/projects/train-tycoon/opening-day.webp" target="_blank" rel="noopener" aria-label="Open the Opening day screenshot full size"><img src="../images/projects/train-tycoon/opening-day-800.webp" srcset="../images/projects/train-tycoon/opening-day-800.webp 800w, ../images/projects/train-tycoon/opening-day.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="790" alt="World map with European cities open and five continents locked" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Opening day</strong> Start in Europe with $75,000 and no track. Every other continent is locked until you can afford the $250,000 to open it.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/train-tycoon/station-upgrades.jpg" target="_blank" rel="noopener" aria-label="Open the Station upgrades screenshot full size"><img src="../images/projects/train-tycoon/station-upgrades.jpg" width="1600" height="790" alt="Rail network across Europe with the Moscow station panel open on a cafe upgrade" loading="lazy" /></a>
+                                <a href="../images/projects/train-tycoon/station-upgrades.webp" target="_blank" rel="noopener" aria-label="Open the Station upgrades screenshot full size"><img src="../images/projects/train-tycoon/station-upgrades-800.webp" srcset="../images/projects/train-tycoon/station-upgrades-800.webp 800w, ../images/projects/train-tycoon/station-upgrades.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="790" alt="Rail network across Europe with the Moscow station panel open on a cafe upgrade" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Station upgrades</strong> Each station can be built up in steps. A cafe, for example, adds passenger capacity, faster boarding and more ticket revenue.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/train-tycoon/overloaded.jpg" target="_blank" rel="noopener" aria-label="Open the Keeping up with demand screenshot full size"><img src="../images/projects/train-tycoon/overloaded.jpg" width="1600" height="790" alt="Busy rail network with a warning that one station is overloaded" loading="lazy" /></a>
+                                <a href="../images/projects/train-tycoon/overloaded.webp" target="_blank" rel="noopener" aria-label="Open the Keeping up with demand screenshot full size"><img src="../images/projects/train-tycoon/overloaded-800.webp" srcset="../images/projects/train-tycoon/overloaded-800.webp 800w, ../images/projects/train-tycoon/overloaded.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="790" alt="Busy rail network with a warning that one station is overloaded" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Keeping up with demand</strong> When too many passengers are waiting, the station is marked overloaded and a timer starts. Add trains, upgrade lines or build a new route to clear the crowd.</figcaption>
                             </figure>
                         </div>
                     </article>
 
-                    <article class="entry" id="prepswift" data-kind="project" data-image="../images/projects/prepswift/tile.jpg"
+                    <article class="entry" id="prepswift" data-tile="../images/tiles/prepswift.webp"
                              data-kicker="Study tool">
                         <p class="entry-kicker">Study tool</p>
                         <h3>PrepSwift Flashcard Generator</h3>
@@ -358,57 +364,57 @@
                         <p class="entry-links"><a href="https://github.com/aidenaap/PrepSwift_Flashcard_Generation" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">→</span></a></p>
                         <div class="gallery">
                             <figure class="shot">
-                                <a href="../images/projects/prepswift/study.jpg" target="_blank" rel="noopener" aria-label="Open the Study screenshot full size"><img src="../images/projects/prepswift/study.jpg" width="1600" height="792" alt="Flashcard showing the word Abjure with buttons for missed, got it, edit and delete" loading="lazy" /></a>
+                                <a href="../images/projects/prepswift/study.webp" target="_blank" rel="noopener" aria-label="Open the Study screenshot full size"><img src="../images/projects/prepswift/study-800.webp" srcset="../images/projects/prepswift/study-800.webp 800w, ../images/projects/prepswift/study.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="792" alt="Flashcard showing the word Abjure with buttons for missed, got it, edit and delete" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Study</strong> Flip a card, then mark it missed or got it. The header tracks cards retired, cards left and lifetime accuracy, and every action has a keyboard shortcut.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/prepswift/choose-set.jpg" target="_blank" rel="noopener" aria-label="Open the Choose a set screenshot full size"><img src="../images/projects/prepswift/choose-set.jpg" width="1600" height="792" alt="Start screen with a button to open the sets folder and a menu to choose one set" loading="lazy" /></a>
+                                <a href="../images/projects/prepswift/choose-set.webp" target="_blank" rel="noopener" aria-label="Open the Choose a set screenshot full size"><img src="../images/projects/prepswift/choose-set-800.webp" srcset="../images/projects/prepswift/choose-set-800.webp 800w, ../images/projects/prepswift/choose-set.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="792" alt="Start screen with a button to open the sets folder and a menu to choose one set" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Choose a set</strong> Open the folder of card sets to study and save edits, or load a single file.</figcaption>
                             </figure>
                         </div>
                     </article>
 
-                    <article class="entry" id="hal-hargrave" data-kind="project" data-image="../images/projects/hal-hargrave.jpg"
+                    <article class="entry" id="hal-hargrave" data-tile="../images/tiles/hal-hargrave.webp"
                              data-kicker="Portfolio site">
                         <p class="entry-kicker">Portfolio site</p>
                         <h3>Hal Hargrave Speaking</h3>
-                        <a class="hero" href="../images/projects/hal-hargrave.jpg" target="_blank" rel="noopener" aria-label="Open the Home page screenshot full size"><img src="../images/projects/hal-hargrave.jpg" width="1600" height="750" alt="Hal Hargrave home page with a studio microphone and the headline Turning adversity into purpose" loading="lazy" /></a>
+                        <a class="hero" href="../images/projects/hal-hargrave.webp" target="_blank" rel="noopener" aria-label="Open the Home page screenshot full size"><img src="../images/projects/hal-hargrave-800.webp" srcset="../images/projects/hal-hargrave-800.webp 800w, ../images/projects/hal-hargrave.webp 1600w" sizes="(max-width: 760px) 92vw, 640px" width="1600" height="750" alt="Hal Hargrave home page with a studio microphone and the headline Turning adversity into purpose" loading="lazy" decoding="async" /></a>
                         <p>I designed and built a speaking website for Hal Hargrave Jr., a keynote speaker, advocate for the paralysis community and founder of The Be Perfect Foundation. The site showcases his story, signature talks and experience, and gives event organizers a clear way to book him. It's hosted on Squarespace, so Hal can easily update and customize it himself.</p>
                         <p>I developed a custom version with Node.js, Express, Tailwind CSS and vanilla JavaScript. It features responsive pages, accessible tabbed content and a speaking inquiry form that emails submissions through Nodemailer, protected by rate limiting and a spam honeypot. For the live site, I chose Squarespace to put content and design control directly in the speaker's hands.</p>
                         <ul class="tags"><li>Squarespace</li><li>Node.js</li><li>Express</li><li>Tailwind CSS</li><li>JavaScript</li><li>Nodemailer</li></ul>
                         <p class="entry-links"><a href="https://halhargrave.com" target="_blank" rel="noopener noreferrer">Visit site <span aria-hidden="true">→</span></a></p>
                         <div class="gallery">
                             <figure class="shot">
-                                <a href="../images/projects/hal-hargrave/story.jpg" target="_blank" rel="noopener" aria-label="Open the His story screenshot full size"><img src="../images/projects/hal-hargrave/story.jpg" width="1600" height="798" alt="About section with a portrait of Hal Hargrave beside the headline A 1–3% chance. A lifetime of more." loading="lazy" /></a>
+                                <a href="../images/projects/hal-hargrave/story.webp" target="_blank" rel="noopener" aria-label="Open the His story screenshot full size"><img src="../images/projects/hal-hargrave/story-800.webp" srcset="../images/projects/hal-hargrave/story-800.webp 800w, ../images/projects/hal-hargrave/story.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="798" alt="About section with a portrait of Hal Hargrave beside the headline A 1–3% chance. A lifetime of more." loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>His story</strong> His recovery, the foundation and center he built, and his work as a host, advocate and broadcaster, with a link to the full story.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/hal-hargrave/inquiry.jpg" target="_blank" rel="noopener" aria-label="Open the Speaking inquiries screenshot full size"><img src="../images/projects/hal-hargrave/inquiry.jpg" width="1600" height="793" alt="Speaking inquiry form with fields for contact details, event date, location, format and topic" loading="lazy" /></a>
+                                <a href="../images/projects/hal-hargrave/inquiry.webp" target="_blank" rel="noopener" aria-label="Open the Speaking inquiries screenshot full size"><img src="../images/projects/hal-hargrave/inquiry-800.webp" srcset="../images/projects/hal-hargrave/inquiry-800.webp 800w, ../images/projects/hal-hargrave/inquiry.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="793" alt="Speaking inquiry form with fields for contact details, event date, location, format and topic" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Speaking inquiries</strong> Organizers can share the event date, location, format and topic up front. Only a name and email are required.</figcaption>
                             </figure>
                         </div>
                     </article>
 
-                    <article class="entry" id="tenteam" data-kind="project" data-image="../images/projects/tenteam.jpg"
+                    <article class="entry" id="tenteam" data-tile="../images/tiles/tenteam.webp"
                              data-kicker="Fantasy league">
                         <p class="entry-kicker">Fantasy league</p>
                         <h3>10-Team Fantasy League</h3>
-                        <a class="hero" href="../images/projects/tenteam.jpg" target="_blank" rel="noopener" aria-label="Open the Home page screenshot full size"><img src="../images/projects/tenteam.jpg" width="1600" height="796" alt="Home page with the headline Ten Teams. One Roster. over a 3D sports complex" loading="lazy" /></a>
+                        <a class="hero" href="../images/projects/tenteam.webp" target="_blank" rel="noopener" aria-label="Open the Home page screenshot full size"><img src="../images/projects/tenteam-800.webp" srcset="../images/projects/tenteam-800.webp 800w, ../images/projects/tenteam.webp 1600w" sizes="(max-width: 760px) 92vw, 640px" width="1600" height="796" alt="Home page with the headline Ten Teams. One Roster. over a 3D sports complex" loading="lazy" decoding="async" /></a>
                         <p>The 10-Sport Fantasy League is a year-round fantasy competition spanning ten sports, from the NFL and NBA to golf, tennis and NASCAR. Owners control real organizations and athletes, trade them across sports and compete for one overall title. The web app runs the league from the live auction draft through scoring, standings, trades and league votes.</p>
                         <p>Built as a TypeScript monorepo with Next.js, React and a Fastify API, backed by MongoDB and Redis. The live auction streams updates over Server-Sent Events and validates bids atomically with Redis Lua scripts. Scoring uses an append-only ledger, BullMQ handles background jobs, and more than 900 automated tests cover the domain rules, API and web app.</p>
                         <ul class="tags"><li>TypeScript</li><li>Next.js</li><li>Fastify</li><li>React</li><li>MongoDB</li><li>Redis</li><li>BullMQ</li></ul>
                         <p class="entry-links"><a href="https://tenteam.net" target="_blank" rel="noopener noreferrer">Visit site <span aria-hidden="true">→</span></a></p>
                         <div class="gallery">
                             <figure class="shot">
-                                <a href="../images/projects/tenteam/league-year.jpg" target="_blank" rel="noopener" aria-label="Open the The league year screenshot full size"><img src="../images/projects/tenteam/league-year.jpg" width="1600" height="795" alt="League year page with a circular season calendar and a month-by-month timeline" loading="lazy" /></a>
+                                <a href="../images/projects/tenteam/league-year.webp" target="_blank" rel="noopener" aria-label="Open the The league year screenshot full size"><img src="../images/projects/tenteam/league-year-800.webp" srcset="../images/projects/tenteam/league-year-800.webp 800w, ../images/projects/tenteam/league-year.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="795" alt="League year page with a circular season calendar and a month-by-month timeline" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>The league year</strong> A circular calendar marks which sports are live and when playoffs fall, beside a January to December timeline of seasons and trade windows.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/tenteam/draft-room.jpg" target="_blank" rel="noopener" aria-label="Open the Live draft room screenshot full size"><img src="../images/projects/tenteam/draft-room.jpg" width="1600" height="797" alt="Draft room showing budget, roster slots by sport and a list of sold lots" loading="lazy" /></a>
+                                <a href="../images/projects/tenteam/draft-room.webp" target="_blank" rel="noopener" aria-label="Open the Live draft room screenshot full size"><img src="../images/projects/tenteam/draft-room-800.webp" srcset="../images/projects/tenteam/draft-room-800.webp 800w, ../images/projects/tenteam/draft-room.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="797" alt="Draft room showing budget, roster slots by sport and a list of sold lots" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Live draft room</strong> Owners bid for clubs and athletes at auction, with their budget, maximum bid and open roster slots always in view. Every lot is logged with its buyer and price.</figcaption>
                             </figure>
                             <figure class="shot">
-                                <a href="../images/projects/tenteam/assets.jpg" target="_blank" rel="noopener" aria-label="Open the Asset catalog screenshot full size"><img src="../images/projects/tenteam/assets.jpg" width="1600" height="799" alt="Asset catalog filtered to European soccer clubs" loading="lazy" /></a>
+                                <a href="../images/projects/tenteam/assets.webp" target="_blank" rel="noopener" aria-label="Open the Asset catalog screenshot full size"><img src="../images/projects/tenteam/assets-800.webp" srcset="../images/projects/tenteam/assets-800.webp 800w, ../images/projects/tenteam/assets.webp 1600w" sizes="(max-width: 760px) 92vw, 360px" width="1600" height="799" alt="Asset catalog filtered to European soccer clubs" loading="lazy" decoding="async" /></a>
                                 <figcaption><strong>Asset catalog</strong> Every organization and athlete in the game, filtered by sport, owner or name, with who holds each one.</figcaption>
                             </figure>
                         </div>

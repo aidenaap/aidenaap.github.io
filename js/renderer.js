@@ -5,26 +5,31 @@
 // screen, which gives a dome look and never folds over. The inverse is exact, so
 // picking is plain arithmetic (see pick()).
 
-import { Renderer, Program, Mesh, Geometry, Texture } from '../vendor/ogl.min.js';
+import { hex, context, program, anisotropy, pixelRatio } from './gl.js';
+import { FACE_W, FACE_H, paintFaces } from './tiles.js';
 
 export const K_BASE = 0.42;    // resting curvature (dimensionless, < 1)
 export const K_MAX = 0.72;     // curvature at fast drags (full motion only)
 export const TILT_MAX = 0.025; // parallax shift of the curve centre, as a fraction of width
 const SEGMENTS = 8;            // quad subdivisions so tile edges bend with the curve
+const FADE_MS = 700;           // each picture's fade-in
+const FADE_GAP = 90;           // between one picture starting and the next
+const LEVELS = Math.floor(Math.log2(FACE_W)) + 1; // mipmaps per face
 const ASPECT = 10 / 16;        // tile height / width (same as the faces in tiles.js)
 
-const vertex = /* glsl */ `#version 300 es
-precision highp float;
-in vec2 position;
-in vec2 aCell;
+const vertex = /* glsl */ `
+layout(location = 0) in vec2 position;
+layout(location = 1) in vec2 aCell;
 
 uniform vec2 uRes, uOffset, uBase, uTile, uTilt;
-uniform vec2 uAtlasCell, uAtlasInset, uAtlasFace;
-uniform float uAtlasCols, uK, uDiag2, uZoom, uCount, uStep;
+uniform float uK, uDiag2, uZoom, uCount, uStep;
 uniform vec3 uFocus, uHover;
+uniform float uShown[COUNT];
 
 out vec2 vUv;
 out vec2 vLocal;
+flat out float vFace;
+flat out float vShown;
 out float vFocus;
 out float vHover;
 out float vShade;
@@ -48,23 +53,24 @@ void main() {
     vec2 toNdc = vec2(2.0, -2.0) / uRes;
     gl_Position = vec4(uTilt * toNdc * w + d * toNdc, 0.0, w);
 
-    // which project lives in this cell (see indexAt), and where its face is in the atlas
-    float idx = floor(mod(cell.x + cell.y * uStep, uCount) + 0.5);
-    if (idx >= uCount) idx = 0.0; // float mod can land on uCount itself
-    vec2 slot = vec2(mod(idx, uAtlasCols), floor(idx / uAtlasCols));
-    vec2 uvLocal = local / uTile / (1.0 + uZoom * vHover) + 0.5; // hover zooms the picture inside its tile
-    vUv = slot * uAtlasCell + uAtlasInset + uvLocal * uAtlasFace;
+    // which project lives in this cell (see indexAt): one texture layer each
+    vFace = floor(mod(cell.x + cell.y * uStep, uCount) + 0.5);
+    if (vFace >= uCount) vFace = 0.0; // float mod can land on uCount itself
+    vShown = uShown[int(vFace)];
+    vUv = local / uTile / (1.0 + uZoom * vHover) + 0.5; // hover zooms the picture inside its tile
 }`;
 
-const fragment = /* glsl */ `#version 300 es
-precision highp float;
-uniform sampler2D tAtlas;
+const fragment = /* glsl */ `
+precision highp sampler2DArray;
+uniform sampler2DArray uFaces, uCards;
 uniform vec2 uTile;
 uniform float uDim;
 uniform vec3 uDeep, uPale, uInk, uGold;
 
 in vec2 vUv;
 in vec2 vLocal;
+flat in float vFace;
+flat in float vShown;
 in float vFocus;
 in float vHover;
 in float vShade;
@@ -76,7 +82,8 @@ void main() {
     float e = min(q.x, q.y);
     float aa = max(fwidth(e), 0.75);
 
-    vec3 col = texture(tAtlas, vUv).rgb;
+    vec3 at = vec3(vUv, vFace);
+    vec3 col = mix(texture(uCards, at).rgb, texture(uFaces, at).rgb, vShown); // picture fades in over its card
     col *= 1.0 + 0.12 * vHover;
     // hairline where tiles meet; turns gold and a little thicker on hover
     float line = 1.0 - smoothstep(-aa, aa, e - mix(1.0, 3.0, vHover));
@@ -91,79 +98,124 @@ void main() {
     fragColor = vec4(col * uDim, 1.0);
 }`;
 
-const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
-
 export class Wall {
-    constructor(canvas, { atlas, count, step }) {
+    // onChange: a tile's picture arrived, so the wall needs a redraw
+    constructor(canvas, { entries, step, onChange }) {
         this.canvas = canvas;
-        this.atlas = atlas;
-        this.count = count;
+        this.count = entries.length;
         this.step = step;
-        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-        this.renderer = new Renderer({ canvas, dpr: this.dpr, webgl: 2, antialias: true });
-        if (!this.renderer.isWebgl2) throw new Error('WebGL2 unavailable');
-        const gl = (this.gl = this.renderer.gl);
-        gl.clearColor(...hex('#1B3644'), 1);
-
-        this.texture = new Texture(gl, {
-            image: atlas.canvas,
-            flipY: false,
-            generateMipmaps: true,
-            minFilter: gl.LINEAR_MIPMAP_LINEAR,
-            anisotropy: 4,
-        });
-        atlas.onChange(() => { this.texture.needsUpdate = true; this.onTextureChange?.(); });
-
-        const { w: aw, h: ah } = atlas.size;
-        this.program = new Program(gl, {
-            vertex,
-            fragment,
-            depthTest: false,
-            depthWrite: false,
-            cullFace: false,
-            uniforms: {
-                tAtlas: { value: this.texture },
-                uRes: { value: [1, 1] },
-                uOffset: { value: [0, 0] },
-                uBase: { value: [0, 0] },
-                uTile: { value: [1, 1] },
-                uCount: { value: count },
-                uStep: { value: step },
-                uTilt: { value: [0, 0] },
-                uAtlasCols: { value: atlas.cols },
-                uAtlasCell: { value: [atlas.cell.w / aw, atlas.cell.h / ah] },
-                uAtlasInset: { value: [8 / aw, 8 / ah] },
-                uAtlasFace: { value: [(atlas.cell.w - 16) / aw, (atlas.cell.h - 16) / ah] },
-                uK: { value: K_BASE },
-                uDiag2: { value: 1 },
-                uZoom: { value: 0 },
-                uDim: { value: 1 },
-                uDeep: { value: hex('#1B3644') },
-                uPale: { value: hex('#E3EEE4') },
-                uInk: { value: hex('#13293A') },
-                uGold: { value: hex('#F8B500') },
-                uFocus: { value: [0, 0, 0] },
-                uHover: { value: [0, 0, 0] },
-            },
-        });
-
-        // one subdivided unit quad, instanced once per visible cell
-        const n = SEGMENTS + 1;
-        const pos = new Float32Array(n * n * 2);
-        for (let y = 0; y < n; y++)
-            for (let x = 0; x < n; x++) pos.set([x / SEGMENTS, y / SEGMENTS], (y * n + x) * 2);
-        const idx = new Uint16Array(SEGMENTS * SEGMENTS * 6);
-        let k = 0;
-        for (let y = 0; y < SEGMENTS; y++)
-            for (let x = 0; x < SEGMENTS; x++) {
-                const a = y * n + x, b = a + 1, c = a + n, d = c + 1;
-                idx.set([a, c, b, b, c, d], k);
-                k += 6;
-            }
-        this.quad = { pos, idx };
-        this.mesh = null;
         this.layout = null;
+
+        const gl = (this.gl = context(canvas, { antialias: true, alpha: false, depth: false }));
+        const { id, u } = program(gl, vertex.replace('COUNT', this.count), fragment);
+        this.u = u;
+        gl.useProgram(id); // the only program, buffer set and texture: bound once, for good
+        gl.uniform1f(u.uCount, this.count);
+        gl.uniform1f(u.uStep, step);
+        gl.uniform3fv(u.uDeep, hex('#1B3644'));
+        gl.uniform3fv(u.uPale, hex('#E3EEE4'));
+        gl.uniform3fv(u.uInk, hex('#13293A'));
+        gl.uniform3fv(u.uGold, hex('#F8B500'));
+
+        // One texture layer per face, so a picture that loads replaces only its own layer. Until
+        // then the tile shows its card (title and tools), kept in a second texture to fade from.
+        this.cards = this.makeFaces(1);
+        this.pictures = this.makeFaces(0);
+        gl.uniform1i(u.uCards, 1);
+        this.shown = new Float32Array(this.count); // per tile: 0 = card, 1 = picture
+        this.waiting = [];                         // pictures that have loaded but not appeared yet
+        this.fading = [];                          // { i, t0 }
+        this.nextAt = 0;
+        const half = document.createElement('canvas');
+        half.width = FACE_W / 2;
+        half.height = FACE_H / 2;
+        this.half = half.getContext('2d', { willReadFrequently: true });
+        this.half.globalCompositeOperation = 'copy';
+        paintFaces(entries,
+            (i, face) => {
+                this.upload(1, i, face);
+                if (!entries[i].dataset.tile) { this.upload(0, i, face); this.shown[i] = 1; } // no picture: the card stays
+            },
+            (i, paint) => { this.waiting.push({ i, paint }); onChange(); });
+
+        // one subdivided unit quad (as a triangle list index), instanced once per visible cell
+        const n = SEGMENTS + 1, pos = [], idx = [];
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) pos.push(x / SEGMENTS, y / SEGMENTS);
+        for (let y = 0; y < SEGMENTS; y++) for (let x = 0; x < SEGMENTS; x++) {
+            const a = y * n + x, b = a + 1, c = a + n, d = c + 1;
+            idx.push(a, c, b, b, c, d);
+        }
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); // cells, filled in resize()
+        gl.enableVertexAttribArray(1);
+        gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
+        gl.vertexAttribDivisor(1, 1);
+        this.indices = idx.length;
+    }
+
+    // ---------- faces ----------
+
+    makeFaces(unit) {
+        const { gl } = this, T = gl.TEXTURE_2D_ARRAY, tex = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(T, tex);
+        gl.texStorage3D(T, LEVELS, gl.RGBA8, FACE_W, FACE_H, this.count);
+        gl.texParameteri(T, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(T, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(T, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        anisotropy(gl, T, 4);
+        return tex;
+    }
+
+    // Smaller copies (mipmaps) are made here, for the one face that changed: asking the GPU to
+    // remake them would redo every face each time a picture loads.
+    upload(unit, i, face) {
+        const { gl, half } = this, T = gl.TEXTURE_2D_ARRAY;
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.texSubImage3D(T, 0, 0, 0, i, FACE_W, FACE_H, 1, gl.RGBA, gl.UNSIGNED_BYTE, face);
+        let from = face, w = FACE_W, h = FACE_H;
+        for (let level = 1; level < LEVELS; level++) {
+            const w2 = Math.max(1, w >> 1), h2 = Math.max(1, h >> 1);
+            half.drawImage(from, 0, 0, w, h, 0, 0, w2, h2);
+            gl.texSubImage3D(T, level, 0, 0, i, w2, h2, 1, gl.RGBA, gl.UNSIGNED_BYTE, half.getImageData(0, 0, w2, h2));
+            from = half.canvas; w = w2; h = h2;
+        }
+    }
+
+    // Pictures appear one after another, nearest the middle of the screen first, each fading in over
+    // its card. Called every frame; true while there is more to do.
+    fadeIn(now, state) {
+        const { waiting, fading, shown } = this;
+        if (waiting.length && now >= this.nextAt) {
+            const far = ({ i }) => {
+                const cell = this.nearestCell(i, state.offset), c = this.cellCenter(cell.cx, cell.cy);
+                return Math.hypot(c.x + state.offset.x, c.y + state.offset.y);
+            };
+            const next = waiting.reduce((a, b) => (far(b) < far(a) ? b : a));
+            waiting.splice(waiting.indexOf(next), 1);
+            this.upload(0, next.i, next.paint());
+            fading.push({ i: next.i, t0: now });
+            this.nextAt = now + FADE_GAP;
+        }
+        if (!fading.length) return waiting.length > 0;
+        for (const f of fading) {
+            const k = Math.min(1, Math.max(0, (now - f.t0) / (state.reduced ? FADE_MS / 3 : FADE_MS)));
+            shown[f.i] = k * k * (3 - 2 * k);
+        }
+        this.fading = fading.filter((f) => shown[f.i] < 1);
+        this.gl.uniform1fv(this.u['uShown[0]'], shown);
+        if (this.cards && shown.every((s) => s === 1)) { // all in: the cards' memory (~45 MB) can go
+            this.gl.activeTexture(this.gl.TEXTURE1);
+            this.gl.bindTexture(this.gl.TEXTURE_2D_ARRAY, this.pictures);
+            this.gl.deleteTexture(this.cards);
+            this.cards = null;
+        }
+        return this.fading.length > 0 || waiting.length > 0;
     }
 
     // ---------- layout ----------
@@ -171,7 +223,10 @@ export class Wall {
     resize(state) {
         const w = window.innerWidth;
         const h = window.innerHeight;
-        this.renderer.setSize(w, h);
+        const dpr = pixelRatio(), { gl, u, canvas } = this;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        gl.viewport(0, 0, canvas.width, canvas.height);
 
         const cellW = Math.round(Math.min(Math.max(w * 0.24, 230), 480));
         const cellH = Math.round(cellW * ASPECT);
@@ -193,19 +248,12 @@ export class Wall {
         const rows = Math.ceil((2 * rMax) / cellH) + 4;
 
         this.layout = { w, h, cellW, cellH, diag2, rMax, cols, rows };
-        this.buildInstances(cols, rows);
-    }
-
-    buildInstances(cols, rows) {
-        const cells = new Float32Array(cols * rows * 2);
-        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) cells.set([i, j], (j * cols + i) * 2);
-        this.mesh?.geometry.remove();
-        const geometry = new Geometry(this.gl, {
-            position: { size: 2, data: this.quad.pos },
-            index: { data: this.quad.idx },
-            aCell: { size: 2, data: cells, instanced: 1 },
-        });
-        this.mesh = new Mesh(this.gl, { geometry, program: this.program, frustumCulled: false });
+        const cells = [];
+        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) cells.push(i, j);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cells), gl.STATIC_DRAW);
+        gl.uniform2f(u.uRes, w, h);
+        gl.uniform2f(u.uTile, cellW, cellH);
+        gl.uniform1f(u.uDiag2, diag2);
     }
 
     // ---------- math shared with main.js ----------
@@ -267,24 +315,16 @@ export class Wall {
     // ---------- draw ----------
 
     draw(state) {
-        const L = this.layout;
-        const u = this.program.uniforms;
-        u.uRes.value = [L.w, L.h];
-        u.uOffset.value = [state.offset.x, state.offset.y];
-        u.uBase.value = [
-            Math.floor((-state.offset.x - L.rMax) / L.cellW) - 1,
-            Math.floor((-state.offset.y - L.rMax) / L.cellH) - 2,
-        ];
-        u.uTile.value = [L.cellW, L.cellH];
-        u.uTilt.value = [state.tilt.x, state.tilt.y];
-        u.uK.value = state.k;
-        u.uDiag2.value = L.diag2;
-        u.uZoom.value = state.reduced ? 0 : 0.03;
-        u.uDim.value = state.dim;
-        const f = state.focusVisible && state.focusCell;
-        u.uFocus.value = f ? [f.cx, f.cy, 1] : [0, 0, 0];
-        const hv = state.hoverCell;
-        u.uHover.value = hv ? [hv.cx, hv.cy, state.hover] : [0, 0, 0];
-        this.renderer.render({ scene: this.mesh });
+        const { gl, u, layout: L } = this;
+        gl.uniform2f(u.uOffset, state.offset.x, state.offset.y);
+        gl.uniform2f(u.uBase, Math.floor((-state.offset.x - L.rMax) / L.cellW) - 1, Math.floor((-state.offset.y - L.rMax) / L.cellH) - 2);
+        gl.uniform2f(u.uTilt, state.tilt.x, state.tilt.y);
+        gl.uniform1f(u.uK, state.k);
+        gl.uniform1f(u.uZoom, state.reduced ? 0 : 0.03);
+        gl.uniform1f(u.uDim, state.dim);
+        const f = state.focusVisible && state.focusCell, hv = state.hoverCell;
+        gl.uniform3f(u.uFocus, f ? f.cx : 0, f ? f.cy : 0, f ? 1 : 0);
+        gl.uniform3f(u.uHover, hv ? hv.cx : 0, hv ? hv.cy : 0, hv ? state.hover : 0);
+        gl.drawElementsInstanced(gl.TRIANGLES, this.indices, gl.UNSIGNED_SHORT, 0, L.cols * L.rows);
     }
 }

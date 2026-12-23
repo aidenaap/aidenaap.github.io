@@ -10,17 +10,13 @@
 // The hand-off is a short-lived note in sessionStorage (works on GitHub Pages).
 // Reduced motion skips all of it.
 
+import { motion } from './motion.js';
+
 const KEY = 'rink-sweep';
 const SWEEP_MS = 2200;
 const FADE_MS = 280;
 
 const root = document.documentElement;
-
-function reducedMotion() {
-    let pref = null;
-    try { pref = localStorage.getItem('wall-motion'); } catch { /* private mode */ }
-    return pref ? pref === 'reduced' : matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
 
 // Top-down resurfacer facing right. Asagi teal body, Yamabuki trim, conditioner at the back.
 const VEHICLE = `
@@ -75,32 +71,23 @@ const VEHICLE = `
   <circle cx="216" cy="26" r="7" fill="#FFF4CC" fill-opacity="0.25"/><circle cx="216" cy="104" r="7" fill="#FFF4CC" fill-opacity="0.25"/>
 </svg>`;
 
-const easeInOut = (t) => 0.5 - Math.cos(Math.PI * t) / 2; // gentle, even pace
-
-function run(ms, onFrame) {
-    return new Promise((resolve) => {
-        const t0 = performance.now();
-        const tick = (now) => {
-            const k = Math.min(1, (now - t0) / ms);
-            onFrame(k);
-            if (k < 1) requestAnimationFrame(tick);
-            else resolve();
-        };
-        requestAnimationFrame(tick);
-    });
-}
+const EASE = 'cubic-bezier(0.37, 0, 0.63, 1)'; // gentle, even pace
+const slide = (el, from, to, y = '0') => el.animate(
+    { transform: [`translate(${from}px, ${y})`, `translate(${to}px, ${y})`] },
+    { duration: SWEEP_MS, easing: EASE, fill: 'both' },
+).finished;
 
 let leaving = false;
 
 // Fade to fresh ice, then go to `url`.
 export async function leaveTo(url) {
-    if (reducedMotion() || leaving) { window.location.href = url; return; }
+    if (motion.reduced || leaving) { window.location.href = url; return; }
     leaving = true;
     try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now() })); } catch { /* ignore */ }
     const fade = document.createElement('div');
     fade.className = 'sweep-fade';
     document.body.append(fade);
-    await run(FADE_MS, (k) => { fade.style.opacity = String(k); });
+    await fade.animate({ opacity: [0, 1] }, { duration: FADE_MS, fill: 'forwards' }).finished;
     window.location.href = url;
 }
 
@@ -108,39 +95,40 @@ export async function leaveTo(url) {
 async function arrive() {
     let note = null;
     try { note = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch { /* ignore */ }
-    if (!note || Date.now() - note.t > 6000 || reducedMotion()) { endCover(); return; }
+    if (!note || Date.now() - note.t > 6000 || motion.reduced) { endCover(); return; }
     if (!root.classList.contains('arriving')) return; // head script decided not to cover
 
     const wrap = document.createElement('div');
     wrap.className = 'sweep';
     wrap.setAttribute('aria-hidden', 'true');
-    const sheen = document.createElement('div');
-    sheen.className = 'sweep-sheen';
-    const car = document.createElement('div');
-    car.className = 'sweep-car';
-    car.innerHTML = VEHICLE;
-    wrap.append(sheen, car);
-    document.body.append(wrap);
+    wrap.innerHTML = `<div class="sweep-ice"><div></div></div><div class="sweep-sheen"></div><div class="sweep-car">${VEHICLE}</div>`;
+    const [ice, sheen, car] = wrap.children;
 
     const W = window.innerWidth;
     const H = window.innerHeight * 1.15;
     const L = (H * 220) / 130; // vehicle length on screen (viewBox 220 × 130)
-    car.style.height = `${H}px`;
-    car.style.width = `${L}px`;
-    await run(SWEEP_MS, (k) => {
-        const x = -L + (W + L) * easeInOut(k);      // vehicle's left edge
-        const edge = Math.max(0, x + L * 0.08);      // just behind the conditioner
-        car.style.left = `${x}px`;
-        sheen.style.left = `${edge - 160}px`;        // wet gloss trailing the machine
-        root.style.setProperty('--reveal', `${edge}px`);
-    });
+    car.style.cssText = `width: ${L}px; height: ${H}px`;
+    ice.style.width = `${W + L}px`;
+    ice.firstChild.style.width = `${W}px`;
+    document.body.append(wrap);
+    root.classList.add('sweeping'); // this ice takes over from the CSS cover
+
+    // Only transforms move, so the browser runs this off the main thread and it stays smooth while
+    // the page behind it is still starting up. The ice is a window sliding right with its contents
+    // sliding left by the same amount: it is wiped away from the left without appearing to move.
+    const from = L * -0.92, to = W + L * 0.08; // the wiped edge, just behind the conditioner
+    await Promise.all([
+        slide(ice, from, to),
+        slide(ice.firstChild, -from, -to),
+        slide(sheen, from - 160, to - 160), // wet gloss trailing the machine
+        slide(car, -L, W, '-50%'),
+    ]);
     endCover();
     wrap.remove();
 }
 
 function endCover() {
-    root.classList.remove('arriving');
-    root.style.removeProperty('--reveal');
+    root.classList.remove('arriving', 'sweeping');
     // pages with their own entrance (the Music page's record) start it now
     document.dispatchEvent(new Event('sweepdone'));
 }

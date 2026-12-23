@@ -1,9 +1,8 @@
-// Draws one "face" per tile into a single canvas (texture atlas) for the WebGL wall.
+// Paints each tile's "face" for the WebGL wall.
 // Everything is read from the <article> elements, so editing the HTML updates the wall.
 
 export const FACE_W = 960;
 export const FACE_H = 600; // 16:10, like the tiles
-export const PAD = 8; // empty border around each face so mipmaps don't bleed between tiles
 
 const S = FACE_W / 640; // scale factor so sizes below read in "640px design" units
 // Asagi (浅葱) palette: #E3EEE4 → #97D2CE → #4F959E → #284A5C
@@ -20,61 +19,23 @@ const PALE = (a) => `rgba(227,238,228,${a})`;
 const DEEP = (a) => `rgba(27,54,68,${a})`;
 const FONT = `'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif`;
 
-export function createAtlas(entries) {
-    const cellW = FACE_W + PAD * 2;
-    const cellH = FACE_H + PAD * 2;
-    // stay within 4096px, the texture size every WebGL2 device supports
-    const cols = Math.min(Math.ceil(Math.sqrt(entries.length)), Math.floor(4096 / cellW));
-    const rows = Math.ceil(entries.length / cols);
-    if (rows * cellH > 4096) console.warn('Atlas taller than 4096px; reduce FACE_W/FACE_H');
-
+// Paints tiles one at a time on a shared canvas, so whoever receives it must copy it.
+//   card(i, canvas)   right away, for every tile: title and tools on a plain face
+//   ready(i, paint)   once a tile's picture has loaded; paint() returns the finished face
+export function paintFaces(entries, card, ready) {
     const canvas = document.createElement('canvas');
-    canvas.width = cols * cellW;
-    canvas.height = rows * cellH;
+    canvas.width = FACE_W;
+    canvas.height = FACE_H;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = COLORS.deep;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    const listeners = new Set();
-    const images = new Map();
-
-    const drawFace = (i) => {
-        const el = entries[i];
-        const x = (i % cols) * cellW + PAD;
-        const y = Math.floor(i / cols) * cellH + PAD;
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.beginPath();
-        ctx.rect(0, 0, FACE_W, FACE_H);
-        ctx.clip();
-        drawProject(ctx, el, images.get(i));
-        ctx.restore();
-    };
+    const paint = (el, img) => { drawProject(ctx, el, img); return canvas; };
 
     entries.forEach((el, i) => {
-        drawFace(i);
-        const src = el.dataset.image;
-        if (!src) return;
+        card(i, paint(el));
+        if (!el.dataset.tile) return;
         const img = new Image();
-        img.decoding = 'async';
-        img.src = src;
-        img.decode()
-            .then(() => {
-                images.set(i, img);
-                drawFace(i);
-                listeners.forEach((fn) => fn());
-            })
-            .catch(() => { /* keep the placeholder face */ });
+        img.src = el.dataset.tile;
+        img.decode().then(() => ready(i, () => paint(el, img))).catch(() => { /* keep the card */ });
     });
-
-    return {
-        canvas,
-        cols,
-        rows,
-        size: { w: canvas.width, h: canvas.height },
-        cell: { w: cellW, h: cellH },
-        onChange: (fn) => listeners.add(fn),
-    };
 }
 
 // ---------- face painter ----------
@@ -97,7 +58,7 @@ function drawProject(ctx, el, img) {
         drawTools(ctx, tags, 34 * S, y - 4 * S, 19 * S);
         y -= 42 * S;
     }
-    y = drawTitleBlock(ctx, el, 34 * S, y, COLORS.pale, COLORS.mint, 44 * S);
+    drawTitleBlock(ctx, el, 34 * S, y, COLORS.pale, COLORS.mint, 44 * S);
 }
 
 // ---------- helpers ----------
@@ -131,9 +92,8 @@ function drawScreenshot(ctx, img, fadeFrom = 0.44) {
     ctx.fillRect(0, start, FACE_W, FACE_H - start);
 }
 
-function label(ctx, text, x, y, color, size, alpha = 1) {
+function label(ctx, text, x, y, color, size) {
     ctx.save();
-    ctx.globalAlpha = alpha;
     ctx.fillStyle = color;
     ctx.font = `600 ${size}px ${FONT}`;
     if ('letterSpacing' in ctx) ctx.letterSpacing = `${size * 0.12}px`;
@@ -153,7 +113,6 @@ function drawTitleBlock(ctx, el, x, y, titleColor, kickerColor, size) {
     }
     const kicker = el.dataset.kicker;
     if (kicker) label(ctx, kicker.toUpperCase(), x + 2, y + size * 0.12, kickerColor, 18 * S);
-    return y;
 }
 
 function lineBreak(ctx, text, maxW, maxLines) {
@@ -217,10 +176,4 @@ function drawPlay(ctx, cx, cy, r) {
     ctx.lineTo(cx - r * 0.45, cy + r * 0.65);
     ctx.closePath();
     ctx.fill();
-}
-
-function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
-    else ctx.rect(x, y, w, h);
 }

@@ -7,10 +7,16 @@
     <meta name="description" content="Aiden Perez, software developer and solutions architect in Huntington Beach, CA. Portfolio, resume and contact." />
     <meta name="theme-color" content="#284A5C" />
     <title>Aiden Perez | Software Developer</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.14.0/css/all.min.css" />
-    <link rel="stylesheet" href="css/tokens.css" />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/rink.css" />
+    <link rel="modulepreload" href="js/rink.js" />
+    <link rel="modulepreload" href="js/rink-scene.js" />
+    <link rel="modulepreload" href="js/rink-art.js" />
+    <link rel="modulepreload" href="js/gl.js" />
+    <link rel="modulepreload" href="js/sweep.js" />
+    <link rel="modulepreload" href="js/motion.js" />
+    <link rel="modulepreload" href="js/nav.js" />
+    <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":"a[data-sweep]"},"eagerness":"moderate"}]}</script>
     <script>
         document.documentElement.classList.add('js');
         // A page transition is arriving: cover the page with fresh ice from the very first frame,
@@ -48,10 +54,10 @@
                 <svg class="ico-off" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
             </button>
             <nav class="social" aria-label="Social links">
-                <a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
-                <a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
-                <a href="https://www.instagram.com/aiden_perez11/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-                <a href="mailto:aidenperez@elevaresolutions.tech" aria-label="Email"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+                <a href="https://github.com/aidenaap" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg class="ico" viewBox="0 0 496 512" aria-hidden="true"><use href="images/icons.svg#github"/></svg></a>
+                <a href="https://www.linkedin.com/in/aiden-perez/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="images/icons.svg#linkedin"/></svg></a>
+                <a href="https://www.instagram.com/aiden_perez11/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg class="ico" viewBox="0 0 448 512" aria-hidden="true"><use href="images/icons.svg#instagram"/></svg></a>
+                <a href="mailto:aidenperez@elevaresolutions.tech" aria-label="Email"><svg class="ico" viewBox="0 0 512 512" aria-hidden="true"><use href="images/icons.svg#envelope"/></svg></a>
             </nav>
         </div>
     </header>

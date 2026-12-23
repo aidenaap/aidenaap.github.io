@@ -2,40 +2,19 @@
 // quarter turn apart. Scrolling one step turns the record to the next track. While a track plays,
 // the grooves and label also spin at 33⅓ rpm (the text and player stay put).
 
+import { motion, onMotion } from './motion.js';
+
 const root = document.documentElement;
 root.classList.add('music-snap');
-
-// ---------- reduced motion (same setting as the rest of the site) ----------
-const mq = matchMedia('(prefers-reduced-motion: reduce)');
-const store = {
-    get() { try { return localStorage.getItem('wall-motion'); } catch { return null; } },
-    set(v) { try { v ? localStorage.setItem('wall-motion', v) : localStorage.removeItem('wall-motion'); } catch { /* private mode */ } },
-};
-let reduced = false;
-function applyMotion() {
-    const pref = store.get();
-    reduced = pref ? pref === 'reduced' : mq.matches;
-    root.classList.toggle('reduced', reduced);
-    document.querySelector('#motion-toggle')?.setAttribute('aria-pressed', String(reduced));
-    const label = document.querySelector('.motion-label');
-    if (label) label.textContent = reduced ? 'Motion reduced' : 'Reduce motion';
-    kick();
-}
-mq.addEventListener('change', applyMotion);
-document.querySelector('#motion-toggle')?.addEventListener('click', () => {
-    const next = !reduced;
-    store.set(next === mq.matches ? null : next ? 'reduced' : 'full');
-    applyMotion();
-});
 
 // ---------- intro: waits for the resurfacer reveal, if we arrived with one ----------
 const stage = document.querySelector('.stage');
 function intro() {
-    if (reduced) { stage.classList.add('is-shown', 'is-out', 'is-ready'); return; }
+    if (motion.reduced) { settled(); stage.classList.add('is-shown', 'is-out', 'is-ready'); return; }
     requestAnimationFrame(() => {
         stage.classList.add('is-shown');
         setTimeout(() => stage.classList.add('is-out'), 550);
-        setTimeout(() => stage.classList.add('is-ready'), 1350); // text appears as the record settles
+        setTimeout(() => { stage.classList.add('is-ready'); settled(); }, 1350); // text appears as the record settles
     });
 }
 
@@ -59,7 +38,35 @@ const cover = (t) => {
     return img;
 };
 const covers = tracks.map(cover);
-const glows = tracks.map(cover);
+// Blurred once, small, then stretched: a live CSS blur that size is redone on every frame of a cross-fade.
+const glows = covers.map((img, i) => {
+    const c = el('canvas', { width: 64, height: 64 });
+    img.decode().then(() => {
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        const [fx, fy] = (tracks[i].dataset.focus || '50% 50%').split(' ').map((v) => parseFloat(v) / 100);
+        const w = img.naturalWidth, h = img.naturalHeight, k = Math.min(w / innerWidth, h / innerHeight);
+        const sw = innerWidth * k, sh = innerHeight * k; // the part "object-fit: cover" would show
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, (w - sw) * fx, (h - sh) * fy, sw, sh, 0, 0, 64, 64);
+        const d = ctx.getImageData(0, 0, 64, 64);
+        blur(d.data, 64, 1, 2);
+        blur(d.data, 1, 64, 4);
+        ctx.putImageData(d, 0, 0);
+    }).catch(() => { /* no cover, no glow */ });
+    return c;
+});
+function blur(px, step, line, r) { // three box blurs ≈ one gaussian; `step` walks along, `line` across
+    const row = new Float32Array(64);
+    for (let pass = 0; pass < 3; pass++) for (let n = 0; n < 64; n++) for (let ch = 0; ch < 3; ch++) {
+        const at = (i) => (n * line + i * step) * 4 + ch;
+        for (let i = 0; i < 64; i++) {
+            let sum = 0;
+            for (let j = -r; j <= r; j++) sum += px[at(Math.max(0, Math.min(63, i + j)))];
+            row[i] = sum / (2 * r + 1);
+        }
+        for (let i = 0; i < 64; i++) px[at(i)] = row[i];
+    }
+}
 document.querySelector('.covers').append(...covers);
 document.querySelector('.glow').append(...glows);
 
@@ -129,7 +136,7 @@ const players = tracks.map((t) => {
     box.innerHTML = `<button type="button" class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.2v15.6a1 1 0 0 0 1.5.86l13-7.8a1 1 0 0 0 0-1.72l-13-7.8A1 1 0 0 0 7 4.2z" fill="currentColor"/><path class="i-pause" d="M6 4h4.4v16H6zM13.6 4H18v16h-4.4z" fill="currentColor"/></svg></button>
         <div><input class="seek" type="range" min="0" max="1000" value="0" disabled /><div class="times"><span>0:00</span><span></span></div></div>`;
     const link = el('a', { className: 'sc-open', href: url, target: '_blank', rel: 'noopener noreferrer' });
-    link.innerHTML = '<i class="fab fa-soundcloud" aria-hidden="true"></i> Open on SoundCloud';
+    link.innerHTML = '<svg class="ico" viewBox="0 0 640 512" aria-hidden="true"><use href="../images/icons.svg#soundcloud"/></svg> Open on SoundCloud';
     info.append(box, link);
     t.append(info);
 
@@ -208,12 +215,15 @@ const linked = tracks.findIndex((t) => `#${t.id}` === location.hash);
 history.scrollRestoration = 'manual';
 const stepH = () => steps.firstElementChild.offsetHeight || 1;
 let active = -1;
+// SoundCloud's players are heavy, so they load once the record has settled: this track's, then the next one's.
+let isSettled = false;
+function settled() { isSettled = true; if (active >= 0) mountFrom(active); }
+const mountFrom = (i) => players[i].mount().then(() => players[i + 1]?.mount());
 function setActive(i) {
     if (i === active) return;
     if (active >= 0) players[active].pause(); // lift the needle off the old track
     active = i;
-    players[i].mount();
-    players[i + 1]?.mount(); // get the next one ready
+    if (isSettled) mountFrom(i);
     tracks.forEach((t, k) => { t.inert = k !== i; }); // only the visible track can be clicked or tabbed to
     history.replaceState(history.state, '', i ? `#${tracks[i].id}` : location.pathname + location.search);
     picks.forEach((d, k) => (k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
@@ -230,15 +240,19 @@ let playAngle = 0;
 let playedAt = 0; // the track that last spun the record
 let running = false;
 let last = 0;
+let drawn = null, drawnStill = false;
 function draw() {
     // reduced motion: nothing turns, the tracks simply swap
-    const p = reduced ? active : pos;
-    faces.style.transform = reduced ? 'none' : `rotate(${p * TURN}deg)`;
-    disc.style.transform = reduced ? 'none' : `rotate(${p * TURN + playAngle}deg)`;
+    const p = motion.reduced ? active : pos;
+    disc.style.transform = motion.reduced ? 'none' : `rotate(${p * TURN + playAngle}deg)`;
+    if (p === drawn && motion.reduced === drawnStill) return; // only the disc is spinning
+    drawn = p;
+    drawnStill = motion.reduced;
+    faces.style.transform = motion.reduced ? 'none' : `rotate(${p * TURN}deg)`;
     const ease = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
     tracks.forEach((t, i) => {
         const away = Math.abs(p - i);
-        const turn = reduced ? 'none' : `rotate(${-i * TURN}deg)`;
+        const turn = motion.reduced ? 'none' : `rotate(${-i * TURN}deg)`;
         t.style.transform = turn;
         labels[i].style.transform = turn;
         t.style.opacity = Math.max(0, Math.min(1, 1.15 - away * 2.1)); // gone before the next one arrives
@@ -252,16 +266,17 @@ function frame(now) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     const target = window.scrollY / stepH();
-    if (playing > 0 && !reduced) playAngle = (playAngle + RPM_DEG_PER_SEC * dt) % 360;
+    if (playing > 0 && !motion.reduced) playAngle = (playAngle + RPM_DEG_PER_SEC * dt) % 360;
     else if (playAngle && Math.round(pos) !== playedAt) { // on the way to another track: come back upright
         playAngle += (360 - playAngle) * Math.min(1, dt * 7);
         if (360 - playAngle < 0.2) playAngle = 0;
     }
     if (playing > 0) playedAt = active;
     pos += (target - pos) * Math.min(1, dt * 7); // a little weight, like a real platter
-    if (reduced || Math.abs(target - pos) < 0.0006) pos = target;
+    if (motion.reduced || Math.abs(target - pos) < 0.0006) pos = target;
+    faces.style.willChange = pos === target ? '' : 'transform'; // its own layer while it turns, sharp text at rest
     draw();
-    if (pos !== target || (playing > 0 && !reduced) || (playAngle && active !== playedAt)) requestAnimationFrame(frame);
+    if (pos !== target || (playing > 0 && !motion.reduced) || (playAngle && active !== playedAt)) requestAnimationFrame(frame);
     else running = false;
 }
 function kick() {
@@ -277,7 +292,7 @@ function kick() {
 let goal = 0;       // the track we are heading to
 let goalUntil = 0;  // …trust it until the smooth scroll has had time to finish
 const heading = () => (performance.now() < goalUntil ? goal : active);
-function goTo(i, instant = reduced) {
+function goTo(i, instant = motion.reduced) {
     goal = Math.max(0, Math.min(tracks.length - 1, i));
     goalUntil = performance.now() + 900;
     window.scrollTo({ top: goal * stepH(), behavior: instant ? 'instant' : 'smooth' });
@@ -293,7 +308,7 @@ window.addEventListener('wheel', (e) => {
     const newGesture = now - lastWheel > 160;
     lastWheel = now;
     if (!newGesture || now < wheelLock || Math.abs(e.deltaY) < 2) return;
-    wheelLock = now + (reduced ? 250 : 600);
+    wheelLock = now + (motion.reduced ? 250 : 600);
     goTo(heading() + Math.sign(e.deltaY));
 }, { passive: false });
 
@@ -321,7 +336,7 @@ window.addEventListener('resize', () => {
 
 if (linked > 0) { goTo(linked, true); pos = linked; }
 spy();
-applyMotion();
+onMotion(kick);
 draw();
 
 if (root.classList.contains('arriving')) document.addEventListener('sweepdone', intro, { once: true });
