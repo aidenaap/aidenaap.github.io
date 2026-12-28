@@ -1,0 +1,5 @@
+# Claude tooling, local only
+.claude/
+CLAUDE.md
+BASEWEBSITE.md
+basewebsite.json

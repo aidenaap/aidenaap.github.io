@@ -122,7 +122,8 @@ index.html  ── <article> per tile (all content lives here, readable without 
    │
    ├─ js/main.js      state, input (drag/wheel/inertia), a11y buttons, dialog, history, modes
    ├─ js/renderer.js  instanced wall, curve shader, CPU picking (exact inverse of the curve)
-   └─ js/tiles.js     draws each article's tile face into its own texture layer (2D canvas)
+   ├─ js/tiles.js     draws each article's tile face into its own texture layer (2D canvas)
+   └─ js/morph.js     grows the pop-up out of its tile and shrinks it back (Web Animations)
 ```
 
 - The **articles are the content.** The wall, the hidden buttons, the dialog and the list view all read from them.
@@ -133,7 +134,7 @@ index.html  ── <article> per tile (all content lives here, readable without 
 
 | Level | When | Behaviour |
 |---|---|---|
-| Full | Default | Inertia, curve deepens with drag speed, cursor parallax, hover lift, pan-to-tile, panel zooms from tile |
+| Full | Default | Inertia, curve deepens with drag speed, cursor parallax, hover lift, pan-to-tile, panel grows out of its tile and shrinks back into it |
 | Reduced | OS `prefers-reduced-motion`, or the site's Motion toggle | Fixed curve, 1:1 drag with no momentum, no parallax, snap to tile, panel fades only |
 | List | No WebGL2, JS off, or "List" view picked | Plain semantic HTML cards |
 
@@ -174,9 +175,9 @@ The wall is projects only: 15 tiles. About, education, stats, skills, certificat
 Screenshots always show their full width on the tile and in the pop-up; the title sits on a solid strip below (`drawScreenshot` in `js/tiles.js`).
 Every pop-up shows the tools (`.tags`) as a ruled "Built With" list to the right of the description, links underneath; no pills anywhere (KENRYU spec: small radii, hairlines, Title Case).
 Pipeline (DJ Toolkit, Remotion, PrepSwift, Google Business Scraper, Movie Reel AI): an optional `<ol class="pipeline">` right after the `<h3>`, above the hero image, shows how data moves through the project as connected arrows, above the description. Dark steps with a gold edge that heats up; the last step is solid gold ("goal light").
-The main picture always sits under the title. Projects with one image or a video get that from `data-image` / `data-video`; projects with a gallery opt in (StonkHub, Hal Hargrave Speaking, 10-Team, Movie Reel AI): `<a class="hero">` right after the `<h3>` puts one big image under the title, then description, tools and links, then the remaining screenshots.
-A project with several screenshots gets a `.gallery` in its article: the pop-up shows one per row with a caption beside it (see DJ Toolkit). `.gallery.clips` puts vertical videos side by side (see Remotion Ad Generator).
-List view: the order is the order of the articles in `portfolio/index.html` (the wall uses `WALL_ORDER` in `js/main.js`). Hero images are centred. Screenshots fold behind a "View more" button at the right of the links row (`buildMore` in `js/main.js`); without JavaScript they are simply visible, and the pop-up always shows them. Small cards sit three to a row, `.entry-half` cards two to a row.
+The main picture always sits under the title. Projects with one image or a video get that from `data-image` / `data-video`; projects with a gallery opt in (StonkHub, Hal Hargrave Speaking, 10-Team, Movie Reel AI, iPad Dashboard): `<a class="hero">` right after the `<h3>` puts one big image under the title, then description, tools and links, then the remaining screenshots.
+A project with several screenshots gets a `.gallery` in its article: the pop-up shows one per row with a caption beside it (see DJ Toolkit). `.gallery.clips` puts vertical videos side by side (see Remotion Ad Generator). `.shot-narrow` keeps a small upright screenshot at its own size (see iPad Dashboard).
+List view: the order is the order of the articles in `portfolio/index.html` (the wall uses `WALL_ORDER` in `js/main.js`). Hero images are centred. Screenshots fold behind a "View more" button at the right of the links row (`buildMore` in `js/main.js`); without JavaScript they are simply visible, and the pop-up always shows them. Small cards sit three to a row, `.entry-half` cards two to a row, `.entry-full` cards alone on a row.
 
 | Tile | Still needed |
 |---|---|
@@ -193,10 +194,11 @@ List view: the order is the order of the articles in `portfolio/index.html` (the
 - [x] Smaller images: 960px WebP tiles, 800px / 1600px screenshots picked by screen size
 - [x] Favicon, Open Graph image, page `<title>` per open tile
 
-## Phase 5: Reveal polish
-- [ ] True tile → panel morph (animate from the tile's projected screen rect)
-- [ ] Panel layouts per kind (project: gallery + links; experience: timeline; stat: context)
-- [ ] Previous / next tile buttons inside the panel
+## Phase 5: Reveal polish ✅
+- [x] True tile → panel morph (`js/morph.js`): starts on the tile's four projected corners, the tile's picture lands on the panel's main picture, and closing plays it back. The tile leaves an empty slot in the wall meanwhile (`state.lifted`). Direct links and the list view use a plain entrance; reduced motion only fades
+- [x] Panel layouts per kind (`data-kind`, set in `fillPanel`): `gallery` scrolls through hero, text and screenshots; `image` and `video` size the picture so the text fits on the same screen. The planned experience and stat layouts were dropped: those live on `/resume/`, and the wall is projects only
+- [x] Previous / Next bar along the bottom of the panel, plus the left and right arrow keys. On the wall they go to the tile beside it; in the list, to the card above or below. Stepping replaces the address, so Back leaves the pop-up
+- [x] Every pop-up has the same frame size, so the buttons don't move between projects
 
 ## Phase 6: Mobile & performance
 - [ ] Tune tile size, drag speed and inertia on phones

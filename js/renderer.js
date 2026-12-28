@@ -6,7 +6,7 @@
 // picking is plain arithmetic (see pick()).
 
 import { hex, context, program, anisotropy, pixelRatio } from './gl.js';
-import { FACE_W, FACE_H, paintFaces } from './tiles.js';
+import { FACE_W, FACE_H, paintFaces, paintCard } from './tiles.js';
 
 export const K_BASE = 0.42;    // resting curvature (dimensionless, < 1)
 export const K_MAX = 0.72;     // curvature at fast drags (full motion only)
@@ -23,7 +23,7 @@ layout(location = 1) in vec2 aCell;
 
 uniform vec2 uRes, uOffset, uBase, uTile, uTilt;
 uniform float uK, uDiag2, uZoom, uCount, uStep;
-uniform vec3 uFocus, uHover;
+uniform vec3 uFocus, uHover, uLifted;
 uniform float uShown[COUNT];
 
 out vec2 vUv;
@@ -32,6 +32,7 @@ flat out float vFace;
 flat out float vShown;
 out float vFocus;
 out float vHover;
+out float vLifted;
 out float vShade;
 
 void main() {
@@ -40,6 +41,8 @@ void main() {
 
     vFocus = uFocus.z * (1.0 - step(0.5, distance(cell, uFocus.xy)));
     vHover = uHover.z * (1.0 - step(0.5, distance(cell, uHover.xy)));
+
+    vLifted = uLifted.z * (1.0 - step(0.5, distance(cell, uLifted.xy)));
 
     vec2 local = (position - 0.5) * uTile;  // px from tile centre
     vLocal = local;
@@ -73,6 +76,7 @@ flat in float vFace;
 flat in float vShown;
 in float vFocus;
 in float vHover;
+in float vLifted;
 in float vShade;
 out vec4 fragColor;
 
@@ -89,6 +93,8 @@ void main() {
     float line = 1.0 - smoothstep(-aa, aa, e - mix(1.0, 3.0, vHover));
     col = mix(col, mix(uDeep, uGold, vHover), line);
     col = mix(col, uDeep, vShade * 0.7 * (1.0 - 0.5 * vHover)); // fade toward the rim
+
+    col = mix(col, uInk, vLifted); // its pop-up is open: the tile has left an empty slot
 
     // keyboard focus ring, just inside the tile: pale band edged in ink, readable on any picture
     float band = 1.0 - smoothstep(-aa, aa, e - 9.0);
@@ -123,6 +129,7 @@ export class Wall {
         this.pictures = this.makeFaces(0);
         gl.uniform1i(u.uCards, 1);
         this.shown = new Float32Array(this.count); // per tile: 0 = card, 1 = picture
+        this.paints = [];                          // per tile: repaints its picture face
         this.waiting = [];                         // pictures that have loaded but not appeared yet
         this.fading = [];                          // { i, t0 }
         this.nextAt = 0;
@@ -136,7 +143,8 @@ export class Wall {
                 this.upload(1, i, face);
                 if (!entries[i].dataset.tile) { this.upload(0, i, face); this.shown[i] = 1; } // no picture: the card stays
             },
-            (i, paint) => { this.waiting.push({ i, paint }); onChange(); });
+            (i, paint) => { this.paints[i] = paint; this.waiting.push({ i, paint }); onChange(); });
+        this.entries = entries;
 
         // one subdivided unit quad (as a triangle list index), instanced once per visible cell
         const n = SEGMENTS + 1, pos = [], idx = [];
@@ -185,6 +193,13 @@ export class Wall {
             gl.texSubImage3D(T, level, 0, 0, i, w2, h2, 1, gl.RGBA, gl.UNSIGNED_BYTE, half.getImageData(0, 0, w2, h2));
             from = half.canvas; w = w2; h = h2;
         }
+    }
+
+    // Copies what a tile shows right now onto another canvas, for the pop-up to grow out of.
+    copyFace(i, canvas, zoom = 0) {
+        const face = this.shown[i] >= 0.5 && this.paints[i] ? this.paints[i]() : paintCard(this.entries[i]);
+        const { width: w, height: h } = canvas, z = 1 + zoom;
+        canvas.getContext('2d').drawImage(face, (w - w * z) / 2, (h - h * z) / 2, w * z, h * z);
     }
 
     // Pictures appear one after another, nearest the middle of the screen first, each fading in over
@@ -294,6 +309,12 @@ export class Wall {
         return { x: w / 2 + state.tilt.x + dx / s, y: h / 2 + state.tilt.y + dy / s };
     }
 
+    // A tile's corners in viewport px, clockwise from the top left.
+    corners({ cx, cy }, state) {
+        const { cellW, cellH } = this.layout;
+        return [[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => this.project((cx + x) * cellW, (cy + y) * cellH, state));
+    }
+
     // Viewport px → the cell under it. Exact inverse of project().
     pick(px, py, state) {
         const { w, h, diag2, cellW, cellH } = this.layout;
@@ -322,9 +343,10 @@ export class Wall {
         gl.uniform1f(u.uK, state.k);
         gl.uniform1f(u.uZoom, state.reduced ? 0 : 0.03);
         gl.uniform1f(u.uDim, state.dim);
-        const f = state.focusVisible && state.focusCell, hv = state.hoverCell;
+        const f = state.focusVisible && state.focusCell, hv = state.hoverCell, up = state.lifted;
         gl.uniform3f(u.uFocus, f ? f.cx : 0, f ? f.cy : 0, f ? 1 : 0);
         gl.uniform3f(u.uHover, hv ? hv.cx : 0, hv ? hv.cy : 0, hv ? state.hover : 0);
+        gl.uniform3f(u.uLifted, up ? up.cx : 0, up ? up.cy : 0, up ? 1 : 0);
         gl.drawElementsInstanced(gl.TRIANGLES, this.indices, gl.UNSIGNED_SHORT, 0, L.cols * L.rows);
     }
 }

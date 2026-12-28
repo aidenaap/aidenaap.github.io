@@ -2,3 +2,6 @@
 exclude:
   - PHASES.md
   - README.md
+  - CLAUDE.md
+  - BASEWEBSITE.md
+  - basewebsite.json

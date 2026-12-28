@@ -111,8 +111,11 @@ html:not(.js) .segmented { display: none; }
    =================================== */
 .panel {
     margin: auto;
-    width: min(760px, calc(100vw - 2rem));
-    max-height: calc(100dvh - 2rem);
+    /* every project gets the same frame, so Previous / Next stay put while you step through */
+    --panel-h: min(100dvh - 2rem, 62rem);
+    width: min(1120px, calc(100vw - 2rem));
+    height: var(--panel-h);
+    max-height: none;
     border: 1px solid rgba(var(--pale-a), 0.16);
     border-radius: 18px;
     background: var(--bg-panel);
@@ -121,10 +124,11 @@ html:not(.js) .segmented { display: none; }
     overflow: auto;
     overscroll-behavior: contain;
     box-shadow: 0 30px 80px rgba(10, 25, 34, 0.6);
+    transition: box-shadow 0.25s ease;
 }
 .panel::backdrop { background: rgba(19, 41, 58, 0.55); }
 
-.panel-inner { position: relative; }
+.panel-inner { position: relative; min-height: 100%; display: flex; flex-direction: column; }
 .panel-inner::before { /* Asagi strip along the top edge */
     content: '';
     position: sticky;
@@ -138,7 +142,8 @@ html:not(.js) .segmented { display: none; }
 .panel-close {
     position: sticky;
     top: 0.75rem;
-    float: right;
+    align-self: flex-end;
+    flex: none;
     margin: 0.75rem 0.75rem -3.25rem 0;
     z-index: 2;
     display: grid;
@@ -153,7 +158,61 @@ html:not(.js) .segmented { display: none; }
 }
 .panel-close:hover { background: var(--bg-dark); color: var(--accent); }
 
-.panel-body { padding: 1.6rem clamp(1.2rem, 4vw, 2.2rem) 2rem; }
+.panel-body { flex: 1 0 auto; padding: 1.6rem clamp(1.2rem, 4vw, 2.2rem) 2rem; }
+
+/* Previous / Next: always in view along the bottom edge */
+.panel-nav {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+    padding: 0 clamp(0.4rem, 3vw, 1.4rem);
+    border-top: 1px solid rgba(var(--pale-a), 0.16);
+    background: var(--bg-panel);
+}
+.step {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    min-height: 3.6rem;
+    padding: 0.4rem 0.8rem;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: var(--accent-cream);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.step-next { justify-content: flex-end; text-align: right; }
+.step svg { flex: none; color: var(--accent); transition: transform 0.25s var(--ease-out); }
+.step:hover svg { transform: translateX(-4px); }
+.step-next:hover svg { transform: translateX(4px); }
+.reduced .step svg { transition: none; transform: none; }
+.step-text { min-width: 0; display: grid; line-height: 1.3; }
+.step-dir { font-size: 0.8rem; color: var(--accent-tan); }
+.step-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.98rem; font-weight: 600; }
+.step:hover .step-name { color: var(--accent); }
+.step-count { font-size: 0.85rem; font-variant-numeric: tabular-nums; color: rgba(var(--pale-a), 0.75); }
+@media (max-width: 599px) { /* the names need the room */
+    .panel-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem; }
+    .step { gap: 0.5rem; padding-inline: 0.5rem; }
+    .step-count { display: none; }
+}
+
+/* Panel layouts (data-kind, set in fillPanel). gallery: scrolls through hero, text and screenshots.
+   image, video: one picture or demo, sized so the text below it fits on the same screen. */
+@media (min-width: 761px) {
+    .panel:is([data-kind="image"], [data-kind="video"]) :is(.hero, .hero-video) {
+        width: clamp(min(100%, 420px), calc((var(--panel-h) - 24rem) * (var(--ratio))), 100%);
+        margin-inline: auto;
+    }
+}
 .panel-body h2 { font-size: clamp(1.5rem, 3.5vw, 2rem); line-height: 1.2; margin-bottom: 0.8rem; padding-right: 2.5rem; }
 .panel-body p, .panel-body li, .panel-body dd { color: rgba(var(--pale-a), 0.9); }
 .panel-body p + p { margin-top: 0.8rem; }
@@ -238,12 +297,18 @@ html:not(.js) .segmented { display: none; }
 .shot figcaption { font-size: 0.95rem; color: rgba(var(--pale-a), 0.9); }
 .shot figcaption strong { display: block; margin-bottom: 0.35rem; font-size: 1.15rem; line-height: 1.25; color: var(--accent-cream); }
 
-.panel:has(.gallery) { width: min(1120px, calc(100vw - 2rem)); }
-.panel:has(.gallery) .panel-body > p { max-width: 75ch; }
+.panel-body > p { max-width: 75ch; }
 .panel-body .gallery { display: grid; gap: 2rem; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(var(--pale-a), 0.14); }
 .panel-body .shot { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.75rem; align-items: center; }
 @media (max-width: 760px) {
     .panel-body .shot { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+}
+/* .shot-narrow: a small upright screenshot, never enlarged past its own size; caption beside it */
+.shot-narrow a { width: fit-content; max-width: 100%; }
+.shot-narrow img { display: block; width: auto; max-width: 100%; }
+@media (min-width: 761px) {
+    .panel-body .shot-narrow, .list .shot-narrow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.75rem; align-items: center; }
+    .list .shot-narrow figcaption { margin-top: 0; max-width: 45ch; }
 }
 /* .clips: vertical videos side by side, caption under each (beside it on phones) */
 .gallery-lead { font-weight: 700; }
@@ -259,7 +324,7 @@ html:not(.js) .segmented { display: none; }
 .list .gallery.clips { grid-template-columns: repeat(auto-fit, minmax(150px, 240px)); margin-top: 0.8rem; }
 
 /* List view: a full-width card with the screenshots side by side */
-.list .entry:has(.gallery) { grid-column: 1 / -1; }
+.list .entry:has(.gallery), .list .entry-full { grid-column: 1 / -1; }
 .list .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.25rem; margin-top: 1.4rem; }
 .list .shot figcaption { margin-top: 0.7rem; font-size: 0.9rem; }
 .list .shot figcaption strong { font-size: 1rem; }
@@ -301,17 +366,22 @@ html:not(.js) .segmented { display: none; }
 .more.is-open .more-inner { opacity: 1; transition: opacity 0.45s ease 0.12s; }
 .reduced .more, .reduced .more-inner, .reduced .more-btn, .reduced .more-btn svg { transition: none !important; }
 
-/* Full motion: grow out of the tile. Reduced: fade only. */
-.panel.animate-in { animation: panel-zoom 0.5s var(--ease-out) both; }
-.panel.animate-in::backdrop { animation: fade-in 0.3s ease-out both; }
+/* Full motion: the panel grows out of its tile and shrinks back into it (js/morph.js).
+   animate-in is the plain entrance: links straight to a project, and the list view. Reduced: fade only. */
+.panel-face { display: none; position: absolute; left: 0; z-index: 4; transform-origin: 0 0; border-radius: 12px; pointer-events: none; }
+.panel.is-morphing { transform-origin: 0 0; box-shadow: none; will-change: transform; }
+.panel.is-morphing .panel-face { display: block; will-change: transform, opacity; }
+.panel.animate-in { animation: panel-zoom 0.45s var(--ease-out) both; }
+.panel:is(.animate-in, .is-morphing)::backdrop { animation: fade-in 0.3s ease-out both; }
+.panel.is-closing::backdrop { animation: fade-out 0.4s ease-in both; }
 .reduced .panel.animate-in { animation: fade-in 0.16s ease-out both; }
 .reduced .panel.animate-in::backdrop { animation: fade-in 0.16s ease-out both; }
 
 @keyframes panel-zoom {
-    from { opacity: 0; transform: scale(0.35); }
-    60% { opacity: 1; }
+    from { opacity: 0; transform: scale(0.94); }
     to { opacity: 1; transform: none; }
 }
+@keyframes fade-out { to { opacity: 0; } }
 @keyframes fade-in {
     from { opacity: 0; }
     to { opacity: 1; }

@@ -28,6 +28,7 @@
     <link rel="modulepreload" href="../js/main.js" />
     <link rel="modulepreload" href="../js/renderer.js" />
     <link rel="modulepreload" href="../js/tiles.js" />
+    <link rel="modulepreload" href="../js/morph.js" />
     <link rel="modulepreload" href="../js/gl.js" />
     <link rel="modulepreload" href="../js/sweep.js" />
     <link rel="modulepreload" href="../js/motion.js" />
@@ -219,13 +220,13 @@
             "@id": "https://aidenaap.github.io/portfolio/#ipad-dashboard",
             "name": "iPad Dashboard",
             "url": "https://aidenaap.github.io/portfolio/#ipad-dashboard",
-            "description": "Vanilla JavaScript dashboard optimized for tablet display.",
+            "description": "Tablet dashboard for weather, drive times, home games, videos, news and stocks, with a built-in edit menu.",
             "image": "https://aidenaap.github.io/images/tiles/ipad-dashboard.webp",
-            "keywords": "JavaScript, APIs, Responsive",
+            "keywords": "Node.js, Express, EJS, jQuery, REST APIs",
             "creator": {
               "@id": "https://aidenaap.github.io/#person"
             },
-            "codeRepository": "https://github.com/aidenaap/Morning-Dashboard"
+            "codeRepository": "https://github.com/aidenaap/iPadCustomDashboard"
           }
         },
         {
@@ -604,16 +605,24 @@
                         <ul class="tags"><li>Next.js</li><li>TypeScript</li><li>Tailwind CSS</li></ul>
                     </article>
 
-                    <article class="entry entry-half" id="ipad-dashboard" data-tile="../images/tiles/ipad-dashboard.webp" data-image="../images/projects/ipad-dashboard.webp" data-ratio="1182 / 822"
+                    <article class="entry" id="ipad-dashboard" data-tile="../images/tiles/ipad-dashboard.webp"
                              data-kicker="Project · May 2025">
                         <p class="entry-kicker">Project · May 2025</p>
                         <h3>iPad Dashboard</h3>
-                        <p>Vanilla JavaScript dashboard optimized for tablet display. Utilized multiple API data sources including live weather, traffic, ticket prices, YouTube feeds, and news articles all custom to user preferences.</p>
-                        <ul class="tags"><li>JavaScript</li><li>APIs</li><li>Responsive</li></ul>
-                        <p class="entry-links"><a href="https://github.com/aidenaap/Morning-Dashboard" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">→</span></a></p>
+                        <a class="hero" href="../images/projects/ipad-dashboard/home.webp" target="_blank" rel="noopener" aria-label="Open the Morning screen screenshot full size"><img src="../images/projects/ipad-dashboard/home-800.webp" srcset="../images/projects/ipad-dashboard/home-800.webp 800w, ../images/projects/ipad-dashboard/home.webp 1600w" sizes="(max-width: 760px) 92vw, 640px" width="1600" height="793" alt="iPad Dashboard with weather, drive times, YouTube uploads, upcoming home games and a stock ticker" loading="lazy" decoding="async" /></a>
+                        <p>iPad Dashboard is a morning screen for a tablet by the bed or on the kitchen counter. It puts weather, drive times, upcoming home games, YouTube uploads, news headlines and stock prices on one page. A built-in edit menu changes the weather locations, destinations, teams, team colors and YouTube channels without touching any code.</p>
+                        <p>The app runs on a home computer with Node.js and Express, and the tablet opens it over Wi-Fi. Pages are rendered with EJS, with jQuery and plain CSS on the front end. The server combines six APIs (OpenWeather, Mapbox, Ticketmaster, Finnhub, YouTube and NewsAPI) and caches the results in local JSON files, so there's no database or build step and API keys never reach the tablet. Saving in the edit menu refetches only what changed, and each team's home arena is worked out from its Ticketmaster schedule.</p>
+                        <ul class="tags"><li>Node.js</li><li>Express</li><li>EJS</li><li>jQuery</li><li>REST APIs</li></ul>
+                        <p class="entry-links"><a href="https://github.com/aidenaap/iPadCustomDashboard" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">→</span></a></p>
+                        <div class="gallery">
+                            <figure class="shot shot-narrow">
+                                <a href="../images/projects/ipad-dashboard/edit-menu.webp" target="_blank" rel="noopener" aria-label="Open the Edit menu screenshot full size"><img src="../images/projects/ipad-dashboard/edit-menu.webp" width="429" height="487" alt="Edit menu on the Events tab, with a team search and three hockey teams, each with a color" loading="lazy" decoding="async" /></a>
+                                <figcaption><strong>Edit menu</strong> Search for a team to add its home games, pick its color or remove it. Weather, drive times and YouTube channels each have their own tab.</figcaption>
+                            </figure>
+                        </div>
                     </article>
 
-                    <article class="entry entry-half" id="plant-incrementor" data-video="WxvX3ORjaEY"
+                    <article class="entry entry-full" id="plant-incrementor" data-video="WxvX3ORjaEY"
                              data-title="RPi Plant Incrementor" data-kicker="Project · Aug 2022" data-face="deep">
                         <p class="entry-kicker">Project · August 2022</p>
                         <h3>RPi Plant Incrementor</h3>
@@ -763,7 +772,14 @@
         <div class="panel-inner">
             <button type="button" class="panel-close" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>
             <div class="panel-body"></div>
+            <nav class="panel-nav" aria-label="More projects">
+                <button type="button" class="step" data-step="-1"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span class="step-text"><span class="step-dir">Previous</span> <span class="step-name"></span></span></button>
+                <span class="step-count" aria-hidden="true"></span>
+                <button type="button" class="step step-next" data-step="1"><span class="step-text"><span class="step-dir">Next</span> <span class="step-name"></span></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+            </nav>
+            <p class="sr-only panel-status" role="status"></p>
         </div>
+        <canvas class="panel-face" width="960" height="600" aria-hidden="true"></canvas>
     </dialog>
 
     <script type="module" src="../js/nav.js"></script>

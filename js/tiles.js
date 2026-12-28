@@ -22,13 +22,14 @@ const FONT = `'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, san
 // Paints tiles one at a time on a shared canvas, so whoever receives it must copy it.
 //   card(i, canvas)   right away, for every tile: title and tools on a plain face
 //   ready(i, paint)   once a tile's picture has loaded; paint() returns the finished face
-export function paintFaces(entries, card, ready) {
-    const canvas = document.createElement('canvas');
-    canvas.width = FACE_W;
-    canvas.height = FACE_H;
-    const ctx = canvas.getContext('2d');
-    const paint = (el, img) => { drawProject(ctx, el, img); return canvas; };
+const canvas = document.createElement('canvas');
+canvas.width = FACE_W;
+canvas.height = FACE_H;
+const ctx = canvas.getContext('2d');
+const paint = (el, img) => { drawProject(ctx, el, img); return canvas; };
+export const paintCard = (el) => paint(el);
 
+export function paintFaces(entries, card, ready) {
     entries.forEach((el, i) => {
         card(i, paint(el));
         if (!el.dataset.tile) return;

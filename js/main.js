@@ -3,6 +3,7 @@
 
 import { motion, onMotion } from './motion.js';
 import { Wall, K_BASE, K_MAX, TILT_MAX } from './renderer.js';
+import { morph, stopMorph } from './morph.js';
 
 // ---------- wall layout (ids of <article>s) ----------
 // Each row of the wall runs through this whole list, and every row down starts ROW_STEP further
@@ -27,6 +28,10 @@ const els = {
     list: $('#list'),
     panel: $('#panel'),
     panelBody: $('.panel-body'),
+    panelFace: $('.panel-face'),
+    panelStatus: $('.panel-status'),
+    steps: document.querySelectorAll('.step'),
+    stepCount: $('.step-count'),
 };
 
 const tiles = WALL_ORDER.map((id, index) => {
@@ -49,6 +54,7 @@ const state = {
     dim: 1, dimTarget: 1,
     focusCell: null, focusVisible: false, focusedIndex: 0,
     hoverCell: null, hover: 0, // hover eases 0 → 1 when a new tile is under the mouse
+    lifted: null, // the cell whose pop-up is open: it leaves an empty slot in the wall
     reduced: false,
     dragging: false,
     view: 'wall',
@@ -309,46 +315,135 @@ function hideHint() {
 // ---------- panel ----------
 let pushedHash = false;
 let closingFromHistory = false;
+let closing = false; // shrinking back into its tile
 let openIndex = null;
 
-function openTile(index, { cell = null, fromHistory = false } = {}) {
-    const t = tiles[index];
-    const c = cell || wall?.nearestCell(t.index, state.offset);
-    if (wall && c) {
-        state.focusCell = c;
-        rove(index);
-    }
-    openIndex = index;
-    fillPanel(t.el);
-    state.dimTarget = 0.35;
+const canMorph = () => wall && state.view === 'wall' && !state.reduced;
+const mainPicture = () => els.panelBody.querySelector('.hero, .hero-video');
 
-    // zoom out of the tile's spot on screen (full motion), or just fade (reduced)
-    let origin = null;
-    if (wall && c && state.view === 'wall') {
-        const ctr = wall.cellCenter(c.cx, c.cy);
-        origin = wall.project(ctr.x, ctr.y, state);
-        if (!state.reduced) panTo(c);
+function openTile(index, { cell = null, fromHistory = false, morphing = true } = {}) {
+    if (els.panel.open) { swapTile(index, { cell }); return; } // a link inside a pop-up, or Back / Forward
+    const c = cell || wall?.nearestCell(index, state.offset);
+
+    // where the tile is on screen, before the wall starts moving
+    const grow = morphing && c && canMorph();
+    const quad = grow && wall.corners(c, state);
+    if (grow) {
+        const h = state.hoverCell, over = h && h.cx === c.cx && h.cy === c.cy;
+        wall.copyFace(index, els.panelFace, over ? 0.03 * state.hover : 0);
     }
-    els.panel.classList.remove('animate-in');
-    if (!els.panel.open) els.panel.showModal();
-    const r = els.panel.getBoundingClientRect();
-    els.panel.style.transformOrigin = origin
-        ? `${origin.x - r.left}px ${origin.y - r.top}px`
-        : '50% 50%';
-    void els.panel.offsetWidth; // restart the animation
-    els.panel.classList.add('animate-in');
+
+    showTile(index, c);
+    if (c && !state.reduced && state.view === 'wall') panTo(c);
+    els.panel.classList.remove('animate-in', 'is-morphing', 'is-closing');
+    els.panel.showModal();
+    els.panel.scrollTop = 0;
+    if (grow) {
+        els.panel.classList.add('is-morphing');
+        morph({ panel: els.panel, face: els.panelFace, quad, media: mainPicture(), open: true }).then((done) => {
+            if (!done) return;
+            stopMorph();
+            els.panel.classList.remove('is-morphing');
+        });
+    } else els.panel.classList.add('animate-in');
     els.panel.querySelector('.panel-close').focus();
 
-    if (!fromHistory && location.hash !== `#${t.id}`) {
-        history.pushState({ tile: t.id }, '', `#${t.id}`);
+    if (!fromHistory && location.hash !== `#${tiles[index].id}`) {
+        history.pushState({ tile: tiles[index].id }, '', `#${tiles[index].id}`);
         pushedHash = true;
     }
+}
+
+// Everything that changes with the project, whether the panel is opening or already open.
+function showTile(index, cell) {
+    const t = tiles[index];
+    openIndex = index;
+    if (wall && cell) {
+        state.focusCell = cell;
+        rove(index);
+        state.lifted = canMorph() ? cell : null;
+    }
+    state.hoverCell = null;
+    state.dimTarget = 0.35;
+    fillPanel(t.el);
+    for (const b of els.steps) {
+        b.querySelector('.step-name').textContent = tiles[neighbour(+b.dataset.step).index].label;
+    }
+    const order = panelOrder();
+    els.stepCount.textContent = `${order.indexOf(index) + 1} / ${order.length}`;
     document.title = `${t.label} | Aiden Perez`;
     invalidate();
 }
 
-function fillPanel(el) {
+// ---------- previous / next ----------
+// On the wall that is the tile to the left or right, so the wall moves over by one tile behind the
+// panel. In the list it is the card above or below.
+const wallOrder = tiles.map((t) => t.index);
+const listOrder = [...tiles].sort((a, b) =>
+    a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1).map((t) => t.index);
+const panelOrder = () => (state.view === 'wall' ? wallOrder : listOrder);
+
+function neighbour(step) {
+    if (state.view === 'wall' && wall && state.focusCell) {
+        const cell = { cx: state.focusCell.cx + step, cy: state.focusCell.cy };
+        return { cell, index: wall.indexAt(cell.cx, cell.cy) };
+    }
+    const order = panelOrder(), n = order.length;
+    return { cell: null, index: order[(order.indexOf(openIndex) + step + n) % n] };
+}
+
+function stepTile(step) {
+    if (closing || !els.panel.open) return;
+    const { index, cell } = neighbour(step);
+    swapTile(index, { cell, step });
+    // same history entry: Back leaves the pop-up instead of walking through every project seen
+    history.replaceState({ tile: tiles[index].id }, '', `#${tiles[index].id}`);
+}
+
+function swapTile(index, { cell = null, step = 0 } = {}) {
+    stopMorph(); // still growing, or on its way back to the wall
+    closing = false;
+    els.panel.classList.remove('animate-in', 'is-morphing', 'is-closing');
+    const c = cell || wall?.nearestCell(index, state.offset);
+    showTile(index, c);
+    if (c && state.view === 'wall') panTo(c);
     els.panel.scrollTop = 0;
+    els.panelStatus.textContent = `${tiles[index].label}, ${els.stepCount.textContent.replace('/', 'of')}`;
+    els.panelBody.getAnimations().forEach((a) => a.cancel());
+    els.panelBody.animate(
+        state.reduced ? [{ opacity: 0 }, { opacity: 1 }]
+            : [{ opacity: 0, transform: `translateX(${step * 36}px)` }, { opacity: 1, transform: 'none' }],
+        { duration: state.reduced ? 160 : 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+}
+els.steps.forEach((b) => b.addEventListener('click', () => stepTile(+b.dataset.step)));
+addEventListener('keydown', (e) => {
+    if (!els.panel.open) return;
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    stepTile(step);
+});
+
+// ---------- closing ----------
+function closePanel() {
+    if (!els.panel.open || closing) return;
+    if (!canMorph() || !state.lifted) { els.panel.close(); return; }
+    closing = true;
+    state.dimTarget = 1;
+    invalidate();
+    els.panel.classList.remove('animate-in');
+    els.panel.classList.add('is-morphing', 'is-closing');
+    wall.copyFace(openIndex, els.panelFace);
+    // aim for where the tile will be once the wall has settled
+    const quad = wall.corners(state.lifted, { ...state, offset: state.target || state.offset });
+    morph({ panel: els.panel, face: els.panelFace, quad, media: mainPicture(), open: false })
+        .then((done) => { if (done) els.panel.close(); });
+}
+
+function fillPanel(el) {
+    // one layout per kind of project (see "Panel layouts" in wall.css)
+    els.panel.dataset.kind = el.dataset.video ? 'video' : el.querySelector('.gallery') ? 'gallery' : 'image';
+    els.panel.style.setProperty('--ratio', el.dataset.ratio || '16 / 9');
     const clone = el.cloneNode(true);
     clone.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
     // the pop-up always shows everything: undo the list view's "View more" wrappers
@@ -360,7 +455,9 @@ function fillPanel(el) {
     h2.innerHTML = h3.innerHTML;
     h3.replaceWith(h2);
 
-    clone.querySelectorAll('img[srcset]').forEach((img) => { img.sizes = '(max-width: 760px) 92vw, 735px'; }); // bigger here than in the list
+    // pictures are bigger here than in the list
+    clone.querySelectorAll('.shot img[srcset]').forEach((img) => { img.sizes = '(max-width: 760px) 92vw, 690px'; });
+    clone.querySelectorAll('.hero img').forEach((img) => { img.sizes = '(max-width: 760px) 92vw, 1050px'; img.loading = 'eager'; });
 
     // the main picture goes under the title: a demo video, or data-image. Projects with their own
     // <a class="hero"> or a screenshot gallery have neither.
@@ -402,11 +499,17 @@ function fillPanel(el) {
     els.panelBody.replaceChildren(...clone.childNodes);
 }
 
-els.panel.querySelector('.panel-close').addEventListener('click', () => els.panel.close());
-els.panel.addEventListener('click', (e) => { if (e.target === els.panel) els.panel.close(); }); // backdrop
+els.panel.querySelector('.panel-close').addEventListener('click', closePanel);
+els.panel.addEventListener('click', (e) => { if (e.target === els.panel) closePanel(); }); // backdrop
+els.panel.addEventListener('cancel', (e) => { e.preventDefault(); closePanel(); }); // Esc
 els.panel.addEventListener('close', () => {
     const index = openIndex;
     openIndex = null;
+    closing = false;
+    stopMorph();
+    els.panel.classList.remove('animate-in', 'is-morphing', 'is-closing');
+    els.panelStatus.textContent = '';
+    state.lifted = null;
     state.dimTarget = 1;
     els.panelBody.querySelector('iframe')?.remove(); // stops video
     document.title = PAGE_TITLE;
@@ -426,9 +529,16 @@ addEventListener('popstate', () => {
     } else if (els.panel.open) {
         closingFromHistory = true;
         pushedHash = false;
-        els.panel.close();
+        closePanel();
     }
 });
+
+// Following a #link makes the browser drop the focus after the pop-up took it: take it back.
+const refocus = () => {
+    if (els.panel.open && !els.panel.contains(document.activeElement)) els.panel.querySelector('.panel-close').focus();
+};
+addEventListener('hashchange', refocus);
+addEventListener('load', () => setTimeout(refocus));
 
 // ---------- frame loop (draws only when something changed) ----------
 const ease = (dt, ms) => 1 - Math.exp(-dt / ms);
@@ -535,4 +645,4 @@ applyMotion();
 buildMore();
 const hash = location.hash.slice(1);
 setView(hash === 'list' ? 'list' : 'wall');
-if (byId.has(hash)) openTile(byId.get(hash).index, { fromHistory: true });
+if (byId.has(hash)) openTile(byId.get(hash).index, { fromHistory: true, morphing: false });

@@ -1,27 +1,27 @@
-/* Shared by every page: colours, reset, base type, skip link, top bar, menu, page transition. */
+/* Shared by every page: colour names, reset, base type, skip link, top bar, menu, page transition.
+   Needs tokens.css first. Spacing, type, corners and control sizes come from there: see BASEWEBSITE.md. */
 :root {
     /* Asagi (浅葱), pale blue-green: 0% → 29% → 60% → 100% */
-    --asagi-0: #E3EEE4;
-    --asagi-29: #97D2CE;
-    --asagi-60: #4F959E;
-    --asagi-100: #284A5C;
+    --asagi-0: var(--color-on-surface);
+    --asagi-29: var(--color-on-surface-variant);
+    --asagi-60: var(--color-outline);
+    --asagi-100: var(--color-surface-container-high);
 
-    --bg-dark: #1B3644;      /* page / deepest surface */
+    --bg-dark: var(--color-surface);          /* page / deepest surface */
     --bg-medium: var(--asagi-100);
-    --bg-panel: #203F4F;
+    --bg-panel: var(--color-surface-container);
     --accent-tan: var(--asagi-29);   /* accent text, kickers */
     --accent-cream: var(--asagi-0);  /* main text */
-    --ink: #13293A;                  /* text on light surfaces */
+    --ink: var(--color-on-primary);  /* text on light surfaces */
     --pale-a: 227, 238, 228;         /* rgb of --asagi-0 for alpha use */
     --deep-a: 27, 54, 68;            /* rgb of --bg-dark */
     /* Accent: Yamabuki (山吹), golden yellow. Use sparingly: actions, highlights, goal light. */
-    --accent: #F8B500;
-    --accent-hover: #FFC93A;
+    --accent: var(--color-primary);
+    --accent-hover: var(--color-primary-hover);
     --accent-a: 248, 181, 0;
-    --font-main: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
 
-    --topbar-h: 72px;
-    --radius: 14px;
+    --font-main: var(--font-plain);
+    --topbar-h: var(--app-bar);
     --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -33,12 +33,12 @@
 *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-    font-family: var(--font-main);
+    font: var(--type-body-large);
     background: var(--bg-dark);
     color: var(--accent-cream);
-    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
 }
+strong, b { font-weight: var(--weight-strong); }
 
 a { color: var(--accent-cream); }
 img { max-width: 100%; display: block; }
@@ -61,13 +61,16 @@ img { max-width: 100%; display: block; }
 
 .skip-link {
     position: fixed;
-    top: 12px; left: 12px;
+    top: var(--space-100); left: var(--space-100);
     z-index: 100;
-    padding: 0.6rem 1rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-md);
+    padding: 0 var(--space-200);
     background: var(--accent-cream);
     color: var(--ink);
-    border-radius: 8px;
-    font-weight: 600;
+    border-radius: var(--shape-control);
+    font: var(--type-label-large);
     text-decoration: none;
     transform: translateY(-160%);
 }
@@ -84,8 +87,8 @@ img { max-width: 100%; display: block; }
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 0 clamp(1rem, 3vw, 2rem);
+    gap: var(--space-200);
+    padding: 0 var(--grid-margin);
     background: linear-gradient(to bottom, rgba(var(--deep-a), 0.92), rgba(var(--deep-a), 0.55) 70%, rgba(var(--deep-a), 0));
     pointer-events: none; /* let drags pass through the gradient… */
 }
@@ -94,73 +97,81 @@ img { max-width: 100%; display: block; }
 .brand {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--space-150);
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
     text-decoration: none;
     color: var(--accent-cream);
-    min-width: 0;
 }
 .brand-mark {
     display: grid;
     place-items: center;
-    width: 40px; height: 40px;
-    border-radius: 10px;
+    width: var(--control-sm); height: var(--control-sm);
+    border-radius: var(--shape-control);
     background: var(--accent);
     color: var(--ink);
-    font-weight: 800;
-    letter-spacing: 0.02em;
+    font: var(--type-title-medium);
     flex: none;
 }
-.brand-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
-.brand-name { font-weight: 700; font-size: 1.05rem; }
-.brand-role { font-size: 0.8rem; color: var(--accent-tan); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-text { display: flex; flex-direction: column; min-width: 0; }
+.brand-name { font: var(--type-title-medium); white-space: nowrap; }
+.brand-role { font: var(--type-label-medium); font-weight: var(--weight-regular); color: var(--accent-tan); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.topbar-controls { display: flex; align-items: center; gap: 0.6rem; }
+.topbar-controls { display: flex; align-items: center; gap: var(--space-150); }
 
-.segmented {
-    display: flex;
-    padding: 3px;
-    border-radius: 999px;
-    background: rgba(var(--deep-a), 0.8);
-    border: 1px solid rgba(var(--pale-a), 0.14);
-}
+/* 40px controls. The ::after makes the clickable area 48px without making the control look bigger. */
 .seg-btn,
 .pill-btn {
-    font: inherit;
-    font-size: 0.85rem;
-    font-weight: 600;
+    position: relative;
+    height: var(--control-sm);
+    font: var(--type-label-large);
     color: var(--accent-cream);
     background: transparent;
     border: 0;
-    border-radius: 999px;
-    padding: 0.4rem 0.9rem;
+    border-radius: var(--shape-control);
+    padding: 0 var(--space-150);
     cursor: pointer;
+}
+.seg-btn::after,
+.pill-btn::after,
+.social a::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, var(--touch-min)); height: var(--touch-min); transform: translate(-50%, -50%); }
+
+.segmented {
+    display: flex;
+    border-radius: var(--shape-control);
+    background: rgba(var(--deep-a), 0.8);
+    box-shadow: inset 0 0 0 1px var(--color-outline-variant);
 }
 .seg-btn[aria-pressed="true"] { background: var(--accent); color: var(--ink); }
 
 .pill-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    justify-content: center;
+    gap: var(--space-100);
+    min-width: var(--control-sm);
     background: rgba(var(--deep-a), 0.8);
-    border: 1px solid rgba(var(--pale-a), 0.14);
+    border: 1px solid var(--color-outline-variant);
 }
 .pill-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .pill-btn:hover { border-color: rgba(var(--accent-a), 0.7); }
+.pill-btn svg { flex: none; }
 
 /* Page links: same three on every page. Gold underline grows left → right on hover and stays
    under the current page. */
-.site-nav { display: flex; gap: 1.5rem; margin-right: 0.75rem; }
+.site-nav { display: flex; gap: var(--space-300); margin-right: var(--space-100); }
 .site-nav a {
     position: relative;
-    padding: 0.5rem 0;
-    font-size: 0.95rem;
-    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    font: var(--type-label-large);
     text-decoration: none;
 }
 .site-nav a::after {
     content: '';
     position: absolute;
-    left: 0; right: 0; bottom: 0.25rem;
+    left: 0; right: 0; bottom: var(--space-100);
     height: 2px;
     background: var(--accent);
     transform: scaleX(0);
@@ -173,32 +184,31 @@ img { max-width: 100%; display: block; }
 .reduced .site-nav a::after { transition: none; }
 .menu-btn { display: none; }
 
-.social { display: flex; gap: 0.25rem; }
+.social { display: flex; gap: var(--space-100); }
 .social a {
+    position: relative;
     display: grid;
     place-items: center;
-    width: 38px; height: 38px;
-    border-radius: 50%;
+    width: var(--control-sm); height: var(--control-sm);
+    border-radius: var(--shape-control);
     color: var(--accent-cream);
-    font-size: 1.1rem;
+    font-size: var(--icon-sm);
     text-decoration: none;
 }
 .social a:hover, .social a:focus-visible { background: rgba(var(--pale-a), 0.12); color: var(--accent); }
 
-/* Medium windows: drop the role line and the motion label (still read by screen readers) */
-@media (max-width: 1280px) {
+/* Below large: drop the role line and the motion label (still read by screen readers) */
+@media (max-width: 1199px) {
     .brand-role { display: none; }
     .motion-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    #motion-toggle { position: relative; min-height: 36px; }
 }
 /* Small windows and phones: page + social links move into the slide-in menu (js/nav.js) */
-@media (max-width: 960px) {
+@media (max-width: 960px) { /* bw-allow: js/nav.js closes the menu from 961px, and the two must switch together */
     .site-nav, .social { display: none; }
     .menu-btn { display: inline-flex; }
 }
-@media (max-width: 760px) {
+@media (max-width: 599px) {
     .brand-text { display: none; }
-    .topbar-controls .pill-btn { min-width: 44px; min-height: 44px; justify-content: center; padding: 0.45rem 0.7rem; }
 }
 
 /* ===================================
@@ -207,13 +217,13 @@ img { max-width: 100%; display: block; }
 .menu {
     position: fixed;
     inset: 0 0 0 auto;
-    width: min(340px, 86vw);
+    width: min(var(--pane), 86vw);
     height: 100dvh;
     max-width: none; max-height: none;
     margin: 0;
-    padding: 14px 24px 32px;
+    padding: var(--space-150) var(--space-300) var(--space-400);
     border: 0;
-    border-left: 1px solid rgba(var(--pale-a), 0.14);
+    border-left: 1px solid var(--color-outline-variant);
     background: var(--bg-dark);
     color: var(--accent-cream);
     overflow-y: auto;
@@ -226,19 +236,18 @@ img { max-width: 100%; display: block; }
 @keyframes menu-in { from { transform: translateX(100%); } }
 .reduced .menu[open] { animation: none; }
 html:has(.menu[open]) { overflow: hidden; }
-.menu-close { align-self: flex-end; min-width: 44px; min-height: 44px; justify-content: center; }
-.menu-nav { display: flex; flex-direction: column; margin-top: 1.5rem; }
+.menu-close { align-self: flex-end; }
+.menu-nav { display: flex; flex-direction: column; margin-top: var(--space-300); }
 .menu-nav a {
-    padding: 1rem 0;
-    border-bottom: 1px solid rgba(var(--pale-a), 0.14);
-    font-size: 1.25rem;
-    font-weight: 600;
+    padding: var(--space-200) 0;
+    border-bottom: 1px solid var(--color-outline-variant);
+    font: var(--type-title-large);
     text-align: center;
     text-decoration: none;
 }
 .menu-nav a:hover, .menu-nav a[aria-current="page"] { color: var(--accent); }
-.menu-social { display: flex; justify-content: center; gap: 0.75rem; margin-top: 1.5rem; }
-.menu-social a { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; font-size: 1.35rem; text-decoration: none; }
+.menu-social { display: flex; justify-content: center; gap: var(--space-150); margin-top: var(--space-300); }
+.menu-social a { display: grid; place-items: center; width: var(--control-md); height: var(--control-md); border-radius: var(--shape-control); font-size: var(--icon-md); text-decoration: none; }
 .menu-social a:hover { background: rgba(var(--pale-a), 0.12); color: var(--accent); }
 
 /* ===================================
