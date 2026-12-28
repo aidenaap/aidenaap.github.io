@@ -13,7 +13,7 @@
     --side-w: var(--nav-width);
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--topbar-h) + var(--space-300)); } /* sections and keyboard focus stop below the top bar */
 html.reduced { scroll-behavior: auto; }
 @media (prefers-reduced-motion: reduce) { html:not(.js) { scroll-behavior: auto; } }
 
@@ -115,7 +115,7 @@ html.reduced { scroll-behavior: auto; }
 .side-cta { width: 100%; }
 
 /* ---------- sections ---------- */
-.r-section { padding-bottom: var(--space-800); scroll-margin-top: calc(var(--topbar-h) + var(--space-300)); outline: none; }
+.r-section { padding-bottom: var(--space-800); outline: none; }
 .r-section + .r-section { border-top: 1px solid var(--line); padding-top: var(--space-800); }
 .r-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-100) var(--space-150); margin-bottom: var(--space-300); }
 .r-kicker { font: var(--type-label-medium); letter-spacing: 0.14em; color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -228,6 +228,13 @@ html.reduced { scroll-behavior: auto; }
 .project-body p:not([class]) { font: var(--type-body-medium); max-width: var(--measure); }
 .project-links { display: flex; flex-wrap: wrap; gap: var(--space-300); margin-top: auto; padding: var(--space-150) 0; }
 .project-links a:hover { color: var(--accent); }
+/* side by side, the cards share their rows: picture, meta, title, text, tools and links all line up */
+@media (min-width: 1200px) {
+    .projects { row-gap: 0; }
+    .project { display: grid; grid-row: span 6; grid-template-rows: subgrid; }
+    .project-body { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: var(--space-100); }
+    .project-links { align-self: start; margin-top: 0; }
+}
 
 .chips { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-100); }
 .chips li {
@@ -344,7 +351,7 @@ html.reduced { scroll-behavior: auto; }
     .side-foot { display: none; }
     .photo-deck { --card-h: 260px; --fan: 22px; overflow: hidden; margin: 0 calc(-1 * var(--edge)); padding: 0 var(--edge); }
     .deck { left: var(--edge); right: var(--edge); }
-    .r-section { scroll-margin-top: calc(var(--topbar-h) + var(--space-800)); }
+    html { scroll-padding-top: calc(var(--topbar-h) + var(--space-800)); } /* the section tabs stick there too */
 }
 @media (max-width: 599px) {
     .services-list { grid-template-columns: minmax(0, 1fr); }

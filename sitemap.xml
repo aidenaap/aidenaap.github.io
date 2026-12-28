@@ -3,12 +3,12 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
     <url>
         <loc>https://aidenaap.github.io/</loc>
-        <lastmod>2026-12-22</lastmod>
+        <lastmod>2026-12-28</lastmod>
         <image:image><image:loc>https://aidenaap.github.io/images/social-cover.jpg</image:loc></image:image>
     </url>
     <url>
         <loc>https://aidenaap.github.io/portfolio/</loc>
-        <lastmod>2026-12-27</lastmod>
+        <lastmod>2026-12-28</lastmod>
         <image:image><image:loc>https://aidenaap.github.io/images/projects/stonkhub/landing.webp</image:loc></image:image>
         <image:image><image:loc>https://aidenaap.github.io/images/projects/elevare-tools.webp</image:loc></image:image>
         <image:image><image:loc>https://aidenaap.github.io/images/projects/movie-reel-ai/review.webp</image:loc></image:image>
@@ -18,6 +18,7 @@
         <image:image><image:loc>https://aidenaap.github.io/images/projects/poverty-pirate.webp</image:loc></image:image>
         <image:image><image:loc>https://aidenaap.github.io/images/projects/kenryu.webp</image:loc></image:image>
         <image:image><image:loc>https://aidenaap.github.io/images/projects/ipad-dashboard/home.webp</image:loc></image:image>
+        <image:image><image:loc>https://aidenaap.github.io/images/tiles/plant-incrementor.webp</image:loc></image:image>
         <image:image><image:loc>https://aidenaap.github.io/images/projects/lead-generator/track-leads.webp</image:loc></image:image>
         <image:image><image:loc>https://aidenaap.github.io/images/projects/train-tycoon/station-upgrades.webp</image:loc></image:image>
         <image:image><image:loc>https://aidenaap.github.io/images/projects/prepswift/study.webp</image:loc></image:image>
@@ -26,14 +27,14 @@
     </url>
     <url>
         <loc>https://aidenaap.github.io/resume/</loc>
-        <lastmod>2026-12-22</lastmod>
+        <lastmod>2026-12-28</lastmod>
         <image:image><image:loc>https://aidenaap.github.io/images/about/headshot.webp</image:loc></image:image>
         <image:image><image:loc>https://aidenaap.github.io/images/about/hockey.webp</image:loc></image:image>
         <image:image><image:loc>https://aidenaap.github.io/images/about/kayak.webp</image:loc></image:image>
     </url>
     <url>
         <loc>https://aidenaap.github.io/music/</loc>
-        <lastmod>2026-12-22</lastmod>
+        <lastmod>2026-12-28</lastmod>
         <image:image><image:loc>https://aidenaap.github.io/images/music/spicy-party-mix-01.webp</image:loc></image:image>
         <image:image><image:loc>https://aidenaap.github.io/images/music/mstr.webp</image:loc></image:image>
     </url>

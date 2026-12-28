@@ -7,6 +7,7 @@
    =================================== */
 html:not(.js) .wall,
 html[data-view="list"] .wall { display: none; }
+html:not([data-view="wall"]) { scroll-padding-top: calc(var(--topbar-h) + var(--space-200)); } /* keyboard focus never lands under the top bar */
 
 html.js:not([data-view]) .list,
 html[data-view="wall"] .list { display: none; }
@@ -139,6 +140,7 @@ html:not(.js) .segmented { display: none; }
     padding: 0;
     overflow: auto;
     overscroll-behavior: contain;
+    scroll-padding-block: var(--space-200) calc(var(--control-lg) + var(--space-300)); /* keep focus clear of the Previous / Next bar */
     box-shadow: 0 30px 80px rgba(10, 25, 34, 0.6);
     transition: box-shadow 0.25s ease;
 }
@@ -375,6 +377,9 @@ html:not(.js) .segmented { display: none; }
    animate-in is the plain entrance: links straight to a project, and the list view. Reduced: fade only. */
 .panel-face { display: none; position: absolute; left: 0; z-index: 4; transform-origin: 0 0; border-radius: var(--shape-card); pointer-events: none; }
 .panel.is-morphing { transform-origin: 0 0; box-shadow: none; will-change: transform; }
+/* Safari moves a sticky bar about while its scroller is being scaled: leave it out until the panel has landed */
+.panel-nav { transition: opacity 0.2s ease; }
+.panel.is-morphing .panel-nav { opacity: 0; transition: none; }
 .panel.is-morphing .panel-face { display: block; will-change: transform, opacity; }
 .panel.animate-in { animation: panel-zoom 0.45s var(--ease-out) both; }
 .panel:is(.animate-in, .is-morphing)::backdrop { animation: fade-in 0.3s ease-out both; }

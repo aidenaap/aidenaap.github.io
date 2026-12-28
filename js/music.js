@@ -221,7 +221,10 @@ function settled() { isSettled = true; if (active >= 0) mountFrom(active); }
 const mountFrom = (i) => players[i].mount().then(() => players[i + 1]?.mount());
 function setActive(i) {
     if (i === active) return;
-    if (active >= 0) players[active].pause(); // lift the needle off the old track
+    if (active >= 0) {
+        players[active].pause(); // lift the needle off the old track
+        document.querySelector('.track-status').textContent = `Track ${i + 1} of ${tracks.length}: ${titleOf(tracks[i])}`; // for screen readers
+    }
     active = i;
     if (isSettled) mountFrom(i);
     tracks.forEach((t, k) => { t.inert = k !== i; }); // only the visible track can be clicked or tabbed to

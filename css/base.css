@@ -207,8 +207,9 @@ img { max-width: 100%; display: block; }
     .site-nav, .social { display: none; }
     .menu-btn { display: inline-flex; }
 }
-@media (max-width: 599px) {
-    .brand-text { display: none; }
+@media (max-width: 599px) { /* only the AP mark shows; the name is still read by screen readers */
+    .brand { position: relative; }
+    .brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
 
 /* ===================================
