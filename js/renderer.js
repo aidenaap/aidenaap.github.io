@@ -6,7 +6,7 @@
 // picking is plain arithmetic (see pick()).
 
 import { hex, context, program, anisotropy, pixelRatio } from './gl.js';
-import { FACE_W, FACE_H, paintFaces, paintCard } from './tiles.js';
+import { FACE_W, FACE_H, loadPictures, paintCard } from './tiles.js';
 
 export const K_BASE = 0.42;    // resting curvature (dimensionless, < 1)
 export const K_MAX = 0.72;     // curvature at fast drags (full motion only)
@@ -105,19 +105,52 @@ void main() {
 }`;
 
 export class Wall {
-    // onChange: a tile's picture arrived, so the wall needs a redraw
-    constructor(canvas, { entries, step, onChange }) {
+    // onChange: a tile's picture arrived or the GPU came back, so the wall needs a redraw
+    // onLost: the browser took the GPU away (common on phones after switching apps)
+    constructor(canvas, { entries, step, onChange, onLost }) {
         this.canvas = canvas;
+        this.entries = entries;
         this.count = entries.length;
         this.step = step;
         this.layout = null;
+        this.lost = false;
+        this.paints = []; // per tile: repaints its picture face, once the picture has loaded
 
-        const gl = (this.gl = context(canvas, { antialias: true, alpha: false, depth: false }));
+        const half = document.createElement('canvas');
+        half.width = FACE_W / 2;
+        half.height = FACE_H / 2;
+        this.half = half.getContext('2d', { willReadFrequently: true });
+        this.half.globalCompositeOperation = 'copy';
+
+        this.gl = context(canvas, { antialias: true, alpha: false, depth: false });
+        this.setup();
+        loadPictures(entries, (i, paint) => {
+            this.paints[i] = paint;
+            this.waiting.push({ i, paint });
+            onChange();
+        });
+
+        canvas.addEventListener('webglcontextlost', (e) => {
+            e.preventDefault(); // asks the browser to give it back
+            this.lost = true;
+            onLost();
+        });
+        canvas.addEventListener('webglcontextrestored', () => {
+            this.lost = false;
+            this.setup();
+            this.resize();
+            onChange();
+        });
+    }
+
+    // Everything that lives on the GPU. Runs again if the browser takes the GPU away and returns it.
+    setup() {
+        const { gl, entries } = this;
         const { id, u } = program(gl, vertex.replace('COUNT', this.count), fragment);
         this.u = u;
         gl.useProgram(id); // the only program, buffer set and texture: bound once, for good
         gl.uniform1f(u.uCount, this.count);
-        gl.uniform1f(u.uStep, step);
+        gl.uniform1f(u.uStep, this.step);
         gl.uniform3fv(u.uDeep, hex('#1B3644'));
         gl.uniform3fv(u.uPale, hex('#E3EEE4'));
         gl.uniform3fv(u.uInk, hex('#13293A'));
@@ -129,22 +162,16 @@ export class Wall {
         this.pictures = this.makeFaces(0);
         gl.uniform1i(u.uCards, 1);
         this.shown = new Float32Array(this.count); // per tile: 0 = card, 1 = picture
-        this.paints = [];                          // per tile: repaints its picture face
-        this.waiting = [];                         // pictures that have loaded but not appeared yet
         this.fading = [];                          // { i, t0 }
         this.nextAt = 0;
-        const half = document.createElement('canvas');
-        half.width = FACE_W / 2;
-        half.height = FACE_H / 2;
-        this.half = half.getContext('2d', { willReadFrequently: true });
-        this.half.globalCompositeOperation = 'copy';
-        paintFaces(entries,
-            (i, face) => {
-                this.upload(1, i, face);
-                if (!entries[i].dataset.tile) { this.upload(0, i, face); this.shown[i] = 1; } // no picture: the card stays
-            },
-            (i, paint) => { this.paints[i] = paint; this.waiting.push({ i, paint }); onChange(); });
-        this.entries = entries;
+        entries.forEach((el, i) => {
+            const card = paintCard(el);
+            this.upload(1, i, card);
+            if (!el.dataset.tile) { this.upload(0, i, card); this.shown[i] = 1; } // no picture: the card stays
+        });
+        gl.uniform1fv(u['uShown[0]'], this.shown);
+        // pictures that have loaded but not appeared yet (after a restart: all that had loaded)
+        this.waiting = this.paints.map((paint, i) => ({ i, paint })).filter(Boolean);
 
         // one subdivided unit quad (as a triangle list index), instanced once per visible cell
         const n = SEGMENTS + 1, pos = [], idx = [];
@@ -224,7 +251,7 @@ export class Wall {
         }
         this.fading = fading.filter((f) => shown[f.i] < 1);
         this.gl.uniform1fv(this.u['uShown[0]'], shown);
-        if (this.cards && shown.every((s) => s === 1)) { // all in: the cards' memory (~45 MB) can go
+        if (this.cards && shown.every((s) => s === 1)) { // all in: the cards' memory (~45 MB, ~20 on phones) can go
             this.gl.activeTexture(this.gl.TEXTURE1);
             this.gl.bindTexture(this.gl.TEXTURE_2D_ARRAY, this.pictures);
             this.gl.deleteTexture(this.cards);
@@ -243,7 +270,8 @@ export class Wall {
         canvas.height = Math.floor(h * dpr);
         gl.viewport(0, 0, canvas.width, canvas.height);
 
-        const cellW = Math.round(Math.min(Math.max(w * 0.24, 230), 480));
+        // about four tiles across on a desktop; on a phone one nearly fills the width, so it can be read
+        const cellW = Math.round(Math.min(Math.max(w * 0.24, Math.min(w * 0.76, 300)), 480));
         const cellH = Math.round(cellW * ASPECT);
 
         // keep the same spot centred when tile size changes

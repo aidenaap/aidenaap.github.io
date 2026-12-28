@@ -1,10 +1,14 @@
 // Paints each tile's "face" for the WebGL wall.
 // Everything is read from the <article> elements, so editing the HTML updates the wall.
 
-export const FACE_W = 960;
-export const FACE_H = 600; // 16:10, like the tiles
+// Phones show tiles at 300px or less, so theirs are painted smaller (under half the memory) and with
+// larger small print, which would be unreadable otherwise.
+const PHONE = Math.min(innerWidth, innerHeight) < 600;
+export const FACE_W = PHONE ? 640 : 960;
+export const FACE_H = FACE_W * 0.625; // 16:10, like the tiles
 
 const S = FACE_W / 640; // scale factor so sizes below read in "640px design" units
+const SMALL = S * (PHONE ? 1.35 : 1); // the same, for the kicker and the tools
 // Asagi (浅葱) palette: #E3EEE4 → #97D2CE → #4F959E → #284A5C
 const COLORS = {
     pale: '#E3EEE4',  // 0%   text on dark, light tiles
@@ -19,9 +23,8 @@ const PALE = (a) => `rgba(227,238,228,${a})`;
 const DEEP = (a) => `rgba(27,54,68,${a})`;
 const FONT = `'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif`;
 
-// Paints tiles one at a time on a shared canvas, so whoever receives it must copy it.
-//   card(i, canvas)   right away, for every tile: title and tools on a plain face
-//   ready(i, paint)   once a tile's picture has loaded; paint() returns the finished face
+// Paints one tile on a shared canvas, so whoever receives it must copy it.
+// Without a picture it is the tile's card: title and tools on a plain face.
 const canvas = document.createElement('canvas');
 canvas.width = FACE_W;
 canvas.height = FACE_H;
@@ -29,9 +32,9 @@ const ctx = canvas.getContext('2d');
 const paint = (el, img) => { drawProject(ctx, el, img); return canvas; };
 export const paintCard = (el) => paint(el);
 
-export function paintFaces(entries, card, ready) {
+// ready(i, paint): a tile's picture has loaded; paint() returns the finished face
+export function loadPictures(entries, ready) {
     entries.forEach((el, i) => {
-        card(i, paint(el));
         if (!el.dataset.tile) return;
         const img = new Image();
         img.src = el.dataset.tile;
@@ -56,8 +59,8 @@ function drawProject(ctx, el, img) {
     const tags = texts(el, '.tags li').slice(0, 3);
     let y = FACE_H - 34 * S;
     if (tags.length) {
-        drawTools(ctx, tags, 34 * S, y - 4 * S, 19 * S);
-        y -= 42 * S;
+        drawTools(ctx, tags, 34 * S, y - 4 * S, 19 * SMALL);
+        y -= 23 * S + 19 * SMALL;
     }
     drawTitleBlock(ctx, el, 34 * S, y, COLORS.pale, COLORS.mint, 44 * S);
 }
@@ -113,7 +116,7 @@ function drawTitleBlock(ctx, el, x, y, titleColor, kickerColor, size) {
         y -= size * 1.12;
     }
     const kicker = el.dataset.kicker;
-    if (kicker) label(ctx, kicker.toUpperCase(), x + 2, y + size * 0.12, kickerColor, 18 * S);
+    if (kicker) label(ctx, kicker.toUpperCase(), x + 2, y + size * 0.12, kickerColor, 18 * SMALL);
 }
 
 function lineBreak(ctx, text, maxW, maxLines) {

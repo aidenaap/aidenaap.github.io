@@ -29,6 +29,7 @@ export function morph({ panel, face, quad, media, open }) {
     const e = (t) => (open ? lerp(from, 1, easeOut(t)) : from * (1 - easeInOut(t)));
 
     const box = panel.getBoundingClientRect();
+    const round = getComputedStyle(panel).borderTopLeftRadius;
     const W = box.width, H = box.height;
     const R = Math.min(W * (face.height / face.width), H); // the part that starts as the tile
     const start = quad.map((p) => [p.x - box.left, p.y - box.top]);
@@ -48,7 +49,7 @@ export function morph({ panel, face, quad, media, open }) {
         const q = start.map((p, j) => [lerp(p[0], end[j][0], k), lerp(p[1], end[j][1], k)]);
         panelFrames.push({
             transform: toQuad(q, W, R),
-            clipPath: `inset(0 0 ${((H - R) * (1 - k)).toFixed(2)}px 0 round 18px)`,
+            clipPath: `inset(0 0 ${((H - R) * (1 - k)).toFixed(2)}px 0 round ${round})`,
         });
         faceFrames.push({
             transform: `translate(${(land?.x ?? 0) * k}px, ${(land?.y ?? 0) * k}px) scale(${lerp(1, land?.s ?? 1, k)})`,

@@ -200,12 +200,14 @@ List view: the order is the order of the articles in `portfolio/index.html` (the
 - [x] Previous / Next bar along the bottom of the panel, plus the left and right arrow keys. On the wall they go to the tile beside it; in the list, to the card above or below. Stepping replaces the address, so Back leaves the pop-up
 - [x] Every pop-up has the same frame size, so the buttons don't move between projects
 
-## Phase 6: Mobile & performance
-- [ ] Tune tile size, drag speed and inertia on phones
-- [ ] Handle WebGL context loss and restore
-- [x] Tiles upload one at a time (no 38 MB atlas)
-- [ ] Check frame time on a mid-range Android phone
-- [ ] Lighthouse pass (performance, accessibility, SEO)
+## Phase 6: Mobile & performance 🟡 *(real-phone check left)*
+- [x] Phones: tiles are 76% of the screen width (300px at most), with bigger small print on the tile (`SMALL` in `js/tiles.js`)
+- [x] Drag feel (`GLIDE_MS`, `MAX_THROW`, `SLOP` in `js/main.js`): touch glides longer, 60 Hz and 120 Hz screens throw the same, touching a gliding wall stops it without opening a tile, and two fingers zoom the page
+- [x] WebGL context loss: the wall and the rink rebuild themselves when the browser gives the GPU back; if it hasn't after 3 seconds, the wall switches to the list
+- [x] Tiles upload one at a time (no 38 MB atlas); phones paint them at 640×400, so textures take 41 MB instead of 92 MB while loading
+- [x] Lighthouse: accessibility, best practices and SEO are 100 on the wall and the rink. The home page no longer flashes its plain links while the rink loads (`rink-wait`)
+- [x] `css/wall.css` moved onto the design tokens (`BASEWEBSITE.md`): 0 audit errors, 0 rendered errors at seven sizes. Every page must load `css/tokens.css` before `css/base.css`
+- [ ] Check frame time on a mid-range Android phone (needs a real device: a test machine without a graphics card can't measure it)
 
 ## Phase 7: QA & launch
 - [ ] Screen reader pass: VoiceOver (macOS + iOS), NVDA (Windows)

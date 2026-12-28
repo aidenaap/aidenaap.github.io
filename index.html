@@ -36,7 +36,9 @@
     <link rel="modulepreload" href="js/nav.js" />
     <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":"a[data-sweep]"},"eagerness":"moderate"}]}</script>
     <script>
-        document.documentElement.classList.add('js');
+        document.documentElement.classList.add('js', 'rink-wait');
+        // If the rink script never starts, show the plain links after all
+        setTimeout(function () { document.documentElement.classList.remove('rink-wait'); }, 4000);
         // A page transition is arriving: cover the page with fresh ice from the very first frame,
         // until js/sweep.js drives the resurfacer across and reveals it.
         try {

@@ -85,6 +85,13 @@ try {
     root.classList.add('no-rink');
     throw err; // the HTML fallback is already on screen
 }
+// Phones can take the GPU away while you are in another app: rebuild the picture when it returns
+canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+canvas.addEventListener('webglcontextrestored', () => {
+    scene = createScene(canvas, trail, PUCK_R);
+    marksChanged = true;
+    layout();
+});
 
 // ---------- state ----------
 const puck = { x: 0, z: 0, vx: 0, vz: 0 };

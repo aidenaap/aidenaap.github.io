@@ -42,6 +42,9 @@
 }
 html:not(.rink-ready) a.spot:hover { background: var(--spot-hover); color: var(--asagi-0); } /* plain-list fallback only */
 
+/* while the rink loads, hold back the plain links instead of flashing them and moving them */
+.rink-wait:not(.rink-ready, .no-rink) :is(.intro, .spots) { visibility: hidden; }
+
 .rink-chip { display: none; }
 
 /* ---------- rink mode ---------- */

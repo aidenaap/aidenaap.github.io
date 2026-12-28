@@ -60,6 +60,13 @@ const state = {
     view: 'wall',
 };
 
+// ---------- drag feel ----------
+const GLIDE_MS = { mouse: 325, touch: 480 }; // how long a throw takes to slow down
+const MAX_THROW = 4;                         // px per ms, so a hard flick can't lose your place
+const SLOP = { mouse: 6, touch: 10 };        // px a press may wander and still count as a click
+const feel = (e) => (e.pointerType === 'mouse' ? 'mouse' : 'touch');
+let glide = GLIDE_MS.mouse;
+
 let wall = null;
 let raf = 0, last = 0; // the wall draws only while something changes, then the loop stops
 function invalidate() {
@@ -81,7 +88,7 @@ onMotion(applyMotion);
 
 // ---------- view (wall / list) ----------
 function setView(view, { focus = false } = {}) {
-    if (view === 'wall' && !wall && !startWall()) view = 'list';
+    if (view === 'wall' && (wall ? wall.lost : !startWall())) view = 'list';
     state.view = view;
     root.dataset.view = view;
     document.querySelectorAll('[data-view]').forEach((b) => {
@@ -222,9 +229,11 @@ function panTo(cell) {
 let drag = null;
 
 function onPointerDown(e) {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !e.isPrimary) return; // a second finger is a pinch, not a drag
     els.canvas.setPointerCapture(e.pointerId);
-    drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
+    // touching a wall that is still gliding stops it, and doesn't open the tile underneath
+    const caught = feel(e) === 'touch' && Math.hypot(state.velocity.x, state.velocity.y) > 0.15;
+    drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: e.timeStamp, moved: false, caught }; // event time: a busy phone handles events late
     state.dragging = true;
     state.target = null;
     state.velocity.x = state.velocity.y = 0;
@@ -233,16 +242,17 @@ function onPointerDown(e) {
 
 function onPointerMove(e) {
     if (drag && e.pointerId === drag.id) {
-        const now = performance.now();
+        const now = e.timeStamp;
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         const dt = Math.max(now - drag.t, 1);
         state.offset.x += dx;
         state.offset.y += dy;
-        // smoothed release velocity
-        state.velocity.x = state.velocity.x * 0.6 + (dx / dt) * 0.4;
-        state.velocity.y = state.velocity.y * 0.6 + (dy / dt) * 0.4;
+        // smoothed release velocity: by time, so 60 Hz and 120 Hz screens throw the same
+        const a = ease(dt, 32);
+        state.velocity.x += (dx / dt - state.velocity.x) * a;
+        state.velocity.y += (dy / dt - state.velocity.y) * a;
         drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
-        if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) {
+        if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > SLOP[feel(e)]) {
             drag.moved = true;
             els.canvas.classList.add('is-dragging');
             state.hoverCell = null;
@@ -266,11 +276,14 @@ function onPointerMove(e) {
 
 function onPointerUp(e) {
     if (!drag || e.pointerId !== drag.id) return;
-    const wasClick = !drag.moved;
-    const idle = performance.now() - drag.t > 80; // finger stopped before lifting
+    const wasClick = !drag.moved && !drag.caught;
+    const idle = e.timeStamp - drag.t > 80; // finger stopped before lifting
     drag = null;
     state.dragging = false;
     els.canvas.classList.remove('is-dragging');
+    glide = GLIDE_MS[feel(e)];
+    const over = Math.hypot(state.velocity.x, state.velocity.y) / MAX_THROW;
+    if (over > 1) { state.velocity.x /= over; state.velocity.y /= over; }
     if (idle || state.reduced) state.velocity.x = state.velocity.y = 0;
     if (wasClick) {
         state.velocity.x = state.velocity.y = 0;
@@ -280,7 +293,8 @@ function onPointerUp(e) {
     invalidate();
 }
 
-function onPointerCancel() {
+function onPointerCancel(e) {
+    if (e.pointerId !== drag?.id) return;
     drag = null;
     state.dragging = false;
     state.velocity.x = state.velocity.y = 0;
@@ -367,7 +381,8 @@ function showTile(index, cell) {
     state.dimTarget = 0.35;
     fillPanel(t.el);
     for (const b of els.steps) {
-        b.querySelector('.step-name').textContent = tiles[neighbour(+b.dataset.step).index].label;
+        const { el, label } = tiles[neighbour(+b.dataset.step).index];
+        b.querySelector('.step-name').textContent = el.dataset.short || label; // data-short: a long name, cut to fit the button
     }
     const order = panelOrder();
     els.stepCount.textContent = `${order.indexOf(index) + 1} / ${order.length}`;
@@ -545,7 +560,7 @@ const ease = (dt, ms) => 1 - Math.exp(-dt / ms);
 
 function frame(now) {
     raf = 0;
-    if (state.view !== 'wall' || !wall) return;
+    if (state.view !== 'wall' || !wall || wall.lost) return;
     const dt = Math.max(0, Math.min(now - last, 50));
     last = now;
     let active = false;
@@ -556,7 +571,7 @@ function frame(now) {
     if (!state.dragging && !state.reduced && speed > 0.005) {
         state.offset.x += v.x * dt;
         state.offset.y += v.y * dt;
-        const decay = Math.exp(-dt / 325);
+        const decay = Math.exp(-dt / glide);
         v.x *= decay; v.y *= decay;
         active = true;
     } else if (!state.dragging) {
@@ -611,13 +626,23 @@ function onResize() {
     });
 }
 
+// The GPU was taken away. It normally comes back by itself within a moment; if it doesn't, show the list.
+function onLost() {
+    const check = () => {
+        if (!wall.lost || state.view !== 'wall') return;
+        if (document.hidden) { document.addEventListener('visibilitychange', () => setTimeout(check, 3000), { once: true }); return; }
+        setView('list');
+    };
+    setTimeout(check, 3000);
+}
+
 // ---------- boot ----------
 // Made the first time the wall is shown, so a visit to the list never loads its pictures.
 let wallFailed = false;
 function startWall() {
     if (wallFailed) return false;
     try {
-        wall = new Wall(els.canvas, { entries: tiles.map((t) => t.el), step: ROW_STEP, onChange: invalidate });
+        wall = new Wall(els.canvas, { entries: tiles.map((t) => t.el), step: ROW_STEP, onChange: invalidate, onLost });
         wall.resize(state);
     } catch (err) {
         console.warn('Wall unavailable, showing list view:', err);
@@ -641,6 +666,7 @@ function startWall() {
     return true;
 }
 
+if (matchMedia('(pointer: coarse)').matches) $('.chip-hint').textContent = 'Drag to explore · Tap a project';
 applyMotion();
 buildMore();
 const hash = location.hash.slice(1);
